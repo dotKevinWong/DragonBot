@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireGuildAccess, FEATURE_ROUTE_BODIES, invalidDataResponse } from "@/lib/route-guard";
+import { requireGuildAccess, FEATURE_ROUTE_BODIES, invalidDataResponse, parseJsonBody } from "@/lib/route-guard";
 import { eq, and } from "drizzle-orm";
 import { youtubeSubscriptions } from "@dragonbot/db/schema";
 import { db } from "@/lib/db";
@@ -22,8 +22,7 @@ export async function PATCH(
   if (!access.ok) return access.response;
   const { guildId, subscriptionId } = access.params;
 
-  const body = await request.json();
-  const parsed = updateSchema.safeParse(body);
+  const parsed = await parseJsonBody(request, updateSchema);
   if (!parsed.success) {
     return invalidDataResponse(parsed.error.issues, { withCode: false });
   }

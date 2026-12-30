@@ -13,6 +13,7 @@ import offtopic from "../../src/commands/offtopic.js";
 import rank from "../../src/commands/rank.js";
 import schedule from "../../src/commands/schedule.js";
 import suggest from "../../src/commands/suggest.js";
+import suggestions from "../../src/commands/suggestions.js";
 import verify from "../../src/commands/verify.js";
 import whois from "../../src/commands/whois.js";
 import xpAdmin from "../../src/commands/xp-admin.js";
@@ -65,7 +66,9 @@ describe("server-only guard", () => {
     ["rank", rank],
     ["schedule", schedule],
     ["suggest", suggest],
+    ["suggestions", suggestions],
     ["verify", verify],
+    ["whois", whois],
     ["xp-admin", xpAdmin],
   ];
 
@@ -97,7 +100,7 @@ describe("server-only guard", () => {
     const fetch = vi.fn(async () => {
       throw new Error("stop here");
     });
-    const { interaction, editReply } = guardInteraction(null, { members: { fetch } });
+    const { interaction, editReply } = guardInteraction(null, { memberCount: 1, members: { cache: new Map(), fetch } });
     const { ctx } = recordingCtx();
     await expect(membercount.execute(interaction, ctx)).rejects.toThrow("stop here");
     expect(editReply).not.toHaveBeenCalled();
@@ -146,6 +149,13 @@ describe("AppError catch", () => {
       throwAt: (s, e) => (s.suggestion!.create = vi.fn(async () => { throw e; })),
       child: false,
       msg: "Error in /suggest",
+    },
+    {
+      name: "suggestions",
+      command: suggestions,
+      throwAt: (s, e) => (s.suggestion!.listByAuthor = vi.fn(async () => { throw e; })),
+      child: false,
+      msg: "Error in /suggestions",
     },
     {
       name: "xp-admin",

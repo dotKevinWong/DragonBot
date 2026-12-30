@@ -9,7 +9,8 @@ const USER = "111111111111111111";
 const ROLE = "333333333333333333";
 const N = (i: number) => `3000000000000000${String(i).padStart(2, "0")}`;
 const C1 = "400000000000000001"; // custom admin, bot sees the guild
-const C2 = "400000000000000002"; // custom admin, guild fetch fails (user not in it)
+const C2 = "400000000000000002"; // custom admin, guild fetch fails
+const C3 = "400000000000000003"; // custom admin who is no longer a member
 const FUTURE = "2999-01-01T00:00:00.000Z";
 
 const state = vi.hoisted(() => ({
@@ -82,8 +83,10 @@ function respondFor(url: string): Response {
   if (!url.startsWith(BASE)) return new Response("", { status: 404 });
   const [g, , user] = url.slice(BASE.length).split("/");
   const isMember = user !== undefined;
-  if (g === C1) return isMember ? new Response("", { status: 404 }) : json(guildBody(C1, "a_c1", {}));
-  if (g === C2) return new Response("", { status: 403 });
+  const custom = { user: { id: USER }, roles: [] };
+  if (g === C1) return json(isMember ? custom : guildBody(C1, "a_c1", {}));
+  if (g === C2) return isMember ? json(custom) : new Response("", { status: 403 });
+  if (g === C3) return isMember ? new Response("", { status: 404 }) : json(guildBody(C3, "a_c3", {}));
   const i = Number(g!.slice(-2));
   const kind = kindOf(i);
   const icon = iconOf(i);
@@ -131,6 +134,8 @@ const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
   }
 });
 vi.stubGlobal("fetch", fetchMock);
+// Failed lookups are logged; tests/lib/discord.test.ts checks the lines
+vi.spyOn(console, "error").mockImplementation(() => {});
 
 import { GET } from "@/app/api/guilds/route";
 
@@ -189,8 +194,9 @@ beforeEach(() => {
     { guildId: C1, guildName: "custom one" },
     ...nonCustom.slice(3),
     { guildId: C2, guildName: null },
+    { guildId: C3, guildName: "custom three" },
   ];
-  state.customAdmin = [{ guildId: C2 }, { guildId: C1 }];
+  state.customAdmin = [{ guildId: C2 }, { guildId: C3 }, { guildId: C1 }];
 });
 
 describe("GET /api/guilds (characterization)", () => {
@@ -215,15 +221,16 @@ describe("GET /api/guilds (characterization)", () => {
     for (let i = 1; i <= 20; i++) {
       expect(urls.some((u) => u.includes(N(i)))).toBe(true);
     }
-    // custom-admin guilds: one icon fetch each, no member fetch
-    expect(urls.filter((u) => u.includes(C1))).toEqual([`${BASE}${C1}`]);
-    expect(urls.filter((u) => u.includes(C2))).toEqual([`${BASE}${C2}`]);
+    // custom-admin guilds: one member fetch and one icon fetch each; no icon fetch when not a member
+    expect(urls.filter((u) => u.includes(C1))).toEqual([`${BASE}${C1}/members/${USER}`, `${BASE}${C1}`]);
+    expect(urls.filter((u) => u.includes(C2))).toEqual([`${BASE}${C2}/members/${USER}`, `${BASE}${C2}`]);
+    expect(urls.filter((u) => u.includes(C3))).toEqual([`${BASE}${C3}/members/${USER}`]);
   });
 
-  it("the set of Discord calls is unchanged (order aside)", async () => {
+  it("the set of Discord calls (order aside)", async () => {
     await GET(new Request("http://localhost/api/guilds"));
     const urls = fetchMock.mock.calls.map((c) => c[0] as string).sort();
-    const want: string[] = [`${BASE}${C1}`, `${BASE}${C2}`];
+    const want: string[] = [`${BASE}${C1}`, `${BASE}${C2}`, ...[C1, C2, C3].map((g) => `${BASE}${g}/members/${USER}`)];
     for (let i = 1; i <= 20; i++) {
       const g = `${BASE}${N(i)}`;
       const m = `${g}/members/${USER}`;
@@ -256,12 +263,12 @@ describe("GET /api/guilds (characterization)", () => {
     expect(urls).toEqual(want.sort());
   });
 
-  it("only custom-admin guilds: no Discord check at all, icons only", async () => {
+  it("only custom-admin guilds: a member check and the icon", async () => {
     state.allGuilds = [{ guildId: C1, guildName: "custom one" }];
     state.customAdmin = [{ guildId: C1 }];
     const res = await GET(new Request("http://localhost/api/guilds"));
     expect(await res.json()).toEqual([{ guildId: C1, guildName: "custom one", iconUrl: cdn(C1, "a_c1"), isAdmin: true }]);
-    expect(fetchMock.mock.calls.map((c) => c[0])).toEqual([`${BASE}${C1}`]);
+    expect(fetchMock.mock.calls.map((c) => c[0])).toEqual([`${BASE}${C1}/members/${USER}`, `${BASE}${C1}`]);
   });
 
   it("no guilds: empty array", async () => {
@@ -284,7 +291,7 @@ describe("GET /api/guilds after P1", () => {
   it("keeps at most 4 guild checks in flight, still in guild order", async () => {
     delays.enabled = true;
     denyAll.enabled = true;
-    state.allGuilds = state.allGuilds.filter((g) => g.guildId !== C1 && g.guildId !== C2);
+    state.allGuilds = state.allGuilds.filter((g) => ![C1, C2, C3].includes(g.guildId));
     state.customAdmin = [];
     const res = await GET(new Request("http://localhost/api/guilds"));
     expect(await res.text()).toBe("[]");

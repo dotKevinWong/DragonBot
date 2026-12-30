@@ -56,8 +56,23 @@ describe("guildMemberAdd event", () => {
 
     await event.execute(member, ctx);
 
-    expect(send).toHaveBeenCalledWith("Welcome <@u1> to Drexel CCI!");
+    expect(send).toHaveBeenCalledWith({ content: "Welcome <@u1> to Drexel CCI!", allowedMentions: { parse: [], roles: [], users: ["u1"] } });
     expect(log.warn).not.toHaveBeenCalled();
+  });
+
+  it("lets the template's own mentions ping, and none from the server's name", async () => {
+    const { member, ctx, send } = setup("g1");
+    vi.mocked(ctx.services.guild.getSettings).mockResolvedValue({
+      isWelcomeEnabled: true, welcomeChannelId: "c1", welcomeMessage: "<@&55> {member} joined {server}",
+    } as Awaited<ReturnType<typeof ctx.services.guild.getSettings>>);
+    member.guild.name = "@everyone's <@&66> $&";
+
+    await event.execute(member, ctx);
+
+    expect(send).toHaveBeenCalledWith({
+      content: "<@&55> <@u1> joined @everyone's <@&66> $&",
+      allowedMentions: { parse: [], roles: ["55"], users: ["u1"] },
+    });
   });
 });
 

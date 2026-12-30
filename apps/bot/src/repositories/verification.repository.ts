@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, lt } from "drizzle-orm";
 import type { DrizzleClient } from "@dragonbot/db";
 import { verifications } from "@dragonbot/db";
 
@@ -28,6 +28,15 @@ export class VerificationRepository {
       )
       .limit(1);
     return rows[0] ?? null;
+  }
+
+  /** Deletes every row whose expiry is before `now` and returns how many there were. */
+  async deleteExpired(now: Date): Promise<number> {
+    const rows = await this.db
+      .delete(verifications)
+      .where(lt(verifications.expiresAt, now))
+      .returning({ id: verifications.id });
+    return rows.length;
   }
 
   async deleteByDiscordIdAndGuild(discordId: string, guildId: string) {

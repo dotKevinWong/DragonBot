@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { FIELD_SCOPE_MAP, findHoneypotChannelConflict, isRepeatSpamArmed } from "@dragonbot/db";
+import { FIELD_SCOPE_MAP, HONEYPOT_CONFLICT_FIELDS, findHoneypotChannelConflict, isRepeatSpamArmed } from "@dragonbot/db";
 
 describe("honeypot field scopes", () => {
   it("needs full access for the honeypot fields and keeps the other moderation fields on moderation", () => {
@@ -31,7 +31,11 @@ describe("findHoneypotChannelConflict", () => {
       modNotesChannelId: "mod notes",
       xpLevelupChannelId: "level-up",
       birthdayChannelId: "birthday",
+      reportsChannelId: "reports",
+      deadlinesChannelId: "deadlines",
+      eventsChannelId: "events",
     };
+    expect(HONEYPOT_CONFLICT_FIELDS).toEqual(labels);
     for (const [field, label] of Object.entries(labels)) {
       expect(findHoneypotChannelConflict({ honeypotChannelId: "5", [field]: "5" })).toBe(label);
     }

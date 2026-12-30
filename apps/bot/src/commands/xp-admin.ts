@@ -228,7 +228,8 @@ const command: BotCommand = {
               await interaction.editReply({
                 embeds: [successEmbed(
                   `**XP Restored**\n\n` +
-                  `Restored **${result.restored}** users with **${result.archiveTotalXpSum.toLocaleString()}** total XP from archive \`${archiveId.slice(0, 8)}...\`.`,
+                  `Restored **${result.restored}** users with **${result.archiveTotalXpSum.toLocaleString()}** total XP from archive \`${archiveId.slice(0, 8)}...\`.` +
+                  (result.autoArchiveId ? `\nThe XP it replaced was archived as \`${result.autoArchiveId}\`. Restore that ID to undo.` : ""),
                 )],
               });
               break;
@@ -258,7 +259,7 @@ const command: BotCommand = {
             const restored = a.restoredAt ? " ✅ restored" : "";
             const archiver = members.get(a.archivedBy);
             const archiverName = archiver ? `<@${a.archivedBy}> (${archiver.displayName})` : `<@${a.archivedBy}>`;
-            return `\`${a.id.slice(0, 8)}...\` — ${date} — ${a.userCount} users, ${a.totalXpSum.toLocaleString()} XP — ${archiverName}${restored}`;
+            return `\`${a.id}\` — ${date} — ${a.userCount} users, ${a.totalXpSum.toLocaleString()} XP — ${archiverName}${restored}`;
           });
 
           await interaction.editReply({

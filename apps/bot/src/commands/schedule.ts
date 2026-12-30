@@ -36,6 +36,15 @@ const command: BotCommand = {
     const sub = interaction.options.getSubcommand();
     const guildId = interaction.guildId;
 
+    // A server can offer the command to other roles than the default ones, so check here as the dashboard does
+    const isAllowed =
+      interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) ||
+      (await ctx.services.guildAdmin.hasPermission(guildId, interaction.user.id, "schedules"));
+    if (!isAllowed) {
+      await interaction.editReply({ embeds: [errorEmbed("You need the `schedules` permission or Manage Server to use this.")] });
+      return;
+    }
+
     if (sub === "list") {
       const schedules = await ctx.services.scheduledMessage.listByGuild(guildId);
       if (schedules.length === 0) {
@@ -72,9 +81,11 @@ const command: BotCommand = {
         await interaction.editReply({ embeds: [errorEmbed("Scheduler not ready yet.")] });
         return;
       }
-      const success = await ctx.scheduler.testJob(id, guildId);
-      if (success) {
+      const result = await ctx.scheduler.testJob(id, guildId);
+      if (result.status === "sent") {
         await interaction.editReply({ embeds: [successEmbed(`Test message sent for schedule \`${id}\`.`)] });
+      } else if (result.status === "failed") {
+        await interaction.editReply({ embeds: [errorEmbed(`The test message for schedule \`${id}\` was not sent. ${result.reason}`)] });
       } else {
         await interaction.editReply({ embeds: [errorEmbed(`Scheduled message \`${id}\` not found in this server.`)] });
       }

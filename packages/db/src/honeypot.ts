@@ -10,6 +10,9 @@ export const HONEYPOT_CONFLICT_FIELDS = {
   modNotesChannelId: "mod notes",
   xpLevelupChannelId: "level-up",
   birthdayChannelId: "birthday",
+  reportsChannelId: "reports",
+  deadlinesChannelId: "deadlines",
+  eventsChannelId: "events",
 } as const;
 
 type HoneypotConflictField = keyof typeof HONEYPOT_CONFLICT_FIELDS;

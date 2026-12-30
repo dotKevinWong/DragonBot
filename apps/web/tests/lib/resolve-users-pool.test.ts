@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// resolveDiscordUsers (P3): concurrency ceiling, call count, result order and
+// resolveDiscordUsersWithin (P3): concurrency ceiling, call count, result order and
 // the omitted failures. The first block is characterization (recorded on the
 // fixed-wave code); the "sliding pool" test is new with the P3 change.
 
@@ -12,7 +12,10 @@ const fetchState = { respond: (() => new Response("", { status: 404 })) as Respo
 const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => fetchState.respond(url));
 vi.stubGlobal("fetch", fetchMock);
 
-import { mapWithConcurrency, resolveDiscordUsers } from "@/lib/discord";
+import { mapWithConcurrency, resolveDiscordUsersWithin } from "@/lib/discord";
+
+/** A budget no lookup here uses up. */
+const NO_HURRY = 60_000;
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -27,9 +30,9 @@ beforeEach(() => {
   fetchMock.mockClear();
 });
 
-describe("resolveDiscordUsers (characterization)", () => {
+describe("resolveDiscordUsersWithin (characterization)", () => {
   it("empty input: empty map, no fetch", async () => {
-    const map = await resolveDiscordUsers([]);
+    const map = await resolveDiscordUsersWithin([], NO_HURRY);
     expect(map.size).toBe(0);
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -49,7 +52,7 @@ describe("resolveDiscordUsers (characterization)", () => {
       if (failing.has(id)) return new Response("", { status: ids.indexOf(id) === 7 ? 429 : 404 });
       return json({ id, username: `u${id}`, global_name: null, avatar: null });
     };
-    const map = await resolveDiscordUsers(ids);
+    const map = await resolveDiscordUsersWithin(ids, NO_HURRY);
     expect(fetchMock).toHaveBeenCalledTimes(12);
     expect(maxInFlight).toBe(5);
     expect([...map.keys()]).toEqual(ids.filter((id) => !failing.has(id)));
@@ -70,13 +73,13 @@ describe("resolveDiscordUsers (characterization)", () => {
       const id = idOf(url);
       return json({ id, username: "x", global_name: null, avatar: null });
     };
-    const map = await resolveDiscordUsers(ids, 1);
+    const map = await resolveDiscordUsersWithin(ids, NO_HURRY, 1);
     expect(maxInFlight).toBe(1);
     expect(map.size).toBe(3);
   });
 });
 
-describe("resolveDiscordUsers sliding pool (P3)", () => {
+describe("resolveDiscordUsersWithin sliding pool (P3)", () => {
   it("a slow lookup does not hold back the next ids", async () => {
     const ids = freshIds(7);
     const releaseSlow: (() => void)[] = [];
@@ -85,7 +88,7 @@ describe("resolveDiscordUsers sliding pool (P3)", () => {
       if (id === ids[0]) await new Promise<void>((r) => releaseSlow.push(r));
       return json({ id, username: "x", global_name: null, avatar: null });
     };
-    const done = resolveDiscordUsers(ids);
+    const done = resolveDiscordUsersWithin(ids, NO_HURRY);
     // let every fast lookup finish while ids[0] is still pending
     for (let i = 0; i < 50 && fetchMock.mock.calls.length < 7; i++) await new Promise((r) => setTimeout(r, 0));
     // with fixed waves of 5 only the first wave would have started
@@ -93,6 +96,25 @@ describe("resolveDiscordUsers sliding pool (P3)", () => {
     releaseSlow[0]!();
     const map = await done;
     expect([...map.keys()]).toEqual(ids);
+  });
+});
+
+describe("resolveDiscordUsersWithin's budget", () => {
+  it("returns what is there when the time is up, starts no more lookups, and keeps a late answer for the next call", async () => {
+    const ids = freshIds(3);
+    let releaseSlow = () => {};
+    const slow = new Promise<void>((resolve) => { releaseSlow = resolve; });
+    fetchState.respond = async (url) => {
+      const id = idOf(url);
+      if (id === ids[1]) await slow;
+      return json({ id, username: "x", global_name: null, avatar: null });
+    };
+    expect([...(await resolveDiscordUsersWithin(ids, 20, 1)).keys()]).toEqual([ids[0]]);
+    releaseSlow();
+    await new Promise((r) => setTimeout(r, 5));
+    expect(fetchMock.mock.calls.map((c) => idOf(c[0]))).toEqual([ids[0], ids[1]]);
+    expect([...(await resolveDiscordUsersWithin([ids[1]!], NO_HURRY)).keys()]).toEqual([ids[1]]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -35,6 +35,28 @@ const STOP_WORDS = new Set([
   "new", "glad",
 ]);
 
+/** Scripts written without spaces between words. */
+const UNSPACED_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+
+/** Scripts in which one character is a syllable or a word, so that two are enough for a real word. */
+const DENSE_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+
+const segmenter = new Intl.Segmenter(undefined, { granularity: "word" });
+
+/** The words of a text: what stands between spaces, and the words within that in scripts that don't use spaces. */
+function splitWords(text: string): string[] {
+  return text.split(/\s+/).flatMap((chunk) =>
+    UNSPACED_RE.test(chunk)
+      ? [...segmenter.segment(chunk)].filter((s) => s.isWordLike).map((s) => s.segment)
+      : [chunk],
+  );
+}
+
+/** A word in lowercase with only its letters, digits, combining marks and apostrophes. */
+function cleanWord(word: string): string {
+  return word.toLowerCase().replace(/[^\p{L}\p{N}\p{M}']/gu, "");
+}
+
 export function validateIntroduction(
   content: string,
   options: IntroValidationOptions,
@@ -50,7 +72,7 @@ export function validateIntroduction(
     };
   }
 
-  const words = trimmed.split(/\s+/);
+  const words = splitWords(trimmed);
   const wordCount = words.length;
 
   if (wordCount < options.minWords) {
@@ -83,7 +105,7 @@ export function validateIntroduction(
   // --- Unique word ratio ---
 
   if (options.uniqueWordRatio > 0) {
-    const lowerWords = words.map((w) => w.toLowerCase().replace(/[^a-z']/g, "")).filter(Boolean);
+    const lowerWords = words.map(cleanWord).filter(Boolean);
     if (lowerWords.length > 0) {
       const uniqueCount = new Set(lowerWords).size;
       const ratio = (uniqueCount / lowerWords.length) * 100;
@@ -100,8 +122,8 @@ export function validateIntroduction(
 
   if (options.minSubstantiveWords > 0) {
     const substantiveCount = words.filter((w) => {
-      const cleaned = w.toLowerCase().replace(/[^a-z']/g, "");
-      return cleaned.length > 2 && !STOP_WORDS.has(cleaned);
+      const cleaned = cleanWord(w);
+      return cleaned.length > (DENSE_RE.test(cleaned) ? 1 : 2) && !STOP_WORDS.has(cleaned);
     }).length;
 
     if (substantiveCount < options.minSubstantiveWords) {

@@ -1,7 +1,6 @@
 import { SlashCommandBuilder, EmbedBuilder, type ChatInputCommandInteraction } from "discord.js";
 import type { BotContext } from "../types/context.js";
 import type { BotCommand } from "../types/commands.js";
-import { errorEmbed } from "../utils/embeds.js";
 
 const command: BotCommand = {
   skipDefer: true,

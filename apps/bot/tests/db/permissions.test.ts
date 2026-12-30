@@ -6,10 +6,10 @@ import * as permissionsSubpath from "@dragonbot/db/permissions";
 // D3 adds helpers next to them; these must not move).
 
 describe("PERMISSION_SCOPES", () => {
-  it("holds the 14 scopes in order", () => {
+  it("holds the 15 scopes in order", () => {
     expect([...PERMISSION_SCOPES]).toEqual([
       "verification", "welcome", "logging", "intro_gate", "moderation", "suggestions", "ai",
-      "offtopic", "xp", "schedules", "birthday", "youtube", "managers", "*",
+      "offtopic", "xp", "schedules", "birthday", "youtube", "campus", "managers", "*",
     ]);
   });
 });
@@ -25,6 +25,7 @@ describe("FIELD_SCOPE_MAP", () => {
     expect(Object.entries(FIELD_SCOPE_MAP)).toEqual([
       ["verificationRoleId", "verification"], ["isVerificationSyncEnabled", "verification"],
       ["isBanSyncEnabled", "moderation"], ["modNotesChannelId", "moderation"],
+      ["isReportsEnabled", "moderation"], ["reportsChannelId", "moderation"],
       ["isHoneypotEnabled", "*"], ["honeypotChannelId", "*"], ["honeypotAction", "*"],
       ["isRepeatSpamEnabled", "*"], ["repeatSpamChannelCount", "*"], ["repeatSpamMatchMode", "*"],
       ["welcomeChannelId", "welcome"], ["welcomeMessage", "welcome"], ["isWelcomeEnabled", "welcome"],
@@ -38,9 +39,12 @@ describe("FIELD_SCOPE_MAP", () => {
       ["offtopicImages", "offtopic"], ["offtopicMessage", "offtopic"],
       ["isXpEnabled", "xp"], ["xpMin", "xp"], ["xpMax", "xp"], ["xpCooldownSeconds", "xp"],
       ["xpLevelupChannelId", "xp"], ["xpExcludedChannelIds", "xp"], ["xpExcludedRoleIds", "xp"],
+      ["isLeaderboardPublic", "xp"],
       ["isBirthdayEnabled", "birthday"], ["birthdayChannelId", "birthday"], ["birthdayRoleId", "birthday"],
       ["birthdayMessage", "birthday"], ["birthdayTimezone", "birthday"],
       ["isYoutubeEnabled", "youtube"],
+      ["isDeadlinesEnabled", "campus"], ["deadlinesChannelId", "campus"], ["deadlineCategories", "campus"],
+      ["isEventsEnabled", "campus"], ["eventsChannelId", "campus"], ["eventsDay", "campus"],
     ]);
   });
 });
@@ -66,7 +70,7 @@ function botHasAny(admin: { permissions: string[] } | null): boolean {
   return admin !== null && admin.permissions.length > 0;
 }
 
-/** apps/web/src/app/api/server/[guildId]/route.ts PATCH missing-scope block, as of HEAD 646aa3a. */
+/** apps/web/src/app/api/server/[guildId]/route.ts PATCH missing-scope block, as of HEAD 646aa3a, for mapped fields. */
 function webPatchMissing(fields: string[], userPermissions: string[]): string[] | "skipped" {
   if (!userPermissions.includes("*")) {
     const requiredScopes = new Set<string>();
@@ -119,7 +123,7 @@ describe("requiredScopesForFields + missingScopes", () => {
     ["logChannelId", "isLoggingEnabled", "logEvents"],
     ["xpMin", "logChannelId", "xpMax", "welcomeMessage"],
     ["isHoneypotEnabled", "logChannelId"],
-    ["notAField", "birthdayRoleId", "unknown"],
+    ["birthdayRoleId", "birthdayMessage"],
     ["honeypotAction", "honeypotChannelId", "isYoutubeEnabled"],
   ];
   const CALLERS: string[][] = [["logging"], ["xp", "welcome"], ["moderation"], ["*"], ["birthday", "youtube"], ["logging", "*"]];
@@ -135,8 +139,14 @@ describe("requiredScopesForFields + missingScopes", () => {
     }
   });
 
-  it("keeps first-seen order and drops unmapped fields", () => {
-    expect(requiredScopesForFields(["xpMin", "logChannelId", "xpMax", "nope", "isHoneypotEnabled"])).toEqual(["xp", "logging", "*"]);
+  it("keeps first-seen order and names each scope once", () => {
+    expect(requiredScopesForFields(["xpMin", "logChannelId", "xpMax", "isHoneypotEnabled", "honeypotAction"])).toEqual(["xp", "logging", "*"]);
+  });
+
+  it.each(["notAField", "constructor", "toString"])("needs full access for %s, which isn't in the map", (field) => {
+    expect(requiredScopesForFields(["xpMin", field])).toEqual(["xp", "*"]);
+    expect(missingScopes(requiredScopesForFields([field]), ["xp", "managers"])).toEqual(["*"]);
+    expect(missingScopes(requiredScopesForFields([field]), ["*"])).toEqual([]);
   });
 
   it("reports a required '*' as '*' for a caller without it", () => {

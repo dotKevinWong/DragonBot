@@ -30,6 +30,15 @@ describe("shared contracts", () => {
     same(contracts.YOUTUBE_CHANNEL_ID_RE, /^UC[\w-]{22}$/);
   });
 
+  it.each([
+    ["abc123@drexel.edu", "abc123@drexel.edu"],
+    ["abc123+tag@drexel.edu", "abc123@drexel.edu"],
+    ["abc123+a+b@dragons.drexel.edu", "abc123@dragons.drexel.edu"],
+    [" ABC123+Tag@Drexel.edu ", "abc123@drexel.edu"],
+  ])("mailboxOf(%j) is the address without its +tag, in lowercase", (address, mailbox) => {
+    expect(contracts.mailboxOf(address)).toBe(mailbox);
+  });
+
   it("the regexes keep no state between .test() calls", () => {
     for (let i = 0; i < 3; i++) {
       expect(contracts.UUID_RE.test("123E4567-E89B-12D3-A456-426614174000")).toBe(true);

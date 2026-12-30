@@ -31,40 +31,33 @@ export async function GET(request: Request) {
   // Each guild and member is fetched from Discord at most once in this request (failures are retried)
   const discordMemo = createDiscordLookupMemo();
 
-  // Get all guilds the bot knows about
-  const allGuilds = await db.select({
-    guildId: guilds.guildId,
-    guildName: guilds.guildName,
-  }).from(guilds);
-
-  // Get guilds where user is a custom admin (guaranteed access, no Discord API needed)
-  const customAdminGuilds = await db.select({
-    guildId: guildAdmins.guildId,
-  }).from(guildAdmins).where(eq(guildAdmins.discordId, discordId));
+  // All guilds the bot knows about, and those where the user is a custom admin (access while still a member)
+  const [allGuilds, customAdminGuilds] = await Promise.all([
+    db.select({ guildId: guilds.guildId, guildName: guilds.guildName }).from(guilds),
+    db.select({ guildId: guildAdmins.guildId }).from(guildAdmins).where(eq(guildAdmins.discordId, discordId)),
+  ]);
 
   const customAdminGuildIds = new Set(customAdminGuilds.map((g) => g.guildId));
 
   const accessible: GuildInfo[] = [];
-  const checkedGuildIds = new Set<string>();
 
-  // First: add all custom admin guilds (no Discord API calls)
-  for (const guild of allGuilds) {
-    if (customAdminGuildIds.has(guild.guildId)) {
-      accessible.push({ ...guild, iconUrl: null, isAdmin: true });
-      checkedGuildIds.add(guild.guildId);
-    }
-  }
+  // First: all custom admin guilds, each needing only a membership check
+  const customGuilds = allGuilds.filter((guild) => customAdminGuildIds.has(guild.guildId));
 
   // Then: check Discord permissions for remaining guilds (limited to prevent rate exhaustion).
   // Every guild without a guild_admins row uses one check whatever its outcome, so the first
   // MAX_DISCORD_CHECKS of them, in allGuilds order, are checked.
   const toCheck = allGuilds
-    .filter((guild) => !checkedGuildIds.has(guild.guildId))
+    .filter((guild) => !customAdminGuildIds.has(guild.guildId))
     .slice(0, MAX_DISCORD_CHECKS);
 
-  // A few checks at a time; results are kept by index, so the order is allGuilds order whatever finishes first.
-  const checked = await mapWithConcurrency(toCheck, DISCORD_CHECK_CONCURRENCY, async (guild): Promise<GuildInfo | null> => {
-    const hasAdmin = await checkGuildPermission(guild.guildId, discordId, undefined, discordMemo);
+  // A few checks at a time; results are kept by index, so the order is that of the list whatever finishes first.
+  const checked = await mapWithConcurrency([...customGuilds, ...toCheck], DISCORD_CHECK_CONCURRENCY, async (guild): Promise<GuildInfo | null> => {
+    if (customAdminGuildIds.has(guild.guildId)) {
+      const isMember = await isGuildMember(guild.guildId, discordId, discordMemo);
+      return isMember ? { ...guild, iconUrl: null, isAdmin: true } : null;
+    }
+    const hasAdmin = await checkGuildPermission(guild.guildId, discordId, undefined, discordMemo, { oneByOne: true });
     if (hasAdmin) return { ...guild, iconUrl: null, isAdmin: true };
     // Not an admin — check if they're a member (for leaderboard access)
     const isMember = await isGuildMember(guild.guildId, discordId, discordMemo);

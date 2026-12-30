@@ -11,11 +11,12 @@ const USER = "111111111111111111";
 
 const state = vi.hoisted(() => ({
   user: "111111111111111111" as string | null,
-  guildRows: [{ guildName: "Dragon Den" }] as { guildName: string | null }[],
+  guildRows: [{ guildName: "Dragon Den", isXpEnabled: true, isLeaderboardPublic: true }] as { guildName: string | null; isXpEnabled: boolean; isLeaderboardPublic: boolean }[],
   xpRows: [] as Record<string, unknown>[],
   queries: [] as { fields: string[]; calls: string[]; limit?: number; offset?: number }[],
   cacheRows: [] as { discordId: string; username: string; displayName: string; avatarUrl: string | null; updatedAt: Date }[],
   cacheReads: [] as number[],
+  cacheDown: false,
   upserts: [] as Record<string, unknown>[][],
 }));
 
@@ -30,6 +31,7 @@ vi.mock("@/lib/db", () => ({
           from: () => chain,
           where: async () => {
             state.cacheReads.push(1);
+            if (state.cacheDown) throw new Error("no such table");
             return state.cacheRows;
           },
         };
@@ -64,6 +66,7 @@ vi.mock("@/lib/db", () => ({
     insert: () => ({
       values: (rows: Record<string, unknown>[]) => ({
         onConflictDoUpdate: async () => {
+          if (state.cacheDown) throw new Error("no such table");
           state.upserts.push(rows);
         },
       }),
@@ -75,6 +78,7 @@ type Responder = (url: string) => Response | Promise<Response>;
 const fetchState = { respond: (() => new Response("", { status: 404 })) as Responder };
 const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => fetchState.respond(url));
 vi.stubGlobal("fetch", fetchMock);
+const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
 
 import { GET as publicGET } from "@/app/api/leaderboard/[guildId]/route";
 import { GET as memberGET } from "@/app/api/server/[guildId]/leaderboard/route";
@@ -98,7 +102,7 @@ let ids: { ok: string; okNoGlobal: string; okNoAvatar: string; animated: string;
 beforeEach(() => {
   fetchMock.mockClear();
   state.user = USER;
-  state.guildRows = [{ guildName: "Dragon Den" }];
+  state.guildRows = [{ guildName: "Dragon Den", isXpEnabled: true, isLeaderboardPublic: true }];
   state.queries = [];
   state.cacheRows = [];
   state.cacheReads = [];
@@ -147,17 +151,22 @@ function expectedEntries() {
   ];
 }
 
+/** What the public route sends: no discordId, and no ID in place of a missing name. */
+function publicEntries() {
+  return expectedEntries().map(({ discordId, ...entry }) => ({ ...entry, displayName: entry.displayName === discordId ? "Unknown member" : entry.displayName }));
+}
+
 const XP_FIELDS = ["discordId", "totalXp", "level", "messageCount", "xpMessageCount"];
 const XP_CALLS = ["select", "from", "where", "orderBy", "limit", "offset"];
 
 describe("GET /api/leaderboard/[guildId] (public)", () => {
-  it("returns {guildName, entries} with the exact body text", async () => {
+  it("returns {guildName, entries} with the exact body text, without anyone's Discord ID", async () => {
     const res = await publicGET(req(), params(GUILD));
     expect(res.status).toBe(200);
     const text = await res.text();
-    expect(text).toBe(JSON.stringify({ guildName: "Dragon Den", entries: expectedEntries() }));
+    expect(text).toBe(JSON.stringify({ guildName: "Dragon Den", entries: publicEntries() }));
     expect(state.queries).toHaveLength(2);
-    expect(state.queries[0]).toEqual({ fields: ["guildName"], calls: ["select", "from", "where", "limit"], limit: 1 });
+    expect(state.queries[0]).toEqual({ fields: ["guildName", "isXpEnabled", "isLeaderboardPublic"], calls: ["select", "from", "where", "limit"], limit: 1 });
     expect(state.queries[1]).toEqual({ fields: XP_FIELDS, calls: XP_CALLS, limit: 100, offset: 0 });
   });
 
@@ -169,17 +178,31 @@ describe("GET /api/leaderboard/[guildId] (public)", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("404 Guild not found for an unknown guild, without the xp query", async () => {
+  it("404 Guild not found for an unknown guild, without looking up names", async () => {
     state.guildRows = [];
     const res = await publicGET(req(), params(GUILD));
     expect(res.status).toBe(404);
     expect(await res.text()).toBe('{"error":"Guild not found"}');
-    expect(state.queries).toHaveLength(1);
+    expect(state.cacheReads).toHaveLength(0);
+    expect(state.upserts).toHaveLength(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["XP is off", { isXpEnabled: false, isLeaderboardPublic: true }],
+    ["the leaderboard isn't public", { isXpEnabled: true, isLeaderboardPublic: false }],
+  ])("answers as for an unknown server when %s, without looking up names", async (_name, settings) => {
+    state.guildRows = [{ guildName: "Dragon Den", ...settings }];
+    const res = await publicGET(req(), params(GUILD));
+    expect(res.status).toBe(404);
+    expect(await res.text()).toBe('{"error":"Guild not found"}');
+    expect(state.cacheReads).toHaveLength(0);
+    expect(state.upserts).toHaveLength(0);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("null guildName and no rows", async () => {
-    state.guildRows = [{ guildName: null }];
+    state.guildRows = [{ guildName: null, isXpEnabled: true, isLeaderboardPublic: true }];
     state.xpRows = [];
     const res = await publicGET(req(), params(GUILD));
     expect(await res.text()).toBe('{"guildName":null,"entries":[]}');
@@ -263,6 +286,24 @@ describe("stored names (discord_user_cache)", () => {
     const body = await (await memberGET(req(), params(GUILD))).json();
     expect(body.map((e: { displayName: string }) => e.displayName)).toEqual(["Alice", "Fay"]);
     expect(state.upserts[0]!.map((r) => r.discordId)).toEqual([ids.ok]);
+  });
+});
+
+describe("when the stored names can't be read or written", () => {
+  it("still answers with names from Discord, and logs both failures", async () => {
+    state.xpRows = [xpRow(ids.ok, 20)];
+    state.cacheDown = true;
+    errorLog.mockClear();
+    try {
+      const body = await (await memberGET(req(), params(GUILD))).json();
+      expect(body[0].displayName).toBe("Alice");
+    } finally {
+      state.cacheDown = false;
+    }
+    expect(errorLog.mock.calls).toEqual([
+      ["[stored names lookup] Error: no such table"],
+      ["[stored names update] Error: no such table"],
+    ]);
   });
 });
 

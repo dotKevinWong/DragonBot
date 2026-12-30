@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canWriteScope, missingScopeNote, type WriteScope } from "@/lib/viewer-scopes";
+import { canWriteScope, missingFieldScope, missingScopeNote, type WriteScope } from "@/lib/viewer-scopes";
 
 // Audit B1 follow-up: the client-side check that decides whether a feature page shows its write
 // controls. It must agree with the write routes, which allow the scope or "*" (grantsScope).
@@ -46,5 +46,25 @@ describe("missingScopeNote", () => {
     expect(missingScopeNote("schedules")).toBe("You need the schedules permission to make changes.");
     expect(missingScopeNote("youtube")).toBe("You need the youtube permission to make changes.");
     expect(missingScopeNote("suggestions")).toBe("You need the suggestions permission to make changes.");
+    expect(missingScopeNote("*")).toBe("You need Manage Server or full dashboard access to make changes.");
+  });
+});
+
+describe("missingFieldScope", () => {
+  it("is null when the caller may change every field", () => {
+    for (const scopes of [["welcome"], ["*"], ["xp", "welcome"], undefined, "*"]) {
+      expect(missingFieldScope(scopes, ["welcomeMessage", "isWelcomeEnabled"])).toBeNull();
+    }
+  });
+
+  it("names the first scope the caller lacks", () => {
+    expect(missingFieldScope(["welcome"], ["logChannelId"])).toBe("logging");
+    expect(missingFieldScope(["welcome"], ["welcomeMessage", "xpMin"])).toBe("xp");
+    expect(missingFieldScope([], ["introRoleId"])).toBe("intro_gate");
+  });
+
+  it("needs full access for the honeypot and for a field without a scope", () => {
+    expect(missingFieldScope(["moderation", "logging"], ["honeypotAction"])).toBe("*");
+    expect(missingFieldScope(["moderation"], ["somethingNew"])).toBe("*");
   });
 });

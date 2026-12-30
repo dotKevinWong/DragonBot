@@ -3,7 +3,7 @@
 /* Discord's refreshed dark theme (2025): near-black sidebars, a slightly lighter content area,
    raised surfaces for cards, hairline borders and blurple as the one accent. */
 @theme {
-  --font-sans: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-sans: "gg sans", system-ui, sans-serif;
 
   --color-dc-bg-primary: #1a1a1e;      /* content area */
   --color-dc-bg-secondary: #202024;    /* cards and raised surfaces */
@@ -15,10 +15,26 @@
   --color-dc-text-muted: #949ba4;
   --color-dc-accent: #5865f2;
   --color-dc-accent-hover: #4654c0;
-  --color-dc-success: #23a55a;
+  --color-dc-success: #23a55a;         /* dots, tints and edges; see below for text and buttons */
   --color-dc-danger: #f23f43;
   --color-dc-warning: #f0b232;
-  --color-dc-border: #2e2e34;
+  /* Coloured text: 4.5:1 or more on every surface, and on its own tint */
+  --color-dc-accent-text: #949cf7;
+  --color-dc-success-text: #3fbf76;
+  --color-dc-danger-text: #fa777c;
+  /* Buttons with white text on them: 4.5:1 or more */
+  --color-dc-success-fill: #248046;
+  --color-dc-success-fill-hover: #1a6334;
+  --color-dc-danger-fill: #da373c;
+  --color-dc-danger-fill-hover: #a12d31;
+  --color-dc-raised: #2e2e34;          /* grey buttons and chips */
+  --color-dc-raised-hover: #3a3a41;
+  --color-dc-switch-off: #4e5058;
+  --color-dc-off: #80848e;             /* the ring of a feature that is off */
+  --color-dc-bar: #111214;             /* the unsaved-changes bar */
+  --color-dc-border: #2e2e34;          /* cards and rules */
+  --color-dc-field-border: #6e6e78;    /* fields: 3:1 or more against the field and the card */
+  --color-dc-field-border-hover: #8a8a94;
   --color-dc-input: #141417;
   --color-dc-mention: #5865f24d;       /* channel and placeholder pills */
   --color-dc-mention-text: #c9cdfb;
@@ -28,6 +44,28 @@ html {
   color-scheme: dark;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* A control that gets the focus is scrolled clear of the mobile header and the save bar */
+  scroll-padding-block: 4rem 6rem;
+}
+
+/* Keyboard focus. Text fields turn this off (outline-none) and colour their border instead */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-dc-text-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* For people who ask for less motion: no sliding or growing, and the loading ring fades instead of turning */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+  .animate-spin {
+    animation: var(--animate-pulse);
+  }
 }
 
 ::selection {

@@ -12,6 +12,7 @@ export interface YouTubeVideo {
 const parser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: "@_",
+  htmlEntities: true, // without it numeric references such as &#39; stay as written
 });
 
 export class YouTubeService {
@@ -65,11 +66,9 @@ export class YouTubeService {
     customMessage: string | null,
   ): string {
     if (customMessage) {
-      return customMessage
-        .replace(/\{title}/g, video.title)
-        .replace(/\{url}/g, video.url)
-        .replace(/\{channel}/g, video.author)
-        .trim();
+      // In one pass, so a title that contains a placeholder stays as it is
+      const values: Record<string, string> = { title: video.title, url: video.url, channel: video.author };
+      return customMessage.replace(/\{(title|url|channel)}/g, (_placeholder, key: string) => values[key]!).trim();
     }
 
     return `**${video.author}** just uploaded a new video!\n${video.url}`;

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Characterization of apps/web/src/lib/auth.ts session-token extraction (D8,
 // X10): cookie parsing quirks, the Bearer fallback, and the deliberate
-// difference between getDiscordIdFromRequest (invalid cookie falls through to
+// difference between getLogoutSession (invalid cookie falls through to
 // Bearer) and getAuthenticatedUser (invalid cookie is final). Real jose.
 
 const state = vi.hoisted(() => ({
@@ -30,7 +30,7 @@ import { SignJWT } from "jose";
 import {
   signJwt,
   verifyJwt,
-  getDiscordIdFromRequest,
+  getLogoutSession,
   getAuthenticatedUser,
   createSessionCookie,
   clearSessionCookie,
@@ -53,7 +53,7 @@ beforeEach(async () => {
 });
 
 const both = async (headers: Record<string, string>) => ({
-  logout: await getDiscordIdFromRequest(req(headers)),
+  logout: (await getLogoutSession(req(headers)))?.discord_id ?? null,
   auth: await getAuthenticatedUser(req(headers)),
 });
 
@@ -134,8 +134,8 @@ describe("getAuthenticatedUser revocation", () => {
   it("no user row gives null", async () => {
     state.userRow = undefined;
     expect(await getAuthenticatedUser(req({ cookie: `dragonbot_session=${tokA}` }))).toBeNull();
-    // logout does not check the users table
-    expect(await getDiscordIdFromRequest(req({ cookie: `dragonbot_session=${tokA}` }))).toBe(A);
+    // reading the logout session does not check the users table
+    expect((await getLogoutSession(req({ cookie: `dragonbot_session=${tokA}` })))?.discord_id).toBe(A);
   });
 
   it("iat before jwtInvalidBefore gives null; after gives the id", async () => {

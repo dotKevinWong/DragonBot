@@ -29,6 +29,11 @@ import { YouTubeRepository } from "../repositories/youtube.repository.js";
 import { YouTubeService } from "../services/youtube.service.js";
 import { HoneypotService } from "../services/honeypot.service.js";
 import { RepeatSpamService } from "../services/repeat-spam.service.js";
+import { ReportRepository } from "../repositories/report.repository.js";
+import { ReportService } from "../services/report.service.js";
+import { AcademicDatesRepository } from "../repositories/academic-dates.repository.js";
+import { AcademicCalendarService } from "../services/academic-calendar.service.js";
+import { CampusEventsService } from "../services/campus-events.service.js";
 import type { BotContext } from "../types/context.js";
 
 export interface BuiltServices {
@@ -45,7 +50,7 @@ export interface BuiltServices {
 export function buildServices(config: AppConfig, logger: Logger, db: DrizzleClient): BuiltServices {
   // External services
   const email = new EmailService(config.RESEND_API_KEY, config.RESEND_FROM_EMAIL);
-  const ai = new AIService(config.OPENAI_API_KEY, config.OPENAI_MODEL);
+  const ai = new AIService(config.OPENAI_API_KEY, config.OPENAI_MODEL, logger);
 
   // Repositories
   const guildRepo = new GuildRepository(db);
@@ -58,8 +63,8 @@ export function buildServices(config: AppConfig, logger: Logger, db: DrizzleClie
   // Services
   const guildService = new GuildService(guildRepo);
   const userService = new UserService(userRepo);
-  const verificationService = new VerificationService(verificationRepo, guildRepo, userRepo, email);
-  const authService = new AuthService(authRepo);
+  const verificationService = new VerificationService(verificationRepo, guildRepo, userRepo, userService, email);
+  const authService = new AuthService(authRepo, userRepo);
   const suggestionService = new SuggestionService(suggestionRepo, guildRepo);
   const moderationService = new ModerationService(guildService);
   const loggingService = new LoggingService(guildService);
@@ -76,6 +81,11 @@ export function buildServices(config: AppConfig, logger: Logger, db: DrizzleClie
   const repeatSpamService = new RepeatSpamService();
   const xpArchiveRepo = new XpArchiveRepository(db);
   const xpArchiveService = new XpArchiveService(xpService, xpArchiveRepo);
+  const reportRepo = new ReportRepository(db);
+  const reportService = new ReportService(reportRepo, guildService);
+  const academicDatesRepo = new AcademicDatesRepository(db);
+  const academicCalendarService = new AcademicCalendarService(academicDatesRepo, logger);
+  const campusEventsService = new CampusEventsService();
 
   return {
     ai,
@@ -95,6 +105,9 @@ export function buildServices(config: AppConfig, logger: Logger, db: DrizzleClie
       youtube: youtubeService,
       honeypot: honeypotService,
       repeatSpam: repeatSpamService,
+      report: reportService,
+      academicCalendar: academicCalendarService,
+      campusEvents: campusEventsService,
     },
     youtubeRepo,
   };

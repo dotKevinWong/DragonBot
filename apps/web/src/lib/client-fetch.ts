@@ -13,6 +13,13 @@ export function redirectIfUnauthorized(res: Response): boolean {
   return false;
 }
 
+/** Why a request was refused: the body's error, or `fallback` when it has none or isn't JSON. */
+export async function refusalText(res: Response, fallback: string): Promise<string> {
+  const body: unknown = await res.json().catch(() => null);
+  const error = (body as { error?: unknown } | null)?.error;
+  return typeof error === "string" && error ? error : fallback;
+}
+
 /** A GET that sends the session cookie. */
 export function getSameOrigin(url: string): Promise<Response> {
   return fetch(url, { credentials: "same-origin" });

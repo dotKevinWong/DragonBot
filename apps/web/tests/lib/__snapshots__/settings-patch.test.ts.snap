@@ -1,0 +1,631 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildSettingsPatch > matches the snapshot over every honeypot combination 1`] = `
+"true kick null -> true kick null: none
+nothing -> true kick null: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true kick null -> true kick null (no Discord data): none
+nothing -> true kick null (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true kick null -> true kick 300000000000000009: honeypotChannelId
+nothing -> true kick 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true kick null -> true kick 300000000000000009 (no Discord data): none
+nothing -> true kick 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true kick null -> true kick 300000000000000010: honeypotChannelId
+nothing -> true kick 300000000000000010: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true kick null -> true kick 300000000000000010 (no Discord data): none
+nothing -> true kick 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true kick 300000000000000009 -> true kick null: honeypotChannelId
+true kick 300000000000000009 -> true kick null (no Discord data): none
+true kick 300000000000000009 -> true kick 300000000000000009: none
+true kick 300000000000000009 -> true kick 300000000000000009 (no Discord data): none
+true kick 300000000000000009 -> true kick 300000000000000010: honeypotChannelId
+true kick 300000000000000009 -> true kick 300000000000000010 (no Discord data): none
+true kick 300000000000000010 -> true kick null: honeypotChannelId
+true kick 300000000000000010 -> true kick null (no Discord data): none
+true kick 300000000000000010 -> true kick 300000000000000009: honeypotChannelId
+true kick 300000000000000010 -> true kick 300000000000000009 (no Discord data): none
+true kick 300000000000000010 -> true kick 300000000000000010: none
+true kick 300000000000000010 -> true kick 300000000000000010 (no Discord data): none
+true kick null -> true ban null: honeypotAction
+nothing -> true ban null: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true kick null -> true ban null (no Discord data): honeypotAction
+nothing -> true ban null (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true kick null -> true ban 300000000000000009: honeypotAction honeypotChannelId
+nothing -> true ban 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true kick null -> true ban 300000000000000009 (no Discord data): honeypotAction
+nothing -> true ban 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true kick null -> true ban 300000000000000010: honeypotAction honeypotChannelId
+nothing -> true ban 300000000000000010: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true kick null -> true ban 300000000000000010 (no Discord data): honeypotAction
+nothing -> true ban 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true kick 300000000000000009 -> true ban null: honeypotAction honeypotChannelId
+true kick 300000000000000009 -> true ban null (no Discord data): honeypotAction
+true kick 300000000000000009 -> true ban 300000000000000009: honeypotAction
+true kick 300000000000000009 -> true ban 300000000000000009 (no Discord data): honeypotAction
+true kick 300000000000000009 -> true ban 300000000000000010: honeypotAction honeypotChannelId
+true kick 300000000000000009 -> true ban 300000000000000010 (no Discord data): honeypotAction
+true kick 300000000000000010 -> true ban null: honeypotAction honeypotChannelId
+true kick 300000000000000010 -> true ban null (no Discord data): honeypotAction
+true kick 300000000000000010 -> true ban 300000000000000009: honeypotAction honeypotChannelId
+true kick 300000000000000010 -> true ban 300000000000000009 (no Discord data): honeypotAction
+true kick 300000000000000010 -> true ban 300000000000000010: honeypotAction
+true kick 300000000000000010 -> true ban 300000000000000010 (no Discord data): honeypotAction
+true ban null -> true kick null: honeypotAction
+true ban null -> true kick null (no Discord data): honeypotAction
+true ban null -> true kick 300000000000000009: honeypotAction honeypotChannelId
+true ban null -> true kick 300000000000000009 (no Discord data): honeypotAction
+true ban null -> true kick 300000000000000010: honeypotAction honeypotChannelId
+true ban null -> true kick 300000000000000010 (no Discord data): honeypotAction
+true ban 300000000000000009 -> true kick null: honeypotAction honeypotChannelId
+true ban 300000000000000009 -> true kick null (no Discord data): honeypotAction
+true ban 300000000000000009 -> true kick 300000000000000009: honeypotAction
+true ban 300000000000000009 -> true kick 300000000000000009 (no Discord data): honeypotAction
+true ban 300000000000000009 -> true kick 300000000000000010: honeypotAction honeypotChannelId
+true ban 300000000000000009 -> true kick 300000000000000010 (no Discord data): honeypotAction
+true ban 300000000000000010 -> true kick null: honeypotAction honeypotChannelId
+true ban 300000000000000010 -> true kick null (no Discord data): honeypotAction
+true ban 300000000000000010 -> true kick 300000000000000009: honeypotAction honeypotChannelId
+true ban 300000000000000010 -> true kick 300000000000000009 (no Discord data): honeypotAction
+true ban 300000000000000010 -> true kick 300000000000000010: honeypotAction
+true ban 300000000000000010 -> true kick 300000000000000010 (no Discord data): honeypotAction
+true ban null -> true ban null: none
+true ban null -> true ban null (no Discord data): none
+true ban null -> true ban 300000000000000009: honeypotChannelId
+true ban null -> true ban 300000000000000009 (no Discord data): none
+true ban null -> true ban 300000000000000010: honeypotChannelId
+true ban null -> true ban 300000000000000010 (no Discord data): none
+true ban 300000000000000009 -> true ban null: honeypotChannelId
+true ban 300000000000000009 -> true ban null (no Discord data): none
+true ban 300000000000000009 -> true ban 300000000000000009: none
+true ban 300000000000000009 -> true ban 300000000000000009 (no Discord data): none
+true ban 300000000000000009 -> true ban 300000000000000010: honeypotChannelId
+true ban 300000000000000009 -> true ban 300000000000000010 (no Discord data): none
+true ban 300000000000000010 -> true ban null: honeypotChannelId
+true ban 300000000000000010 -> true ban null (no Discord data): none
+true ban 300000000000000010 -> true ban 300000000000000009: honeypotChannelId
+true ban 300000000000000010 -> true ban 300000000000000009 (no Discord data): none
+true ban 300000000000000010 -> true ban 300000000000000010: none
+true ban 300000000000000010 -> true ban 300000000000000010 (no Discord data): none
+true kick null -> false kick null: isHoneypotEnabled
+nothing -> false kick null: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true kick null -> false kick null (no Discord data): isHoneypotEnabled
+nothing -> false kick null (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true kick null -> false kick 300000000000000009: isHoneypotEnabled honeypotChannelId
+nothing -> false kick 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true kick null -> false kick 300000000000000009 (no Discord data): isHoneypotEnabled
+nothing -> false kick 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true kick null -> false kick 300000000000000010: isHoneypotEnabled honeypotChannelId
+nothing -> false kick 300000000000000010: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true kick null -> false kick 300000000000000010 (no Discord data): isHoneypotEnabled
+nothing -> false kick 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true kick 300000000000000009 -> false kick null: isHoneypotEnabled honeypotChannelId
+true kick 300000000000000009 -> false kick null (no Discord data): isHoneypotEnabled
+true kick 300000000000000009 -> false kick 300000000000000009: isHoneypotEnabled
+true kick 300000000000000009 -> false kick 300000000000000009 (no Discord data): isHoneypotEnabled
+true kick 300000000000000009 -> false kick 300000000000000010: isHoneypotEnabled honeypotChannelId
+true kick 300000000000000009 -> false kick 300000000000000010 (no Discord data): isHoneypotEnabled
+true kick 300000000000000010 -> false kick null: isHoneypotEnabled honeypotChannelId
+true kick 300000000000000010 -> false kick null (no Discord data): isHoneypotEnabled
+true kick 300000000000000010 -> false kick 300000000000000009: isHoneypotEnabled honeypotChannelId
+true kick 300000000000000010 -> false kick 300000000000000009 (no Discord data): isHoneypotEnabled
+true kick 300000000000000010 -> false kick 300000000000000010: isHoneypotEnabled
+true kick 300000000000000010 -> false kick 300000000000000010 (no Discord data): isHoneypotEnabled
+true kick null -> false ban null: isHoneypotEnabled honeypotAction
+nothing -> false ban null: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true kick null -> false ban null (no Discord data): isHoneypotEnabled honeypotAction
+nothing -> false ban null (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true kick null -> false ban 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+nothing -> false ban 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true kick null -> false ban 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+nothing -> false ban 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true kick null -> false ban 300000000000000010: isHoneypotEnabled honeypotAction honeypotChannelId
+nothing -> false ban 300000000000000010: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true kick null -> false ban 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+nothing -> false ban 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true kick 300000000000000009 -> false ban null: isHoneypotEnabled honeypotAction honeypotChannelId
+true kick 300000000000000009 -> false ban null (no Discord data): isHoneypotEnabled honeypotAction
+true kick 300000000000000009 -> false ban 300000000000000009: isHoneypotEnabled honeypotAction
+true kick 300000000000000009 -> false ban 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+true kick 300000000000000009 -> false ban 300000000000000010: isHoneypotEnabled honeypotAction honeypotChannelId
+true kick 300000000000000009 -> false ban 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+true kick 300000000000000010 -> false ban null: isHoneypotEnabled honeypotAction honeypotChannelId
+true kick 300000000000000010 -> false ban null (no Discord data): isHoneypotEnabled honeypotAction
+true kick 300000000000000010 -> false ban 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+true kick 300000000000000010 -> false ban 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+true kick 300000000000000010 -> false ban 300000000000000010: isHoneypotEnabled honeypotAction
+true kick 300000000000000010 -> false ban 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+true ban null -> false kick null: isHoneypotEnabled honeypotAction
+true ban null -> false kick null (no Discord data): isHoneypotEnabled honeypotAction
+true ban null -> false kick 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+true ban null -> false kick 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+true ban null -> false kick 300000000000000010: isHoneypotEnabled honeypotAction honeypotChannelId
+true ban null -> false kick 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+true ban 300000000000000009 -> false kick null: isHoneypotEnabled honeypotAction honeypotChannelId
+true ban 300000000000000009 -> false kick null (no Discord data): isHoneypotEnabled honeypotAction
+true ban 300000000000000009 -> false kick 300000000000000009: isHoneypotEnabled honeypotAction
+true ban 300000000000000009 -> false kick 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+true ban 300000000000000009 -> false kick 300000000000000010: isHoneypotEnabled honeypotAction honeypotChannelId
+true ban 300000000000000009 -> false kick 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+true ban 300000000000000010 -> false kick null: isHoneypotEnabled honeypotAction honeypotChannelId
+true ban 300000000000000010 -> false kick null (no Discord data): isHoneypotEnabled honeypotAction
+true ban 300000000000000010 -> false kick 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+true ban 300000000000000010 -> false kick 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+true ban 300000000000000010 -> false kick 300000000000000010: isHoneypotEnabled honeypotAction
+true ban 300000000000000010 -> false kick 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+true ban null -> false ban null: isHoneypotEnabled
+true ban null -> false ban null (no Discord data): isHoneypotEnabled
+true ban null -> false ban 300000000000000009: isHoneypotEnabled honeypotChannelId
+true ban null -> false ban 300000000000000009 (no Discord data): isHoneypotEnabled
+true ban null -> false ban 300000000000000010: isHoneypotEnabled honeypotChannelId
+true ban null -> false ban 300000000000000010 (no Discord data): isHoneypotEnabled
+true ban 300000000000000009 -> false ban null: isHoneypotEnabled honeypotChannelId
+true ban 300000000000000009 -> false ban null (no Discord data): isHoneypotEnabled
+true ban 300000000000000009 -> false ban 300000000000000009: isHoneypotEnabled
+true ban 300000000000000009 -> false ban 300000000000000009 (no Discord data): isHoneypotEnabled
+true ban 300000000000000009 -> false ban 300000000000000010: isHoneypotEnabled honeypotChannelId
+true ban 300000000000000009 -> false ban 300000000000000010 (no Discord data): isHoneypotEnabled
+true ban 300000000000000010 -> false ban null: isHoneypotEnabled honeypotChannelId
+true ban 300000000000000010 -> false ban null (no Discord data): isHoneypotEnabled
+true ban 300000000000000010 -> false ban 300000000000000009: isHoneypotEnabled honeypotChannelId
+true ban 300000000000000010 -> false ban 300000000000000009 (no Discord data): isHoneypotEnabled
+true ban 300000000000000010 -> false ban 300000000000000010: isHoneypotEnabled
+true ban 300000000000000010 -> false ban 300000000000000010 (no Discord data): isHoneypotEnabled
+false kick null -> true kick null: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick null -> true kick null (no Discord data): isHoneypotEnabled honeypotAction
+false kick null -> true kick 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick null -> true kick 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+false kick null -> true kick 300000000000000010: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick null -> true kick 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+false kick 300000000000000009 -> true kick null: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick 300000000000000009 -> true kick null (no Discord data): isHoneypotEnabled honeypotAction
+false kick 300000000000000009 -> true kick 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick 300000000000000009 -> true kick 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+false kick 300000000000000009 -> true kick 300000000000000010: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick 300000000000000009 -> true kick 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+false kick 300000000000000010 -> true kick null: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick 300000000000000010 -> true kick null (no Discord data): isHoneypotEnabled honeypotAction
+false kick 300000000000000010 -> true kick 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick 300000000000000010 -> true kick 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+false kick 300000000000000010 -> true kick 300000000000000010: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick 300000000000000010 -> true kick 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+false kick null -> true ban null: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick null -> true ban null (no Discord data): isHoneypotEnabled honeypotAction
+false kick null -> true ban 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick null -> true ban 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+false kick null -> true ban 300000000000000010: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick null -> true ban 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+false kick 300000000000000009 -> true ban null: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick 300000000000000009 -> true ban null (no Discord data): isHoneypotEnabled honeypotAction
+false kick 300000000000000009 -> true ban 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick 300000000000000009 -> true ban 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+false kick 300000000000000009 -> true ban 300000000000000010: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick 300000000000000009 -> true ban 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+false kick 300000000000000010 -> true ban null: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick 300000000000000010 -> true ban null (no Discord data): isHoneypotEnabled honeypotAction
+false kick 300000000000000010 -> true ban 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick 300000000000000010 -> true ban 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+false kick 300000000000000010 -> true ban 300000000000000010: isHoneypotEnabled honeypotAction honeypotChannelId
+false kick 300000000000000010 -> true ban 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+false ban null -> true kick null: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban null -> true kick null (no Discord data): isHoneypotEnabled honeypotAction
+false ban null -> true kick 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban null -> true kick 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+false ban null -> true kick 300000000000000010: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban null -> true kick 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+false ban 300000000000000009 -> true kick null: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban 300000000000000009 -> true kick null (no Discord data): isHoneypotEnabled honeypotAction
+false ban 300000000000000009 -> true kick 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban 300000000000000009 -> true kick 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+false ban 300000000000000009 -> true kick 300000000000000010: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban 300000000000000009 -> true kick 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+false ban 300000000000000010 -> true kick null: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban 300000000000000010 -> true kick null (no Discord data): isHoneypotEnabled honeypotAction
+false ban 300000000000000010 -> true kick 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban 300000000000000010 -> true kick 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+false ban 300000000000000010 -> true kick 300000000000000010: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban 300000000000000010 -> true kick 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+false ban null -> true ban null: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban null -> true ban null (no Discord data): isHoneypotEnabled honeypotAction
+false ban null -> true ban 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban null -> true ban 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+false ban null -> true ban 300000000000000010: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban null -> true ban 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+false ban 300000000000000009 -> true ban null: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban 300000000000000009 -> true ban null (no Discord data): isHoneypotEnabled honeypotAction
+false ban 300000000000000009 -> true ban 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban 300000000000000009 -> true ban 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+false ban 300000000000000009 -> true ban 300000000000000010: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban 300000000000000009 -> true ban 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+false ban 300000000000000010 -> true ban null: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban 300000000000000010 -> true ban null (no Discord data): isHoneypotEnabled honeypotAction
+false ban 300000000000000010 -> true ban 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban 300000000000000010 -> true ban 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction
+false ban 300000000000000010 -> true ban 300000000000000010: isHoneypotEnabled honeypotAction honeypotChannelId
+false ban 300000000000000010 -> true ban 300000000000000010 (no Discord data): isHoneypotEnabled honeypotAction
+false kick null -> false kick null: none
+false kick null -> false kick null (no Discord data): none
+false kick null -> false kick 300000000000000009: honeypotChannelId
+false kick null -> false kick 300000000000000009 (no Discord data): none
+false kick null -> false kick 300000000000000010: honeypotChannelId
+false kick null -> false kick 300000000000000010 (no Discord data): none
+false kick 300000000000000009 -> false kick null: honeypotChannelId
+false kick 300000000000000009 -> false kick null (no Discord data): none
+false kick 300000000000000009 -> false kick 300000000000000009: none
+false kick 300000000000000009 -> false kick 300000000000000009 (no Discord data): none
+false kick 300000000000000009 -> false kick 300000000000000010: honeypotChannelId
+false kick 300000000000000009 -> false kick 300000000000000010 (no Discord data): none
+false kick 300000000000000010 -> false kick null: honeypotChannelId
+false kick 300000000000000010 -> false kick null (no Discord data): none
+false kick 300000000000000010 -> false kick 300000000000000009: honeypotChannelId
+false kick 300000000000000010 -> false kick 300000000000000009 (no Discord data): none
+false kick 300000000000000010 -> false kick 300000000000000010: none
+false kick 300000000000000010 -> false kick 300000000000000010 (no Discord data): none
+false kick null -> false ban null: honeypotAction
+false kick null -> false ban null (no Discord data): honeypotAction
+false kick null -> false ban 300000000000000009: honeypotAction honeypotChannelId
+false kick null -> false ban 300000000000000009 (no Discord data): honeypotAction
+false kick null -> false ban 300000000000000010: honeypotAction honeypotChannelId
+false kick null -> false ban 300000000000000010 (no Discord data): honeypotAction
+false kick 300000000000000009 -> false ban null: honeypotAction honeypotChannelId
+false kick 300000000000000009 -> false ban null (no Discord data): honeypotAction
+false kick 300000000000000009 -> false ban 300000000000000009: honeypotAction
+false kick 300000000000000009 -> false ban 300000000000000009 (no Discord data): honeypotAction
+false kick 300000000000000009 -> false ban 300000000000000010: honeypotAction honeypotChannelId
+false kick 300000000000000009 -> false ban 300000000000000010 (no Discord data): honeypotAction
+false kick 300000000000000010 -> false ban null: honeypotAction honeypotChannelId
+false kick 300000000000000010 -> false ban null (no Discord data): honeypotAction
+false kick 300000000000000010 -> false ban 300000000000000009: honeypotAction honeypotChannelId
+false kick 300000000000000010 -> false ban 300000000000000009 (no Discord data): honeypotAction
+false kick 300000000000000010 -> false ban 300000000000000010: honeypotAction
+false kick 300000000000000010 -> false ban 300000000000000010 (no Discord data): honeypotAction
+false ban null -> false kick null: honeypotAction
+false ban null -> false kick null (no Discord data): honeypotAction
+false ban null -> false kick 300000000000000009: honeypotAction honeypotChannelId
+false ban null -> false kick 300000000000000009 (no Discord data): honeypotAction
+false ban null -> false kick 300000000000000010: honeypotAction honeypotChannelId
+false ban null -> false kick 300000000000000010 (no Discord data): honeypotAction
+false ban 300000000000000009 -> false kick null: honeypotAction honeypotChannelId
+false ban 300000000000000009 -> false kick null (no Discord data): honeypotAction
+false ban 300000000000000009 -> false kick 300000000000000009: honeypotAction
+false ban 300000000000000009 -> false kick 300000000000000009 (no Discord data): honeypotAction
+false ban 300000000000000009 -> false kick 300000000000000010: honeypotAction honeypotChannelId
+false ban 300000000000000009 -> false kick 300000000000000010 (no Discord data): honeypotAction
+false ban 300000000000000010 -> false kick null: honeypotAction honeypotChannelId
+false ban 300000000000000010 -> false kick null (no Discord data): honeypotAction
+false ban 300000000000000010 -> false kick 300000000000000009: honeypotAction honeypotChannelId
+false ban 300000000000000010 -> false kick 300000000000000009 (no Discord data): honeypotAction
+false ban 300000000000000010 -> false kick 300000000000000010: honeypotAction
+false ban 300000000000000010 -> false kick 300000000000000010 (no Discord data): honeypotAction
+false ban null -> false ban null: none
+false ban null -> false ban null (no Discord data): none
+false ban null -> false ban 300000000000000009: honeypotChannelId
+false ban null -> false ban 300000000000000009 (no Discord data): none
+false ban null -> false ban 300000000000000010: honeypotChannelId
+false ban null -> false ban 300000000000000010 (no Discord data): none
+false ban 300000000000000009 -> false ban null: honeypotChannelId
+false ban 300000000000000009 -> false ban null (no Discord data): none
+false ban 300000000000000009 -> false ban 300000000000000009: none
+false ban 300000000000000009 -> false ban 300000000000000009 (no Discord data): none
+false ban 300000000000000009 -> false ban 300000000000000010: honeypotChannelId
+false ban 300000000000000009 -> false ban 300000000000000010 (no Discord data): none
+false ban 300000000000000010 -> false ban null: honeypotChannelId
+false ban 300000000000000010 -> false ban null (no Discord data): none
+false ban 300000000000000010 -> false ban 300000000000000009: honeypotChannelId
+false ban 300000000000000010 -> false ban 300000000000000009 (no Discord data): none
+false ban 300000000000000010 -> false ban 300000000000000010: none
+false ban 300000000000000010 -> false ban 300000000000000010 (no Discord data): none"
+`;
+
+exports[`buildSettingsPatch > matches the snapshot over every repeated-message combination, alongside a honeypot change 1`] = `
+"true 2 exact -> true 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+nothing -> true 2 exact true 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> true 2 exact false 300000000000000009: honeypotChannelId
+nothing -> true 2 exact false 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> true 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+nothing -> true 2 ignore_case true 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> true 2 ignore_case false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+nothing -> true 2 ignore_case false 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> true 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+nothing -> true 2 similar true 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> true 2 similar false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+nothing -> true 2 similar false 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 ignore_case -> true 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+true 2 ignore_case -> true 2 exact false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+true 2 ignore_case -> true 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+true 2 ignore_case -> true 2 ignore_case false 300000000000000009: honeypotChannelId
+true 2 ignore_case -> true 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+true 2 ignore_case -> true 2 similar false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+true 2 similar -> true 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+true 2 similar -> true 2 exact false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+true 2 similar -> true 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+true 2 similar -> true 2 ignore_case false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+true 2 similar -> true 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+true 2 similar -> true 2 similar false 300000000000000009: honeypotChannelId
+true 2 exact -> true 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount honeypotChannelId
+nothing -> true 3 exact true 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> true 3 exact false 300000000000000009: repeatSpamChannelCount honeypotChannelId
+nothing -> true 3 exact false 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> true 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+nothing -> true 3 ignore_case true 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> true 3 ignore_case false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+nothing -> true 3 ignore_case false 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> true 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+nothing -> true 3 similar true 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> true 3 similar false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+nothing -> true 3 similar false 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 ignore_case -> true 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 2 ignore_case -> true 3 exact false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 2 ignore_case -> true 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount honeypotChannelId
+true 2 ignore_case -> true 3 ignore_case false 300000000000000009: repeatSpamChannelCount honeypotChannelId
+true 2 ignore_case -> true 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 2 ignore_case -> true 3 similar false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 2 similar -> true 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 2 similar -> true 3 exact false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 2 similar -> true 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 2 similar -> true 3 ignore_case false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 2 similar -> true 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount honeypotChannelId
+true 2 similar -> true 3 similar false 300000000000000009: repeatSpamChannelCount honeypotChannelId
+true 3 exact -> true 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount honeypotChannelId
+true 3 exact -> true 2 exact false 300000000000000009: repeatSpamChannelCount honeypotChannelId
+true 3 exact -> true 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 exact -> true 2 ignore_case false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 exact -> true 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 exact -> true 2 similar false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 ignore_case -> true 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 ignore_case -> true 2 exact false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 ignore_case -> true 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount honeypotChannelId
+true 3 ignore_case -> true 2 ignore_case false 300000000000000009: repeatSpamChannelCount honeypotChannelId
+true 3 ignore_case -> true 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 ignore_case -> true 2 similar false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 similar -> true 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 similar -> true 2 exact false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 similar -> true 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 similar -> true 2 ignore_case false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 similar -> true 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount honeypotChannelId
+true 3 similar -> true 2 similar false 300000000000000009: repeatSpamChannelCount honeypotChannelId
+true 3 exact -> true 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+true 3 exact -> true 3 exact false 300000000000000009: honeypotChannelId
+true 3 exact -> true 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+true 3 exact -> true 3 ignore_case false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+true 3 exact -> true 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+true 3 exact -> true 3 similar false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+true 3 ignore_case -> true 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+true 3 ignore_case -> true 3 exact false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+true 3 ignore_case -> true 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+true 3 ignore_case -> true 3 ignore_case false 300000000000000009: honeypotChannelId
+true 3 ignore_case -> true 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+true 3 ignore_case -> true 3 similar false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+true 3 similar -> true 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+true 3 similar -> true 3 exact false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+true 3 similar -> true 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+true 3 similar -> true 3 ignore_case false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+true 3 similar -> true 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+true 3 similar -> true 3 similar false 300000000000000009: honeypotChannelId
+true 2 exact -> false 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled honeypotChannelId
+nothing -> false 2 exact true 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> false 2 exact false 300000000000000009: isRepeatSpamEnabled honeypotChannelId
+nothing -> false 2 exact false 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> false 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+nothing -> false 2 ignore_case true 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> false 2 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+nothing -> false 2 ignore_case false 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> false 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+nothing -> false 2 similar true 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> false 2 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+nothing -> false 2 similar false 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 ignore_case -> false 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 2 ignore_case -> false 2 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 2 ignore_case -> false 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled honeypotChannelId
+true 2 ignore_case -> false 2 ignore_case false 300000000000000009: isRepeatSpamEnabled honeypotChannelId
+true 2 ignore_case -> false 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 2 ignore_case -> false 2 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 2 similar -> false 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 2 similar -> false 2 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 2 similar -> false 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 2 similar -> false 2 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 2 similar -> false 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled honeypotChannelId
+true 2 similar -> false 2 similar false 300000000000000009: isRepeatSpamEnabled honeypotChannelId
+true 2 exact -> false 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount honeypotChannelId
+nothing -> false 3 exact true 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> false 3 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount honeypotChannelId
+nothing -> false 3 exact false 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> false 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+nothing -> false 3 ignore_case true 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> false 3 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+nothing -> false 3 ignore_case false 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> false 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+nothing -> false 3 similar true 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 exact -> false 3 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+nothing -> false 3 similar false 300000000000000009 (no Discord data): isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode
+true 2 ignore_case -> false 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 2 ignore_case -> false 3 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 2 ignore_case -> false 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount honeypotChannelId
+true 2 ignore_case -> false 3 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount honeypotChannelId
+true 2 ignore_case -> false 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 2 ignore_case -> false 3 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 2 similar -> false 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 2 similar -> false 3 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 2 similar -> false 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 2 similar -> false 3 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 2 similar -> false 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount honeypotChannelId
+true 2 similar -> false 3 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount honeypotChannelId
+true 3 exact -> false 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount honeypotChannelId
+true 3 exact -> false 2 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount honeypotChannelId
+true 3 exact -> false 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 exact -> false 2 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 exact -> false 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 exact -> false 2 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 ignore_case -> false 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 ignore_case -> false 2 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 ignore_case -> false 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount honeypotChannelId
+true 3 ignore_case -> false 2 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount honeypotChannelId
+true 3 ignore_case -> false 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 ignore_case -> false 2 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 similar -> false 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 similar -> false 2 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 similar -> false 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 similar -> false 2 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+true 3 similar -> false 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount honeypotChannelId
+true 3 similar -> false 2 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount honeypotChannelId
+true 3 exact -> false 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled honeypotChannelId
+true 3 exact -> false 3 exact false 300000000000000009: isRepeatSpamEnabled honeypotChannelId
+true 3 exact -> false 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 3 exact -> false 3 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 3 exact -> false 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 3 exact -> false 3 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 3 ignore_case -> false 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 3 ignore_case -> false 3 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 3 ignore_case -> false 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled honeypotChannelId
+true 3 ignore_case -> false 3 ignore_case false 300000000000000009: isRepeatSpamEnabled honeypotChannelId
+true 3 ignore_case -> false 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 3 ignore_case -> false 3 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 3 similar -> false 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 3 similar -> false 3 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 3 similar -> false 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 3 similar -> false 3 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamMatchMode honeypotChannelId
+true 3 similar -> false 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled honeypotChannelId
+true 3 similar -> false 3 similar false 300000000000000009: isRepeatSpamEnabled honeypotChannelId
+false 2 exact -> true 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 exact -> true 2 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 exact -> true 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 exact -> true 2 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 exact -> true 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 exact -> true 2 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> true 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> true 2 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> true 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> true 2 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> true 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> true 2 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> true 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> true 2 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> true 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> true 2 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> true 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> true 2 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 exact -> true 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 exact -> true 3 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 exact -> true 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 exact -> true 3 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 exact -> true 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 exact -> true 3 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> true 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> true 3 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> true 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> true 3 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> true 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> true 3 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> true 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> true 3 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> true 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> true 3 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> true 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> true 3 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 exact -> true 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 exact -> true 2 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 exact -> true 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 exact -> true 2 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 exact -> true 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 exact -> true 2 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> true 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> true 2 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> true 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> true 2 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> true 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> true 2 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> true 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> true 2 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> true 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> true 2 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> true 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> true 2 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 exact -> true 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 exact -> true 3 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 exact -> true 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 exact -> true 3 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 exact -> true 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 exact -> true 3 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> true 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> true 3 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> true 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> true 3 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> true 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> true 3 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> true 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> true 3 exact false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> true 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> true 3 ignore_case false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> true 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> true 3 similar false 300000000000000009: isRepeatSpamEnabled repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 exact -> false 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false 2 exact -> false 2 exact false 300000000000000009: honeypotChannelId
+false 2 exact -> false 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+false 2 exact -> false 2 ignore_case false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+false 2 exact -> false 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+false 2 exact -> false 2 similar false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> false 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> false 2 exact false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> false 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false 2 ignore_case -> false 2 ignore_case false 300000000000000009: honeypotChannelId
+false 2 ignore_case -> false 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> false 2 similar false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+false 2 similar -> false 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+false 2 similar -> false 2 exact false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+false 2 similar -> false 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+false 2 similar -> false 2 ignore_case false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+false 2 similar -> false 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false 2 similar -> false 2 similar false 300000000000000009: honeypotChannelId
+false 2 exact -> false 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount honeypotChannelId
+false 2 exact -> false 3 exact false 300000000000000009: repeatSpamChannelCount honeypotChannelId
+false 2 exact -> false 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 exact -> false 3 ignore_case false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 exact -> false 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 exact -> false 3 similar false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> false 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> false 3 exact false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> false 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount honeypotChannelId
+false 2 ignore_case -> false 3 ignore_case false 300000000000000009: repeatSpamChannelCount honeypotChannelId
+false 2 ignore_case -> false 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 ignore_case -> false 3 similar false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> false 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> false 3 exact false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> false 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> false 3 ignore_case false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 2 similar -> false 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount honeypotChannelId
+false 2 similar -> false 3 similar false 300000000000000009: repeatSpamChannelCount honeypotChannelId
+false 3 exact -> false 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount honeypotChannelId
+false 3 exact -> false 2 exact false 300000000000000009: repeatSpamChannelCount honeypotChannelId
+false 3 exact -> false 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 exact -> false 2 ignore_case false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 exact -> false 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 exact -> false 2 similar false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> false 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> false 2 exact false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> false 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount honeypotChannelId
+false 3 ignore_case -> false 2 ignore_case false 300000000000000009: repeatSpamChannelCount honeypotChannelId
+false 3 ignore_case -> false 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> false 2 similar false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> false 2 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> false 2 exact false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> false 2 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> false 2 ignore_case false 300000000000000009: repeatSpamChannelCount repeatSpamMatchMode honeypotChannelId
+false 3 similar -> false 2 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamChannelCount honeypotChannelId
+false 3 similar -> false 2 similar false 300000000000000009: repeatSpamChannelCount honeypotChannelId
+false 3 exact -> false 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false 3 exact -> false 3 exact false 300000000000000009: honeypotChannelId
+false 3 exact -> false 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+false 3 exact -> false 3 ignore_case false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+false 3 exact -> false 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+false 3 exact -> false 3 similar false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> false 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> false 3 exact false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> false 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false 3 ignore_case -> false 3 ignore_case false 300000000000000009: honeypotChannelId
+false 3 ignore_case -> false 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+false 3 ignore_case -> false 3 similar false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+false 3 similar -> false 3 exact true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+false 3 similar -> false 3 exact false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+false 3 similar -> false 3 ignore_case true 300000000000000009: isHoneypotEnabled honeypotAction repeatSpamMatchMode honeypotChannelId
+false 3 similar -> false 3 ignore_case false 300000000000000009: repeatSpamMatchMode honeypotChannelId
+false 3 similar -> false 3 similar true 300000000000000009: isHoneypotEnabled honeypotAction honeypotChannelId
+false 3 similar -> false 3 similar false 300000000000000009: honeypotChannelId"
+`;

@@ -42,8 +42,8 @@ const event: BotEvent<"messageUpdate"> = {
       .addFields(
         { name: "Author", value: `<@${newMessage.author?.id ?? "?"}>`, inline: true },
         { name: "Channel", value: `<#${newMessage.channel.id}>`, inline: true },
-        { name: "Old Content", value: (oldMessage.content ?? "*Not cached*").slice(0, 1024) },
-        { name: "New Content", value: (newMessage.content ?? "*Empty*").slice(0, 1024) },
+        { name: "Old Content", value: (oldMessage.content ?? "*Not cached*").slice(0, 1024) || "*Empty*" },
+        { name: "New Content", value: (newMessage.content ?? "").slice(0, 1024) || "*Empty*" },
         messageIdBlockField(newMessage, guildId),
       )
       .setTimestamp();

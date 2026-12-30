@@ -1,0 +1,384 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`leaderboard table markup > empty 1`] = `
+"<div class="bg-dc-bg-secondary border border-dc-border rounded-lg overflow-x-auto">
+<table class="w-full">
+<thead>
+<tr class="border-b border-dc-border">
+<th scope="col" class="whitespace-nowrap text-left text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3 w-12">#</th>
+<th scope="col" class="whitespace-nowrap text-left text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3">User</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3">Level</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3">XP</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3 hidden sm:table-cell">Messages</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3 hidden sm:table-cell">XP Msgs</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>"
+`;
+
+exports[`leaderboard table markup > five, mixed avatars, counts over 999 1`] = `
+"<link rel="preload" as="image" href="https://cdn.discordapp.com/avatars/0/a.png?x=1&amp;y=2"/>
+<link rel="preload" as="image" href="https://cdn.discordapp.com/avatars/2/a.png?x=1&amp;y=2"/>
+<link rel="preload" as="image" href="https://cdn.discordapp.com/avatars/4/a.png?x=1&amp;y=2"/>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg overflow-x-auto">
+<table class="w-full">
+<thead>
+<tr class="border-b border-dc-border">
+<th scope="col" class="whitespace-nowrap text-left text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3 w-12">#</th>
+<th scope="col" class="whitespace-nowrap text-left text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3">User</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3">Level</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3">XP</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3 hidden sm:table-cell">Messages</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3 hidden sm:table-cell">XP Msgs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="border-b border-dc-border last:border-b-0 bg-dc-bg-tertiary/30">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">🥇</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<img src="https://cdn.discordapp.com/avatars/0/a.png?x=1&amp;y=2" alt="" class="w-6 h-6 rounded-full shrink-0"/>
+<span class="truncate" title="User &lt;0&gt; &amp; &quot;co&quot;">User &lt;0&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">50</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,234,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,765</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,321</td>
+</tr>
+<tr class="border-b border-dc-border last:border-b-0 bg-dc-bg-tertiary/30">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">🥈</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-dc-bg-tertiary shrink-0">
+</div>
+<span class="truncate" title="User &lt;1&gt; &amp; &quot;co&quot;">User &lt;1&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">49</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,233,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,764</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,320</td>
+</tr>
+<tr class="border-b border-dc-border last:border-b-0 bg-dc-bg-tertiary/30">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">🥉</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<img src="https://cdn.discordapp.com/avatars/2/a.png?x=1&amp;y=2" alt="" class="w-6 h-6 rounded-full shrink-0"/>
+<span class="truncate" title="User &lt;2&gt; &amp; &quot;co&quot;">User &lt;2&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">48</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,232,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,763</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,319</td>
+</tr>
+<tr class="border-b border-dc-border last:border-b-0 ">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">
+<span class="text-dc-text-muted">4</span>
+</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-dc-bg-tertiary shrink-0">
+</div>
+<span class="truncate" title="User &lt;3&gt; &amp; &quot;co&quot;">User &lt;3&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">47</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,231,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,762</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,318</td>
+</tr>
+<tr class="border-b border-dc-border last:border-b-0 ">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">
+<span class="text-dc-text-muted">5</span>
+</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<img src="https://cdn.discordapp.com/avatars/4/a.png?x=1&amp;y=2" alt="" class="w-6 h-6 rounded-full shrink-0"/>
+<span class="truncate" title="User &lt;4&gt; &amp; &quot;co&quot;">User &lt;4&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">46</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,230,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,761</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,317</td>
+</tr>
+</tbody>
+</table>
+</div>"
+`;
+
+exports[`leaderboard table markup > one 1`] = `
+"<link rel="preload" as="image" href="https://cdn.discordapp.com/avatars/0/a.png?x=1&amp;y=2"/>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg overflow-x-auto">
+<table class="w-full">
+<thead>
+<tr class="border-b border-dc-border">
+<th scope="col" class="whitespace-nowrap text-left text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3 w-12">#</th>
+<th scope="col" class="whitespace-nowrap text-left text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3">User</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3">Level</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3">XP</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3 hidden sm:table-cell">Messages</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3 hidden sm:table-cell">XP Msgs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="border-b border-dc-border last:border-b-0 bg-dc-bg-tertiary/30">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">🥇</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<img src="https://cdn.discordapp.com/avatars/0/a.png?x=1&amp;y=2" alt="" class="w-6 h-6 rounded-full shrink-0"/>
+<span class="truncate" title="User &lt;0&gt; &amp; &quot;co&quot;">User &lt;0&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">50</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,234,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,765</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,321</td>
+</tr>
+</tbody>
+</table>
+</div>"
+`;
+
+exports[`leaderboard table markup > twelve 1`] = `
+"<link rel="preload" as="image" href="https://cdn.discordapp.com/avatars/0/a.png?x=1&amp;y=2"/>
+<link rel="preload" as="image" href="https://cdn.discordapp.com/avatars/2/a.png?x=1&amp;y=2"/>
+<link rel="preload" as="image" href="https://cdn.discordapp.com/avatars/4/a.png?x=1&amp;y=2"/>
+<link rel="preload" as="image" href="https://cdn.discordapp.com/avatars/6/a.png?x=1&amp;y=2"/>
+<link rel="preload" as="image" href="https://cdn.discordapp.com/avatars/8/a.png?x=1&amp;y=2"/>
+<link rel="preload" as="image" href="https://cdn.discordapp.com/avatars/10/a.png?x=1&amp;y=2"/>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg overflow-x-auto">
+<table class="w-full">
+<thead>
+<tr class="border-b border-dc-border">
+<th scope="col" class="whitespace-nowrap text-left text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3 w-12">#</th>
+<th scope="col" class="whitespace-nowrap text-left text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3">User</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3">Level</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3">XP</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3 hidden sm:table-cell">Messages</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3 hidden sm:table-cell">XP Msgs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="border-b border-dc-border last:border-b-0 bg-dc-bg-tertiary/30">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">🥇</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<img src="https://cdn.discordapp.com/avatars/0/a.png?x=1&amp;y=2" alt="" class="w-6 h-6 rounded-full shrink-0"/>
+<span class="truncate" title="User &lt;0&gt; &amp; &quot;co&quot;">User &lt;0&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">50</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,234,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,765</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,321</td>
+</tr>
+<tr class="border-b border-dc-border last:border-b-0 bg-dc-bg-tertiary/30">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">🥈</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-dc-bg-tertiary shrink-0">
+</div>
+<span class="truncate" title="User &lt;1&gt; &amp; &quot;co&quot;">User &lt;1&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">49</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,233,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,764</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,320</td>
+</tr>
+<tr class="border-b border-dc-border last:border-b-0 bg-dc-bg-tertiary/30">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">🥉</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<img src="https://cdn.discordapp.com/avatars/2/a.png?x=1&amp;y=2" alt="" class="w-6 h-6 rounded-full shrink-0"/>
+<span class="truncate" title="User &lt;2&gt; &amp; &quot;co&quot;">User &lt;2&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">48</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,232,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,763</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,319</td>
+</tr>
+<tr class="border-b border-dc-border last:border-b-0 ">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">
+<span class="text-dc-text-muted">4</span>
+</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-dc-bg-tertiary shrink-0">
+</div>
+<span class="truncate" title="User &lt;3&gt; &amp; &quot;co&quot;">User &lt;3&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">47</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,231,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,762</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,318</td>
+</tr>
+<tr class="border-b border-dc-border last:border-b-0 ">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">
+<span class="text-dc-text-muted">5</span>
+</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<img src="https://cdn.discordapp.com/avatars/4/a.png?x=1&amp;y=2" alt="" class="w-6 h-6 rounded-full shrink-0"/>
+<span class="truncate" title="User &lt;4&gt; &amp; &quot;co&quot;">User &lt;4&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">46</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,230,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,761</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,317</td>
+</tr>
+<tr class="border-b border-dc-border last:border-b-0 ">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">
+<span class="text-dc-text-muted">6</span>
+</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-dc-bg-tertiary shrink-0">
+</div>
+<span class="truncate" title="User &lt;5&gt; &amp; &quot;co&quot;">User &lt;5&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">45</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,229,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,760</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,316</td>
+</tr>
+<tr class="border-b border-dc-border last:border-b-0 ">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">
+<span class="text-dc-text-muted">7</span>
+</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<img src="https://cdn.discordapp.com/avatars/6/a.png?x=1&amp;y=2" alt="" class="w-6 h-6 rounded-full shrink-0"/>
+<span class="truncate" title="User &lt;6&gt; &amp; &quot;co&quot;">User &lt;6&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">44</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,228,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,759</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,315</td>
+</tr>
+<tr class="border-b border-dc-border last:border-b-0 ">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">
+<span class="text-dc-text-muted">8</span>
+</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-dc-bg-tertiary shrink-0">
+</div>
+<span class="truncate" title="User &lt;7&gt; &amp; &quot;co&quot;">User &lt;7&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">43</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,227,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,758</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,314</td>
+</tr>
+<tr class="border-b border-dc-border last:border-b-0 ">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">
+<span class="text-dc-text-muted">9</span>
+</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<img src="https://cdn.discordapp.com/avatars/8/a.png?x=1&amp;y=2" alt="" class="w-6 h-6 rounded-full shrink-0"/>
+<span class="truncate" title="User &lt;8&gt; &amp; &quot;co&quot;">User &lt;8&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">42</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,226,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,757</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,313</td>
+</tr>
+<tr class="border-b border-dc-border last:border-b-0 ">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">
+<span class="text-dc-text-muted">10</span>
+</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-dc-bg-tertiary shrink-0">
+</div>
+<span class="truncate" title="User &lt;9&gt; &amp; &quot;co&quot;">User &lt;9&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">41</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,225,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,756</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,312</td>
+</tr>
+<tr class="border-b border-dc-border last:border-b-0 ">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">
+<span class="text-dc-text-muted">11</span>
+</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<img src="https://cdn.discordapp.com/avatars/10/a.png?x=1&amp;y=2" alt="" class="w-6 h-6 rounded-full shrink-0"/>
+<span class="truncate" title="User &lt;10&gt; &amp; &quot;co&quot;">User &lt;10&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">40</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,224,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,755</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,311</td>
+</tr>
+<tr class="border-b border-dc-border last:border-b-0 ">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">
+<span class="text-dc-text-muted">12</span>
+</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-dc-bg-tertiary shrink-0">
+</div>
+<span class="truncate" title="User &lt;11&gt; &amp; &quot;co&quot;">User &lt;11&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">39</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">1,223,567</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">98,754</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">4,310</td>
+</tr>
+</tbody>
+</table>
+</div>"
+`;
+
+exports[`leaderboard table markup > zeros and an empty avatar string 1`] = `
+"<div class="bg-dc-bg-secondary border border-dc-border rounded-lg overflow-x-auto">
+<table class="w-full">
+<thead>
+<tr class="border-b border-dc-border">
+<th scope="col" class="whitespace-nowrap text-left text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3 w-12">#</th>
+<th scope="col" class="whitespace-nowrap text-left text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3">User</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3">Level</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3">XP</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3 hidden sm:table-cell">Messages</th>
+<th scope="col" class="whitespace-nowrap text-right text-xs font-semibold text-dc-text-secondary uppercase tracking-wide px-2 sm:px-4 py-3 hidden sm:table-cell">XP Msgs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="border-b border-dc-border last:border-b-0 bg-dc-bg-tertiary/30">
+<td class="px-2 sm:px-4 py-3 text-sm font-medium">🥇</td>
+<td class="w-full max-w-0 px-2 sm:px-4 py-3 text-sm text-dc-text-primary font-medium">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-dc-bg-tertiary shrink-0">
+</div>
+<span class="truncate" title="User &lt;0&gt; &amp; &quot;co&quot;">User &lt;0&gt; &amp; &quot;co&quot;</span>
+</div>
+</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">0</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-secondary text-right">0</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">0</td>
+<td class="px-2 sm:px-4 py-3 text-sm text-dc-text-muted text-right hidden sm:table-cell">0</td>
+</tr>
+</tbody>
+</table>
+</div>"
+`;

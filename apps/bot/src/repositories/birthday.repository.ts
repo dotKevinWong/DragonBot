@@ -9,17 +9,19 @@ export interface BirthdayRow {
   birthYear: number | null;
 }
 
+const BIRTHDAY_COLUMNS = {
+  discordId: users.discordId,
+  birthMonth: users.birthMonth,
+  birthDay: users.birthDay,
+  birthYear: users.birthYear,
+};
+
 export class BirthdayRepository {
   constructor(private db: DrizzleClient) {}
 
   async getUserBirthday(discordId: string): Promise<BirthdayRow | null> {
     const rows = await this.db
-      .select({
-        discordId: users.discordId,
-        birthMonth: users.birthMonth,
-        birthDay: users.birthDay,
-        birthYear: users.birthYear,
-      })
+      .select(BIRTHDAY_COLUMNS)
       .from(users)
       .where(eq(users.discordId, discordId))
       .limit(1);
@@ -49,12 +51,7 @@ export class BirthdayRepository {
 
   async getBirthdaysByDate(month: number, day: number): Promise<BirthdayRow[]> {
     const rows = await this.db
-      .select({
-        discordId: users.discordId,
-        birthMonth: users.birthMonth,
-        birthDay: users.birthDay,
-        birthYear: users.birthYear,
-      })
+      .select(BIRTHDAY_COLUMNS)
       .from(users)
       .where(
         and(
@@ -67,12 +64,7 @@ export class BirthdayRepository {
 
   async getAllBirthdays(): Promise<BirthdayRow[]> {
     const rows = await this.db
-      .select({
-        discordId: users.discordId,
-        birthMonth: users.birthMonth,
-        birthDay: users.birthDay,
-        birthYear: users.birthYear,
-      })
+      .select(BIRTHDAY_COLUMNS)
       .from(users)
       .where(
         and(

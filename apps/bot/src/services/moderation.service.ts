@@ -3,9 +3,20 @@ import type { GuildService } from "./guild.service.js";
 import type { Logger } from "pino";
 import { hasErrorCode } from "../utils/discord-errors.js";
 
+const BAN_SYNC_REASON_PREFIX = "Ban sync from guild ";
+
+/** Whether a ban's reason says ban sync made it. guildBanAdd doesn't copy such a ban on. */
+export function isBanSyncReason(reason: string | null | undefined): boolean {
+  return reason?.startsWith(BAN_SYNC_REASON_PREFIX) ?? false;
+}
+
 export class ModerationService {
   constructor(private guildService: GuildService) {}
 
+  /**
+   * Bans the user in every other server that has ban sync on, and returns how many bans went through.
+   * Does nothing unless the source server has ban sync on too.
+   */
   async syncBan(
     userId: string,
     sourceGuildId: string,
@@ -13,6 +24,8 @@ export class ModerationService {
     logger: Logger,
   ): Promise<number> {
     const banSyncGuilds = await this.guildService.getAllBanSyncGuilds();
+    if (!banSyncGuilds.some((guildConfig) => guildConfig.guildId === sourceGuildId)) return 0;
+
     let bannedCount = 0;
 
     for (const guildConfig of banSyncGuilds) {
@@ -20,7 +33,7 @@ export class ModerationService {
 
       try {
         const guild = await client.guilds.fetch(guildConfig.guildId);
-        await guild.members.ban(userId, { reason: `Ban sync from guild ${sourceGuildId}` });
+        await guild.members.ban(userId, { reason: `${BAN_SYNC_REASON_PREFIX}${sourceGuildId}` });
         bannedCount++;
         logger.info({ userId, guildId: guildConfig.guildId }, "Ban synced to guild");
       } catch (err) {

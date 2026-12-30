@@ -5,15 +5,18 @@
 ## 🎯 Features
 
 - ✅ **Email Verification** — Verify Drexel students with `@drexel.edu` emails, synced across servers
-- 👨‍⚖️ **Ban Syncing** — Bans propagate across all servers with ban sync enabled
+- 👨‍⚖️ **Ban Syncing** — Bans are shared between the servers that have ban sync enabled
 - 🍯 **Honeypot Channel** — Spam accounts that post in a trap channel are kicked or banned automatically, with their recent messages cleaned up
 - 😎 **User Profiles** — Students can share their name, major, college, year, co-ops, and more
 - 🤖 **AI Ask** — `/ask` command powered by OpenAI for answering questions
 - 📋 **Suggestions** — Community feature requests with status tracking and web dashboard management
+- 🚩 **Reports** — Members report a message privately to the server's moderators, who claim and close reports with buttons
 - 📊 **Polls** — Reaction-based polls with up to 20 options and custom emoji support
 - 🏆 **XP / Leveling** — MEE6-style XP system with in-memory caching, leaderboards, and archive/restore
 - 📺 **YouTube Notifications** — RSS-based upload alerts for subscribed YouTube channels (no API key needed)
 - 🎂 **Birthday Tracking** — Set birthdays with automated announcements per server
+- 📅 **Academic Deadlines** — `/deadlines` and optional reminders from Drexel's academic calendar
+- 🎪 **Campus Events** — `/events` and an optional weekly post from DragonLink
 - 🔐 **Guild Managers** — Granular permission system for delegating server management
 - 📝 **Audit Logging** — Discord-style log embeds for joins, leaves, bans, message edits/deletes, role changes, voice activity
 - 🚪 **Introduction Gate** — Require new members to write a proper intro before accessing the server
@@ -45,14 +48,15 @@
 apps/bot/          — Discord bot (discord.js)
 apps/web/          — Next.js web dashboard
 packages/db/       — Shared Drizzle schema + database client
-scripts/           — Migration and utility scripts
+bench/             — Performance benchmarks
+docs/              — Architecture, features, permissions, tests and deployment
 ```
 
 ## 😎 Getting Started
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) 20+
+- [Node.js](https://nodejs.org/) 24
 - [pnpm](https://pnpm.io/) 10+
 - A [Discord application](https://discord.com/developers/applications) with bot token
 - A [Neon](https://neon.tech/) PostgreSQL database
@@ -63,8 +67,8 @@ scripts/           — Migration and utility scripts
 
 1. **Clone the repo**
    ```bash
-   git clone https://github.com/drexelDiscord/dragonbot.git
-   cd dragonbot
+   git clone https://github.com/dotKevinWong/DragonBot.git
+   cd DragonBot
    ```
 
 2. **Install dependencies**
@@ -83,17 +87,22 @@ scripts/           — Migration and utility scripts
    OPENAI_MODEL=gpt-5-mini
    WEBAPP_URL=http://localhost:3000
    JWT_SECRET=          # Generate with: openssl rand -hex 32
-   BOT_WEBHOOK_SECRET=      # Generate with: openssl rand -hex 32
-   BOT_WEBHOOK_URL=        # Public URL for bot webhook (e.g. https://myapp.up.railway.app/webhook)
-   BOT_WEBHOOK_PORT=      # Port for bot webhook server (e.g. 3001)
-   ```
 
-4. **Push the database schema**
+   # Optional: dashboard changes reach the bot at once instead of within 4 hours.
+   # BOT_WEBHOOK_SECRET=  # 16+ characters, the same for the bot and the web. Generate with: openssl rand -hex 32
+   # BOT_WEBHOOK_URL=     # The bot's address without a path, e.g. https://myapp.up.railway.app
+   # BOT_WEBHOOK_PORT=    # Port the bot listens on. Default 3001
+   ```
+   Use your own Discord application and database for development, never production credentials.
+
+4. **Set up the Discord application** in the [developer portal](https://discord.com/developers/applications): turn on the **Server Members** and **Message Content** privileged intents, then invite the bot to a test server with the scopes `bot` and `applications.commands` and these permissions: View Channels, Send Messages, Embed Links, Read Message History, Add Reactions, Manage Roles, Manage Messages, Pin Messages, Ban Members and View Audit Log. Its own role must be above the roles it gives. The [honeypot page](docs/honeypot.md#behaviour) says which of them that feature needs.
+
+5. **Push the database schema**
    ```bash
    pnpm --filter @dragonbot/db db:push
    ```
 
-5. **Start development**
+6. **Start development**
    ```bash
    pnpm dev
    ```
@@ -106,8 +115,10 @@ pnpm dev                                  # Run bot + web concurrently
 pnpm --filter bot dev                     # Bot only
 pnpm --filter web dev                     # Web only (http://localhost:3000)
 pnpm --filter @dragonbot/db db:push       # Push schema to database
+pnpm --filter @dragonbot/db db:generate   # Write a migration after changing the schema
 pnpm build                                # Build all packages
 pnpm typecheck                            # TypeScript check across workspace
+pnpm lint                                 # ESLint
 pnpm test                                 # Run tests
 ```
 
@@ -119,7 +130,7 @@ pnpm test                                 # Run tests
 | **Web** | [Vercel](https://vercel.com/) — serverless Next.js |
 | **Database** | [Neon](https://neon.tech/) — serverless PostgreSQL |
 
-See the deployment configs: `railway.json` and `vercel.json`.
+See the deployment configs: `railway.json` and `apps/web/vercel.json`. Environment variables and release order are in [docs/deployment.md](docs/deployment.md).
 
 ## 🤖 Bot Commands
 
@@ -127,17 +138,22 @@ See the deployment configs: `railway.json` and `vercel.json`.
 |---|---|
 | `/verify email` | Start email verification |
 | `/verify code` | Confirm verification code |
-| `/whois @user` | View a user's profile |
+| `/verify sync` | Get the verified role in the current server |
+| `/whois @user` | View a server member's profile |
 | `/ask` | Ask the AI a question |
 | `/suggest` | Submit a feature suggestion |
+| `/suggestions` | See your latest suggestions in the server and what happened to them |
+| `Report to moderators` | Right-click a message, then Apps, to report it privately to the server's moderators |
 | `/poll` | Create a reaction-based poll (up to 20 options) |
 | `/rank [@user]` | View your XP rank |
 | `/leaderboard` | View XP leaderboard |
 | `/birthday set/remove/view` | Manage your birthday |
 | `/next-birthdays` | View upcoming server birthdays |
-| `/admin` | Server configuration (19+ settings) |
-| `/schedule` | Manage scheduled messages |
-| `/xp-admin` | XP system management (status, flush, reset, archives) |
+| `/deadlines [category]` | View the next dates in Drexel's academic calendar |
+| `/events` | View the next campus events on DragonLink |
+| `/admin` | View settings, manage server managers, reload the bot's copy of the settings |
+| `/schedule` | List and test scheduled messages (create and edit them in the dashboard) |
+| `/xp-admin` | XP system management (status, flush, reset, reset-all, restore, archives) |
 | `/offtopic` | Random off-topic image/message |
 | `/mod talk` | Send an announcement |
 | `/mod react` | React to a message |
@@ -147,9 +163,9 @@ See the deployment configs: `railway.json` and `vercel.json`.
 | `/login` | Get a web dashboard link |
 | `/help` | List all commands |
 
-## 👨‍💻Contributing
+## 👨‍💻 Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines, [AGENTS.md](AGENTS.md) for the rules every change follows, and [docs/](docs/) for how things work.
 
 ## 🛡️ Security
 

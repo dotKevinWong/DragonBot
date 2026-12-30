@@ -1,3 +1,4 @@
+import type { Logger } from "pino";
 import { GuildAdminRepository } from "../repositories/guild-admin.repository.js";
 import { AppError, ErrorCode } from "../types/errors.js";
 import { PERMISSION_SCOPES, grantsScope, type PermissionScope } from "@dragonbot/db";
@@ -74,12 +75,25 @@ export class GuildAdminService {
     this.cache.invalidate(this.cacheKey(guildId, discordId));
   }
 
+  /**
+   * Removes the access of someone who left, was kicked or was banned, in that server only. They need to be added again
+   * if they come back. Never throws, so the caller's own work goes on.
+   */
+  async removeDeparted(guildId: string, discordId: string, logger: Logger): Promise<void> {
+    try {
+      const removed = await this.repo.remove(guildId, discordId);
+      this.cache.invalidate(this.cacheKey(guildId, discordId));
+      if (removed) logger.info({ guildId, userId: discordId }, "Removed the manager access of a departed member");
+    } catch (err) {
+      logger.error({ err, guildId, userId: discordId }, "Failed to remove the manager access of a departed member");
+    }
+  }
+
   /** Update permissions for an existing guild admin */
   async updatePermissions(
     guildId: string,
     discordId: string,
     permissions: string[],
-    _updatedBy: string,
   ) {
     const existing = await this.repo.findByGuildAndUser(guildId, discordId);
     if (!existing) {

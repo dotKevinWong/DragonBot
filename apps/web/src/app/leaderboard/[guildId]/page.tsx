@@ -1,63 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
-import type { LeaderboardEntry } from "@/lib/leaderboard";
+import type { PublicLeaderboardEntry } from "@/lib/leaderboard";
 import { LeaderboardTable } from "@/components/leaderboard-table";
-import { LEADERBOARD_PAGE_SIZE, LeaderboardPager, leaderboardPageQuery, splitLeaderboardPage } from "@/components/leaderboard-pager";
+import { LEADERBOARD_PAGE_SIZE, LeaderboardPager } from "@/components/leaderboard-pager";
+import { LoadError, PageSpinner } from "@/components/ui/status";
+import { loadPublicLeaderboard, type LeaderboardLoad } from "@/lib/page-loads";
+import { useFocusFallback } from "@/lib/use-focus-fallback";
+import { useLeaderboardPage } from "@/lib/use-leaderboard-page";
 
 export default function PublicLeaderboardPage() {
   const params = useParams();
   const guildId = params.guildId as string;
-  const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [guildName, setGuildName] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState(0);
-  const [hasMore, setHasMore] = useState(false);
-  const [pageLoading, setPageLoading] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    setPageLoading(true);
-    fetch(`/api/leaderboard/${guildId}?${leaderboardPageQuery(page)}`)
-      .then(async (res) => {
-        if (cancelled) return;
-        if (res.status === 404) { setError("Server not found."); setLoading(false); return; }
-        if (!res.ok) { setError("Failed to load leaderboard."); setLoading(false); return; }
-        const data = await res.json();
-        if (cancelled) return;
-        const { rows, hasMore: more } = splitLeaderboardPage<LeaderboardEntry>(data.entries);
-        setGuildName(data.guildName);
-        setEntries(rows);
-        setHasMore(more);
-        setLoading(false);
-        setPageLoading(false);
-      })
-      .catch(() => { if (!cancelled) { setError("Failed to load leaderboard."); setLoading(false); } });
-    return () => { cancelled = true; };
-  }, [guildId, page]);
+  const load = useCallback(
+    (options: LeaderboardLoad<PublicLeaderboardEntry>) => loadPublicLeaderboard({ ...options, setGuildName }),
+    [],
+  );
+  const { entries, loading, error, page, setPage, hasMore, pageLoading, retry } = useLeaderboardPage(guildId, load);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useFocusFallback(() => headingRef.current);
 
   return (
-    <div className="min-h-screen bg-dc-bg-primary text-dc-text-primary">
+    <main className="min-h-screen bg-dc-bg-primary text-dc-text-primary">
       <div className="max-w-2xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
           <Image src="/dragonbot.png" alt="DragonBot" width={36} height={36} className="rounded-lg" />
-          <div>
-            <h1 className="text-2xl font-bold">Leaderboard</h1>
-            <p className="text-dc-text-muted text-sm">{guildName ?? guildId}</p>
+          <div className="min-w-0">
+            <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold">Leaderboard</h1>
+            <p className="text-dc-text-muted text-sm truncate">{guildName ?? guildId}</p>
           </div>
         </div>
 
-        {loading && (
-          <div className="flex items-center justify-center h-64">
-            <div className="w-6 h-6 border-2 border-dc-accent border-t-transparent rounded-full animate-spin" />
-          </div>
-        )}
+        {loading && <PageSpinner />}
 
-        {error && <p className="text-dc-danger">{error}</p>}
+        {error && <LoadError text={error} onRetry={retry} />}
 
         {!loading && !error && entries.length === 0 && (
           <div className="bg-dc-bg-secondary border border-dc-border rounded-lg p-8 text-center">
@@ -68,7 +48,7 @@ export default function PublicLeaderboardPage() {
         {!loading && !error && entries.length > 0 && (
           <div className={pageLoading ? "opacity-60 transition-opacity" : "transition-opacity"}>
             <LeaderboardTable entries={entries} startRank={page * LEADERBOARD_PAGE_SIZE + 1} />
-            <LeaderboardPager page={page} hasMore={hasMore} loading={pageLoading} onChange={setPage} />
+            <LeaderboardPager page={page} rows={entries.length} hasMore={hasMore} loading={pageLoading} onChange={setPage} />
           </div>
         )}
 
@@ -76,6 +56,6 @@ export default function PublicLeaderboardPage() {
           Powered by DragonBot
         </p>
       </div>
-    </div>
+    </main>
   );
 }

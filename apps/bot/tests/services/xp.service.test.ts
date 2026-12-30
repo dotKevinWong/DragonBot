@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import type { Logger } from "pino";
 import { XpService } from "../../src/services/xp.service.js";
-import type { XpRepository, XpRow } from "../../src/repositories/xp.repository.js";
+import type { XpRepository, XpRow, XpWriteMode } from "../../src/repositories/xp.repository.js";
 
 const settings = {
   xpMin: 15,
@@ -12,6 +12,8 @@ const settings = {
 /** A batchUpsert call still in flight, which the test settles by hand. */
 interface PendingWrite {
   rows: Omit<XpRow, never>[];
+  mode: XpWriteMode;
+  writtenAt: Date;
   resolve: () => void;
   reject: (err: unknown) => void;
 }
@@ -20,10 +22,10 @@ function setup(initialRows: XpRow[] = []) {
   const writes: PendingWrite[] = [];
   const repo = {
     findAll: vi.fn().mockResolvedValue(initialRows),
-    batchUpsert: vi.fn((rows: XpRow[]) => {
-      return new Promise<void>((resolve, reject) => {
+    batchUpsert: vi.fn((rows: XpRow[], mode: XpWriteMode, writtenAt: Date) => {
+      return new Promise<XpRow[]>((resolve, reject) => {
         // Copy the rows, so a later mutation of the source objects can't change what the test sees was written
-        writes.push({ rows: rows.map((r) => ({ ...r })), resolve, reject });
+        writes.push({ rows: rows.map((r) => ({ ...r })), mode, writtenAt, resolve: () => resolve([]), reject });
       });
     }),
   };
@@ -73,7 +75,7 @@ describe("XpService.processMessage before hydrate", () => {
 });
 
 describe("XpService.flush dirty handling", () => {
-  it("keeps an entry dirty when it changes while its chunk is being written, and writes it on the next flush", async () => {
+  it("keeps an entry dirty when it changes while its chunk is being written, and adds the difference on the next flush", async () => {
     const { service, writes, logger } = setup();
     await service.hydrate();
     service.processMessage("g1", "u1", settings);
@@ -96,8 +98,9 @@ describe("XpService.flush dirty handling", () => {
     const second = service.flush();
     await tick();
     expect(writes).toHaveLength(2);
+    expect(writes[1]).toMatchObject({ mode: "add" });
     expect(writes[1]!.rows).toEqual([
-      expect.objectContaining({ guildId: "g1", discordId: "u1", totalXp: 30, messageCount: 2, xpMessageCount: 2 }),
+      expect.objectContaining({ guildId: "g1", discordId: "u1", totalXp: 15, messageCount: 1, xpMessageCount: 1 }),
     ]);
     writes[1]!.resolve();
     await second;
@@ -194,6 +197,29 @@ describe("XpService.flush dirty handling", () => {
     expect(logger.info).not.toHaveBeenCalledWith(expect.anything(), "XP data flushed to database");
   });
 
+  it("repeats a write that failed without an answer exactly, before anything newer", async () => {
+    const { service, writes } = setup();
+    await service.hydrate();
+    service.processMessage("g1", "u1", settings);
+    const first = service.flush();
+    await tick();
+    writes[0]!.reject(new Error("connection lost"));
+    await expect(first).rejects.toThrow("connection lost");
+    service.processMessage("g1", "u1", settings);
+
+    const second = service.flush();
+    await tick();
+    const { rows, mode, writtenAt } = writes[0]!;
+    expect(writes[1]).toMatchObject({ rows, mode, writtenAt });
+    writes[1]!.resolve();
+    await tick();
+    expect(writes[2]!.rows).toEqual([expect.objectContaining({ discordId: "u1", totalXp: 15, messageCount: 1 })]);
+    expect(writes[2]!.writtenAt.getTime()).toBeGreaterThan(writtenAt.getTime());
+    writes[2]!.resolve();
+    await second;
+    expect(service.getStats().dirtyEntries).toBe(0);
+  });
+
   it("clears chunks written before a later chunk fails, and leaves the failed chunk dirty", async () => {
     const { service, writes } = setup();
     await service.hydrate();
@@ -210,16 +236,60 @@ describe("XpService.flush dirty handling", () => {
     expect(service.getStats().dirtyEntries).toBe(1);
   });
 
-  it("skips a second flush while one is in flight", async () => {
-    const { service, writes, logger } = setup();
+  it("waits for a flush already running, then writes what changed since", async () => {
+    const { service, writes } = setup();
     await service.hydrate();
     service.processMessage("g1", "u1", settings);
-    const p = service.flush();
+    const first = service.flush();
     await tick();
-    await service.flush();
-    expect(logger.warn).toHaveBeenCalledWith("Flush already in progress, skipping");
-    expect(writes).toHaveLength(1);
+    service.processMessage("g1", "u2", settings);
+
+    let done = false;
+    const second = service.flush().then(() => void (done = true));
+    await tick();
+    expect(writes).toHaveLength(1); // one write at a time
+    expect(done).toBe(false);
+
     writes[0]!.resolve();
-    await p;
+    await first;
+    await tick();
+    expect(writes[1]!.rows).toEqual([expect.objectContaining({ discordId: "u2", totalXp: 15 })]);
+    expect(done).toBe(false);
+    writes[1]!.resolve();
+    await second;
+    expect(service.getStats().dirtyEntries).toBe(0);
+    expect(service.flushing).toBe(false);
+  });
+
+  it("retries the entries of a running flush that fails, for a caller that was waiting on it", async () => {
+    const { service, writes } = setup();
+    await service.hydrate();
+    service.processMessage("g1", "u1", settings);
+    const first = service.flush();
+    await tick();
+    const second = service.flush();
+    writes[0]!.reject(new Error("db down"));
+    await expect(first).rejects.toThrow("db down");
+    await tick();
+    expect(writes[1]!.rows).toEqual([expect.objectContaining({ discordId: "u1", totalXp: 15 })]);
+    writes[1]!.resolve();
+    await second;
+    expect(service.getStats().dirtyEntries).toBe(0);
+  });
+
+  it("runs one follow-up flush for every caller that asks while one is running", async () => {
+    const { service, repo, writes } = setup();
+    await service.hydrate();
+    service.processMessage("g1", "u1", settings);
+    const first = service.flush();
+    await tick();
+    service.processMessage("g1", "u1", settings);
+    const waiting = [service.flush(), service.flush(), service.flush()];
+    writes[0]!.resolve();
+    await first;
+    await tick();
+    writes[1]!.resolve();
+    await Promise.all(waiting);
+    expect(repo.batchUpsert).toHaveBeenCalledTimes(2);
   });
 });

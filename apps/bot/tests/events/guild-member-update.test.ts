@@ -143,6 +143,14 @@ describe("guildMemberUpdate event", () => {
     ]);
   });
 
+  it("logs a role swapped for another, which leaves the number of roles the same", async () => {
+    const { oldMember, newMember, logging, ctx } = setup({ old: { roles: ["r1", "r2"], nickname: null }, newRoles: ["r1", "r3"] });
+    await event.execute(oldMember, newMember, ctx);
+    expect(sentEmbeds(logging)).toEqual([
+      roleEmbed([{ name: "Roles Added", value: "➕ <@&r3>" }, { name: "Roles Removed", value: "❌ <@&r2>" }], 0xff0000),
+    ]);
+  });
+
   it("logs nothing for a cached old member when nothing changed", async () => {
     const { oldMember, newMember, logging, ctx } = setup({
       old: { roles: ["r1"], nickname: "Same" },

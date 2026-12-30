@@ -15,5 +15,7 @@ export function createClient(): Client {
       Partials.Channel,
       Partials.GuildMember,
     ],
+    // Nobody is pinged unless a message allows it: see utils/mentions.ts
+    allowedMentions: { parse: [] },
   });
 }

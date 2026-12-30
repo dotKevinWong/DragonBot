@@ -7,25 +7,27 @@ import {
   REST,
   Routes,
   type Client,
+  type ButtonInteraction,
   type ChatInputCommandInteraction,
+  type MessageContextMenuCommandInteraction,
   type ModalSubmitInteraction,
 } from "discord.js";
-import type { BotCommand, BotEvent } from "./types/commands.js";
+import type { BotEvent, LoadedCommand } from "./types/commands.js";
 import type { BotContext } from "./types/context.js";
 import type { Logger } from "pino";
 
 export async function loadCommands(
   commandsDir: string,
   logger: Logger,
-): Promise<Collection<string, BotCommand>> {
-  const commands = new Collection<string, BotCommand>();
+): Promise<Collection<string, LoadedCommand>> {
+  const commands = new Collection<string, LoadedCommand>();
   const files = await readdir(commandsDir);
 
   for (const file of files) {
     if (!file.endsWith(".ts") && !file.endsWith(".js")) continue;
 
     const filePath = path.join(commandsDir, file);
-    const mod = (await import(pathToFileURL(filePath).href)) as { default: BotCommand };
+    const mod = (await import(pathToFileURL(filePath).href)) as { default: LoadedCommand };
     const command = mod.default;
 
     if (!command?.data?.name) {
@@ -41,7 +43,7 @@ export async function loadCommands(
 }
 
 export async function registerCommands(
-  commands: Collection<string, BotCommand>,
+  commands: Collection<string, LoadedCommand>,
   clientId: string,
   token: string,
   logger: Logger,
@@ -50,8 +52,11 @@ export async function registerCommands(
   const body = commands.map((cmd) => cmd.data.toJSON());
 
   await rest.put(Routes.applicationCommands(clientId), { body });
-  logger.info({ count: body.length }, "Registered slash commands globally");
+  logger.info({ count: body.length }, "Registered commands globally");
 }
+
+/** An event file as the loader sees it: any event, with whatever arguments discord.js gives that one. */
+type LoadedEvent = Pick<BotEvent, "name" | "once"> & { execute: (...args: unknown[]) => Promise<void> };
 
 export async function loadEvents(
   eventsDir: string,
@@ -65,7 +70,7 @@ export async function loadEvents(
     if (!file.endsWith(".ts") && !file.endsWith(".js")) continue;
 
     const filePath = path.join(eventsDir, file);
-    const mod = (await import(pathToFileURL(filePath).href)) as { default: BotEvent };
+    const mod = (await import(pathToFileURL(filePath).href)) as { default: LoadedEvent };
     const event = mod.default;
 
     if (!event?.name) {
@@ -89,15 +94,34 @@ export async function loadEvents(
   }
 }
 
+/** Tells the user, and only them, that it didn't work. Never throws. */
+async function replyFailure(
+  interaction:
+    | ButtonInteraction
+    | ChatInputCommandInteraction
+    | MessageContextMenuCommandInteraction
+    | ModalSubmitInteraction,
+): Promise<void> {
+  const reply = {
+    content: "Something went wrong. Please try again later.",
+    flags: MessageFlags.Ephemeral as number,
+  };
+  if (interaction.replied || interaction.deferred) {
+    await interaction.followUp(reply).catch(() => {});
+  } else {
+    await interaction.reply(reply).catch(() => {});
+  }
+}
+
 export function bindInteractionHandler(
   client: Client,
-  commands: Collection<string, BotCommand>,
+  commands: Collection<string, LoadedCommand>,
   ctx: BotContext,
 ): void {
   client.on("interactionCreate", async (interaction) => {
     if (interaction.isChatInputCommand()) {
       const command = commands.get(interaction.commandName);
-      if (!command) return;
+      if (!command || !("execute" in command)) return;
 
       const log = ctx.logger.child({
         command: interaction.commandName,
@@ -113,27 +137,30 @@ export function bindInteractionHandler(
         await command.execute(interaction as ChatInputCommandInteraction, ctx);
       } catch (err) {
         log.error({ err }, "Unhandled error in command");
-        const reply = {
-          content: "Something went wrong. Please try again later.",
-          flags: MessageFlags.Ephemeral as number,
-        };
-        if (interaction.replied || interaction.deferred) {
-          await interaction.followUp(reply).catch(() => {});
-        } else {
-          await interaction.reply(reply).catch(() => {});
-        }
+        await replyFailure(interaction);
       }
-    } else if (interaction.isModalSubmit()) {
-      // Modal IDs are formatted as "commandName:action"
-      const commandName = interaction.customId.split(":")[0] ?? "";
-      if (!commandName) return;
-      const command = commands.get(commandName);
-      if (!command?.modal) return;
+    } else if (interaction.isMessageContextMenuCommand()) {
+      const command = commands.get(interaction.commandName);
+      if (!command || !("openMenu" in command)) return;
 
       try {
-        await command.modal(interaction as ModalSubmitInteraction, ctx);
+        await command.openMenu(interaction, ctx);
       } catch (err) {
-        ctx.logger.error({ err, customId: interaction.customId }, "Unhandled error in modal");
+        // Without the user or the message: a menu command can be a report about someone
+        ctx.logger.error({ err, command: command.data.name, guildId: interaction.guildId }, "Unhandled error in menu command");
+        await replyFailure(interaction);
+      }
+    } else if (interaction.isModalSubmit() || interaction.isButton()) {
+      // Their IDs are formatted as "commandName:action"
+      const command = commands.get(interaction.customId.split(":")[0] ?? "");
+      if (!command) return;
+
+      try {
+        if (interaction.isModalSubmit()) await command.modal?.(interaction, ctx);
+        else await command.button?.(interaction, ctx);
+      } catch (err) {
+        ctx.logger.error({ err, command: command.data.name, guildId: interaction.guildId }, "Unhandled error in modal or button");
+        await replyFailure(interaction);
       }
     }
   });

@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
-import { guildAdmins } from "@dragonbot/db/schema";
-import { checkGuildPermission } from "@/lib/discord";
 import { env } from "@/lib/env";
-import { db } from "@/lib/db";
-import { authenticateGuildRequest, DISCORD_ROUTE_BODIES } from "@/lib/route-guard";
+import { logError } from "@/lib/log-error";
+import { requireGuildAccess, DISCORD_ROUTE_BODIES } from "@/lib/route-guard";
 
 interface DiscordChannel {
   id: string;
@@ -45,25 +42,9 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ guildId: string }> },
 ) {
-  const auth = await authenticateGuildRequest(request, params, DISCORD_ROUTE_BODIES);
-  if (!auth.ok) return auth.response;
-  const { discordId, params: { guildId } } = auth;
-
-  // Check guild_admins table first (no Discord API call), then fall back to Discord permission
-  // A row with an empty permission list grants nothing, as in checkGuildPermission.
-  const adminRows = await db
-    .select()
-    .from(guildAdmins)
-    .where(and(eq(guildAdmins.guildId, guildId), eq(guildAdmins.discordId, discordId)))
-    .limit(1);
-  const isCustomAdmin = adminRows.some((r) => r.permissions.length > 0);
-
-  if (!isCustomAdmin) {
-    const hasPermission = await checkGuildPermission(guildId, discordId);
-    if (!hasPermission) {
-      return NextResponse.json(DISCORD_ROUTE_BODIES.forbidden, { status: 403 });
-    }
-  }
+  const access = await requireGuildAccess(request, params, { bodies: DISCORD_ROUTE_BODIES });
+  if (!access.ok) return access.response;
+  const { guildId } = access.params;
 
   try {
     const headers = { Authorization: `Bot ${env.DISCORD_API_TOKEN}` };
@@ -73,6 +54,9 @@ export async function GET(
       fetch(`https://discord.com/api/v10/guilds/${guildId}/channels`, { headers }),
       fetch(`https://discord.com/api/v10/guilds/${guildId}/roles`, { headers }),
     ]);
+
+    if (!channelsRes.ok) logError(`Discord channels lookup ${guildId}`, `status ${channelsRes.status}`);
+    if (!rolesRes.ok) logError(`Discord roles lookup ${guildId}`, `status ${rolesRes.status}`);
 
     const channels: { id: string; name: string; type: string }[] = [];
     if (channelsRes.ok) {
@@ -107,7 +91,8 @@ export async function GET(
     }
 
     return NextResponse.json({ channels, roles });
-  } catch {
+  } catch (err) {
+    logError(`Discord channels and roles lookup ${guildId}`, err);
     return NextResponse.json({ error: "Failed to fetch Discord data" }, { status: 500 });
   }
 }

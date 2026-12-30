@@ -3,6 +3,7 @@ import type { BotContext } from "../types/context.js";
 import type { BotCommand } from "../types/commands.js";
 import { errorEmbed } from "../utils/embeds.js";
 import { replyServerOnly } from "../utils/command-helpers.js";
+import { progressBar } from "../utils/xp.js";
 
 const command: BotCommand = {
   data: new SlashCommandBuilder()
@@ -37,9 +38,7 @@ const command: BotCommand = {
     const percent = rankInfo.requiredLevelXp > 0
       ? Math.round((rankInfo.currentLevelXp / rankInfo.requiredLevelXp) * 100)
       : 0;
-    const barLength = 12;
-    const filled = Math.round((percent / 100) * barLength);
-    const bar = "▰".repeat(filled) + "▱".repeat(barLength - filled);
+    const bar = progressBar(percent, 100, 12);
 
     const embed = new EmbedBuilder()
       .setColor(0x5865f2)

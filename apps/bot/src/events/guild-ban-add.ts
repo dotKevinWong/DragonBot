@@ -1,5 +1,6 @@
 import { EmbedBuilder, type GuildBan } from "discord.js";
 import { isHoneypotKickReason, isHoneypotReason } from "../services/honeypot.service.js";
+import { isBanSyncReason } from "../services/moderation.service.js";
 import type { BotEvent } from "../types/commands.js";
 import type { BotContext } from "../types/context.js";
 import { resolveBanReason } from "../utils/audit-log.js";
@@ -23,8 +24,11 @@ const event: BotEvent<"guildBanAdd"> = {
 
     const log = ctx.logger.child({ event: "guildBanAdd", guildId: ban.guild.id, userId: ban.user.id });
 
-    // Mark user as banned
-    await ctx.services.user.markBanned(ban.user.id, ban.guild.id);
+    // Mark user as banned, and take away any manager access they had in this server
+    await Promise.all([
+      ctx.services.user.markBanned(ban.user.id, ban.guild.id),
+      ctx.services.guildAdmin.removeDeparted(ban.guild.id, ban.user.id, ctx.logger),
+    ]);
 
     // Log ban
     if (await ctx.services.logging.shouldLog(ban.guild.id, "ban")) {
@@ -46,6 +50,9 @@ const event: BotEvent<"guildBanAdd"> = {
 
     // Honeypot bans are never copied to other servers. The reason's marker catches one whose record is gone.
     if (hp || isHoneypotReason(reason)) return;
+
+    // Nor is a ban that ban sync made: the server it came from has already sent it to every ban-sync server.
+    if (isBanSyncReason(reason)) return;
 
     // Ban sync
     try {

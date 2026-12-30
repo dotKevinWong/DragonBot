@@ -21,7 +21,8 @@ export type XpRestoreResult =
   | { kind: "not-found" }
   | { kind: "not-array" }
   | { kind: "invalid-entry" }
-  | { kind: "ok"; restored: number; archiveTotalXpSum: number };
+  /** `autoArchiveId`: the archive of the XP that was replaced, or null if there was none. */
+  | { kind: "ok"; restored: number; archiveTotalXpSum: number; autoArchiveId: string | null };
 
 /**
  * The XP archive workflows behind /xp-admin reset-all, restore and archives: flush, snapshot, archive, zero or
@@ -41,14 +42,15 @@ export class XpArchiveService {
   }
 
   /**
-   * Archive the server's XP, then zero it. Steps: flush (a failure aborts), snapshot (nothing to archive stops),
+   * Archive the server's XP, then zero it. Steps: flush and refresh (a failure aborts), snapshot (nothing to archive stops),
    * check the archive system, write the archive, zero in memory, flush again (a failure is only logged).
    */
   async resetAll(guildId: string, userId: string, reason: string | null, log: Logger): Promise<XpResetAllResult> {
-    // Step 1: Flush current dirty data to ensure archive is complete
+    // Step 1: Flush current dirty data, then read back what is stored, to ensure archive is complete
     log.info("Flushing XP before archive...");
     try {
       await this.xp.flush();
+      await this.xp.refresh(guildId);
     } catch (err) {
       log.error({ err }, "Flush failed before reset — aborting");
       return { kind: "flush-failed" };
@@ -69,7 +71,7 @@ export class XpArchiveService {
     // Step 4: Zero all in-memory entries
     this.xp.resetAllInMemory(guildId);
 
-    // Step 5: Flush zeros to DB immediately (skipped without error if another flush is running)
+    // Step 5: Flush zeros to DB immediately
     try {
       await this.xp.flush();
     } catch (err) {
@@ -80,7 +82,7 @@ export class XpArchiveService {
   }
 
   /**
-   * Overwrite the server's XP with an archive. Steps: check the ID format, load and validate the archive, flush (not
+   * Overwrite the server's XP with an archive. Steps: check the ID format, load and validate the archive, flush and refresh (not
    * caught: a failure propagates and nothing is restored), auto-archive current XP if there is any, rehydrate, flush
    * (a failure is only logged), mark the archive restored. `archiveId` should already be trimmed.
    */
@@ -100,9 +102,11 @@ export class XpArchiveService {
 
     // Auto-archive current data before overwriting
     await this.xp.flush();
+    await this.xp.refresh(guildId);
     const currentSnapshot = this.xp.getGuildSnapshot(guildId);
+    let autoArchiveId: string | null = null;
     if (currentSnapshot.length > 0) {
-      await this.repo.create(
+      const autoArchive = await this.repo.create(
         guildId,
         userId,
         `Auto-archive before restore of ${archiveId.slice(0, 8)}`,
@@ -110,6 +114,7 @@ export class XpArchiveService {
         currentSnapshot.length,
         sumXp(currentSnapshot),
       );
+      autoArchiveId = autoArchive.id;
       log.info({ users: currentSnapshot.length }, "Auto-archived current XP before restore");
     }
 
@@ -126,7 +131,7 @@ export class XpArchiveService {
     await this.repo.markRestored(archiveId);
 
     log.info({ restored, archiveId }, "XP restored from archive");
-    return { kind: "ok", restored, archiveTotalXpSum: archive.totalXpSum };
+    return { kind: "ok", restored, archiveTotalXpSum: archive.totalXpSum, autoArchiveId };
   }
 
   /** The server's 10 newest archives, newest first, or null without an archive system. */

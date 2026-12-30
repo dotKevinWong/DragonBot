@@ -32,7 +32,7 @@ function row(guildId: string, discordId: string, totalXp: number, extra: Partial
 async function setup(rows: XpRow[] = []) {
   const repo = {
     findAll: vi.fn().mockResolvedValue(rows),
-    batchUpsert: vi.fn().mockResolvedValue(undefined),
+    batchUpsert: vi.fn().mockResolvedValue([]),
   };
   const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
   const service = new XpService(repo as unknown as XpRepository, logger as unknown as Logger);
@@ -61,6 +61,15 @@ describe("XpService.getLeaderboard", () => {
     expect(service.getLeaderboard("g1", 3).map((e) => e.discordId)).toEqual(["u11", "u10", "u9"]);
     expect(service.getLeaderboard("g1", 9999)).toHaveLength(12);
     expect(service.getLeaderboard("g1", 0)).toEqual([]);
+  });
+
+  it("gives a small limit the same entries, in the same order, as the full list, ties included", async () => {
+    const next = seeded(7);
+    const { service } = await setup(Array.from({ length: 2000 }, (_, i) => row("g1", `u${i}`, Math.floor(next() * 40))));
+
+    const all = service.getLeaderboard("g1", 2000);
+    expect(all).toHaveLength(2000);
+    for (const limit of [1, 10, 100, 1999]) expect(service.getLeaderboard("g1", limit)).toEqual(all.slice(0, limit));
   });
 
   it("returns exactly the documented fields", async () => {
@@ -112,10 +121,10 @@ describe("XpService.getLeaderboard", () => {
 
   it("keeps a restored user's position when rehydrateGuild overwrites them, and appends new ones", async () => {
     const { service } = await setup([row("g1", "a", 50), row("g1", "b", 50), row("g1", "c", 50)]);
-    service.rehydrateGuild("g1", [
-      { discordId: "new", totalXp: 50, level: 0, messageCount: 1, xpMessageCount: 1, lastMessageAt: 0 },
-      { discordId: "a", totalXp: 50, level: 0, messageCount: 1, xpMessageCount: 1, lastMessageAt: 0 },
-    ]);
+    service.rehydrateGuild(
+      "g1",
+      ["new", "c", "b", "a"].map((discordId) => ({ discordId, totalXp: 50, level: 0, messageCount: 1, xpMessageCount: 1, lastMessageAt: 0 })),
+    );
     expect(service.getLeaderboard("g1", 100).map((e) => e.discordId)).toEqual(["a", "b", "c", "new"]);
     expect(service.getRank("g1", "a")!.rank).toBe(1);
     expect(service.getRank("g1", "new")).toMatchObject({ rank: 4, totalUsers: 4 });
@@ -162,7 +171,6 @@ describe("XpService.getRank", () => {
       xpMessageCount: 22,
       currentLevelXp: 145,
       requiredLevelXp: 220,
-      progressBar: "▓▓▓▓▓▓▓░░░",
     });
   });
 
@@ -228,9 +236,11 @@ describe("XpService resets", () => {
     ]);
     expect(service.getStats().dirtyEntries).toBe(1);
     await service.flush();
-    expect(repo.batchUpsert).toHaveBeenCalledWith([
-      { guildId: "g1", discordId: "a", totalXp: 0, level: 0, messageCount: 0, xpMessageCount: 0, lastMessageAt: null },
-    ]);
+    expect(repo.batchUpsert).toHaveBeenCalledWith(
+      [{ guildId: "g1", discordId: "a", totalXp: 0, level: 0, messageCount: 0, xpMessageCount: 0, lastMessageAt: null }],
+      "replace",
+      expect.any(Date),
+    );
   });
 
   it("resetAllInMemory zeroes only that guild (not a guild sharing its prefix) and returns the count", async () => {

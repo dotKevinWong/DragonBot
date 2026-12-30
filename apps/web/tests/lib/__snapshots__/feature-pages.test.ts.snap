@@ -1,0 +1,1193 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`'layout guilds load' > 401 1`] = `
+"["fetch","/api/guilds",{"credentials":"same-origin"}]
+["redirect","/"]
+resolved"
+`;
+
+exports[`'layout guilds load' > 500 1`] = `
+"["fetch","/api/guilds",{"credentials":"same-origin"}]
+["setGuildsFailed",true]
+["setLoadingGuilds",false]
+resolved"
+`;
+
+exports[`'layout guilds load' > bad JSON 1`] = `
+"["fetch","/api/guilds",{"credentials":"same-origin"}]
+["json","/api/guilds"]
+["setGuildsFailed",true]
+["setLoadingGuilds",false]
+resolved"
+`;
+
+exports[`'layout guilds load' > network error 1`] = `
+"["fetch","/api/guilds",{"credentials":"same-origin"}]
+["setGuildsFailed",true]
+["setLoadingGuilds",false]
+resolved"
+`;
+
+exports[`'layout guilds load' > ok 1`] = `
+"["fetch","/api/guilds",{"credentials":"same-origin"}]
+["json","/api/guilds"]
+["setGuilds",[{"guildId":"123456789012345678"}]]
+["setGuildsFailed",false]
+["setLoadingGuilds",false]
+resolved"
+`;
+
+exports[`'profile load' > 401 1`] = `
+"["fetch","/api/profile",{"credentials":"same-origin"}]
+["redirect","/"]
+resolved"
+`;
+
+exports[`'profile load' > 500 with JSON body 1`] = `
+"["fetch","/api/profile",{"credentials":"same-origin"}]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'profile load' > bad JSON 1`] = `
+"["fetch","/api/profile",{"credentials":"same-origin"}]
+["json","/api/profile"]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'profile load' > network error 1`] = `
+"["fetch","/api/profile",{"credentials":"same-origin"}]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'profile load' > ok 1`] = `
+"["fetch","/api/profile",{"credentials":"same-origin"}]
+["json","/api/profile"]
+["setProfile",{"name":"Kev"}]
+["setSavedProfile",{"name":"Kev"}]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'profile load' > ok null body 1`] = `
+"["fetch","/api/profile",{"credentials":"same-origin"}]
+["json","/api/profile"]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'schedules create' > 400 with error 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"Good morning\\",\\"cronExpression\\":\\"0 9 * * 1-5\\",\\"timezone\\":\\"Europe/London\\",\\"isEmbed\\":true,\\"embedTitle\\":\\"Title\\",\\"embedColor\\":\\"#ff0000\\"}"}]
+["json","/api/server/123456789012345678/schedules"]
+["setMessage",{"type":"error","text":"Invalid data"}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules create' > 400 without error 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"Good morning\\",\\"cronExpression\\":\\"0 9 * * 1-5\\",\\"timezone\\":\\"Europe/London\\",\\"isEmbed\\":true,\\"embedTitle\\":\\"Title\\",\\"embedColor\\":\\"#ff0000\\"}"}]
+["json","/api/server/123456789012345678/schedules"]
+["setMessage",{"type":"error","text":"Failed to create."}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules create' > 401 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"Good morning\\",\\"cronExpression\\":\\"0 9 * * 1-5\\",\\"timezone\\":\\"Europe/London\\",\\"isEmbed\\":true,\\"embedTitle\\":\\"Title\\",\\"embedColor\\":\\"#ff0000\\"}"}]
+["json","/api/server/123456789012345678/schedules"]
+["setMessage",{"type":"error","text":"Unauthorized"}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules create' > 403 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"Good morning\\",\\"cronExpression\\":\\"0 9 * * 1-5\\",\\"timezone\\":\\"Europe/London\\",\\"isEmbed\\":true,\\"embedTitle\\":\\"Title\\",\\"embedColor\\":\\"#ff0000\\"}"}]
+["json","/api/server/123456789012345678/schedules"]
+["setMessage",{"type":"error","text":"Forbidden"}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules create' > 500 non-JSON body 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"Good morning\\",\\"cronExpression\\":\\"0 9 * * 1-5\\",\\"timezone\\":\\"Europe/London\\",\\"isEmbed\\":true,\\"embedTitle\\":\\"Title\\",\\"embedColor\\":\\"#ff0000\\"}"}]
+["json","/api/server/123456789012345678/schedules"]
+["setMessage",{"type":"error","text":"Failed to create."}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules create' > create without embed 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"Good morning\\",\\"cronExpression\\":\\"0 9 * * 1-5\\",\\"timezone\\":\\"Europe/London\\",\\"isEmbed\\":true,\\"embedTitle\\":\\"Title\\",\\"embedColor\\":\\"#ff0000\\"}"}]
+["json","/api/server/123456789012345678/schedules"]
+["setSchedules",[{"id":"s1","channelId":"c1","message":"hi","cronExpression":"0 9 * * *","isEnabled":true},{"id":"s2","channelId":"c2","message":"yo","cronExpression":"0 * * * *","isEnabled":false},{"id":"s4"}]]
+["setShowForm",false]
+["setFormMessage",""]
+["setFormEmbedTitle",""]
+["setMessage",{"type":"success","text":"Schedule created!"}]
+["setShowReloadHint",true]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules create' > network error 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"Good morning\\",\\"cronExpression\\":\\"0 9 * * 1-5\\",\\"timezone\\":\\"Europe/London\\",\\"isEmbed\\":true,\\"embedTitle\\":\\"Title\\",\\"embedColor\\":\\"#ff0000\\"}"}]
+["setMessage",{"type":"error","text":"Failed to create."}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules create' > ok 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"Good morning\\",\\"cronExpression\\":\\"0 9 * * 1-5\\",\\"timezone\\":\\"Europe/London\\",\\"isEmbed\\":true,\\"embedTitle\\":\\"Title\\",\\"embedColor\\":\\"#ff0000\\"}"}]
+["json","/api/server/123456789012345678/schedules"]
+["setSchedules",[{"id":"s1","channelId":"c1","message":"hi","cronExpression":"0 9 * * *","isEnabled":true},{"id":"s2","channelId":"c2","message":"yo","cronExpression":"0 * * * *","isEnabled":false},{"id":"s3","channelId":"c1","message":"hi","cronExpression":"0 9 * * *","isEnabled":true}]]
+["setShowForm",false]
+["setFormMessage",""]
+["setFormEmbedTitle",""]
+["setMessage",{"type":"success","text":"Schedule created!"}]
+["setShowReloadHint",true]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules create' > ok non-JSON body 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"Good morning\\",\\"cronExpression\\":\\"0 9 * * 1-5\\",\\"timezone\\":\\"Europe/London\\",\\"isEmbed\\":true,\\"embedTitle\\":\\"Title\\",\\"embedColor\\":\\"#ff0000\\"}"}]
+["json","/api/server/123456789012345678/schedules"]
+["setMessage",{"type":"error","text":"Failed to create."}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules create, embed off and empty…' > ok 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"Good morning\\",\\"cronExpression\\":\\"0 9 * * 1-5\\",\\"timezone\\":\\"Europe/London\\",\\"isEmbed\\":false,\\"embedTitle\\":null,\\"embedColor\\":null}"}]
+["json","/api/server/123456789012345678/schedules"]
+["setSchedules",[{"id":"s1","channelId":"c1","message":"hi","cronExpression":"0 9 * * *","isEnabled":true},{"id":"s2","channelId":"c2","message":"yo","cronExpression":"0 * * * *","isEnabled":false},{"id":"s4"}]]
+["setShowForm",false]
+["setFormMessage",""]
+["setFormEmbedTitle",""]
+["setMessage",{"type":"success","text":"Schedule created!"}]
+["setShowReloadHint",true]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules create, embed on and empty …' > ok 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"Good morning\\",\\"cronExpression\\":\\"0 9 * * 1-5\\",\\"timezone\\":\\"Europe/London\\",\\"isEmbed\\":true,\\"embedTitle\\":null,\\"embedColor\\":\\"#ff0000\\"}"}]
+["json","/api/server/123456789012345678/schedules"]
+["setSchedules",[{"id":"s1","channelId":"c1","message":"hi","cronExpression":"0 9 * * *","isEnabled":true},{"id":"s2","channelId":"c2","message":"yo","cronExpression":"0 * * * *","isEnabled":false},{"id":"s4"}]]
+["setShowForm",false]
+["setFormMessage",""]
+["setFormEmbedTitle",""]
+["setMessage",{"type":"success","text":"Schedule created!"}]
+["setShowReloadHint",true]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules delete' > 400 with error 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s1",{"method":"DELETE","credentials":"same-origin"}]
+["json","/api/server/123456789012345678/schedules/s1"]
+["setMessage",{"type":"error","text":"Invalid data"}]
+["setDeleteConfirmId",null]
+resolved"
+`;
+
+exports[`'schedules delete' > 400 without error 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s1",{"method":"DELETE","credentials":"same-origin"}]
+["json","/api/server/123456789012345678/schedules/s1"]
+["setMessage",{"type":"error","text":"Failed to delete."}]
+["setDeleteConfirmId",null]
+resolved"
+`;
+
+exports[`'schedules delete' > 401 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s1",{"method":"DELETE","credentials":"same-origin"}]
+["json","/api/server/123456789012345678/schedules/s1"]
+["setMessage",{"type":"error","text":"Unauthorized"}]
+["setDeleteConfirmId",null]
+resolved"
+`;
+
+exports[`'schedules delete' > 403 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s1",{"method":"DELETE","credentials":"same-origin"}]
+["json","/api/server/123456789012345678/schedules/s1"]
+["setMessage",{"type":"error","text":"Forbidden"}]
+["setDeleteConfirmId",null]
+resolved"
+`;
+
+exports[`'schedules delete' > 500 non-JSON body 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s1",{"method":"DELETE","credentials":"same-origin"}]
+["json","/api/server/123456789012345678/schedules/s1"]
+["setMessage",{"type":"error","text":"Failed to delete."}]
+["setDeleteConfirmId",null]
+resolved"
+`;
+
+exports[`'schedules delete' > network error 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s1",{"method":"DELETE","credentials":"same-origin"}]
+["setMessage",{"type":"error","text":"Failed to delete."}]
+["setDeleteConfirmId",null]
+resolved"
+`;
+
+exports[`'schedules delete' > ok 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s1",{"method":"DELETE","credentials":"same-origin"}]
+["setSchedules",[{"id":"s2","channelId":"c2","message":"yo","cronExpression":"0 * * * *","isEnabled":false}]]
+["setMessage",{"type":"success","text":"Schedule deleted."}]
+["setShowReloadHint",true]
+["setDeleteConfirmId",null]
+resolved"
+`;
+
+exports[`'schedules delete' > ok non-JSON body 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s1",{"method":"DELETE","credentials":"same-origin"}]
+["setSchedules",[{"id":"s2","channelId":"c2","message":"yo","cronExpression":"0 * * * *","isEnabled":false}]]
+["setMessage",{"type":"success","text":"Schedule deleted."}]
+["setShowReloadHint",true]
+["setDeleteConfirmId",null]
+resolved"
+`;
+
+exports[`'schedules load' > all ok 1`] = `
+"["fetch","/api/server/123456789012345678/schedules",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/schedules"]
+["setSchedules",[{"id":"s1","channelId":"c1","message":"hi","cronExpression":"0 9 * * *","isEnabled":true},{"id":"s2","channelId":"c2","message":"yo","cronExpression":"0 * * * *","isEnabled":false}]]
+["json","/api/server/123456789012345678/discord"]
+["setChannels",[{"id":"c1","name":"general","type":"text"},{"id":"c2","name":"news","type":"announcement"},{"id":"c3","name":"Voice","type":"voice"}]]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'schedules load' > discord 401 1`] = `
+"["fetch","/api/server/123456789012345678/schedules",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/schedules"]
+["setSchedules",[{"id":"s1","channelId":"c1","message":"hi","cronExpression":"0 9 * * *","isEnabled":true},{"id":"s2","channelId":"c2","message":"yo","cronExpression":"0 * * * *","isEnabled":false}]]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'schedules load' > discord 403 1`] = `
+"["fetch","/api/server/123456789012345678/schedules",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/schedules"]
+["setSchedules",[{"id":"s1","channelId":"c1","message":"hi","cronExpression":"0 9 * * *","isEnabled":true},{"id":"s2","channelId":"c2","message":"yo","cronExpression":"0 * * * *","isEnabled":false}]]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'schedules load' > discord 500 1`] = `
+"["fetch","/api/server/123456789012345678/schedules",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/schedules"]
+["setSchedules",[{"id":"s1","channelId":"c1","message":"hi","cronExpression":"0 9 * * *","isEnabled":true},{"id":"s2","channelId":"c2","message":"yo","cronExpression":"0 * * * *","isEnabled":false}]]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'schedules load' > discord bad JSON 1`] = `
+"["fetch","/api/server/123456789012345678/schedules",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/schedules"]
+["setSchedules",[{"id":"s1","channelId":"c1","message":"hi","cronExpression":"0 9 * * *","isEnabled":true},{"id":"s2","channelId":"c2","message":"yo","cronExpression":"0 * * * *","isEnabled":false}]]
+["json","/api/server/123456789012345678/discord"]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'schedules load' > discord body without channels 1`] = `
+"["fetch","/api/server/123456789012345678/schedules",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/schedules"]
+["setSchedules",[{"id":"s1","channelId":"c1","message":"hi","cronExpression":"0 9 * * *","isEnabled":true},{"id":"s2","channelId":"c2","message":"yo","cronExpression":"0 * * * *","isEnabled":false}]]
+["json","/api/server/123456789012345678/discord"]
+["setChannels",[]]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'schedules load' > discord network error 1`] = `
+"["fetch","/api/server/123456789012345678/schedules",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'schedules load' > list 401 1`] = `
+"["fetch","/api/server/123456789012345678/schedules",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["redirect","/"]
+resolved"
+`;
+
+exports[`'schedules load' > list 403 1`] = `
+"["fetch","/api/server/123456789012345678/schedules",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["setError","No permission."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'schedules load' > list 404 1`] = `
+"["fetch","/api/server/123456789012345678/schedules",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'schedules load' > list 500 1`] = `
+"["fetch","/api/server/123456789012345678/schedules",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'schedules load' > list bad JSON 1`] = `
+"["fetch","/api/server/123456789012345678/schedules",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/schedules"]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'schedules load' > list network error 1`] = `
+"["fetch","/api/server/123456789012345678/schedules",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'schedules save edit with no row open' > no request 1`] = `"resolved"`;
+
+exports[`'schedules save edit' > 400 with error 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s2",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"edited\\",\\"cronExpression\\":\\"0 10 * * *\\",\\"timezone\\":\\"UTC\\",\\"isEmbed\\":false,\\"embedTitle\\":null,\\"embedColor\\":null}"}]
+["json","/api/server/123456789012345678/schedules/s2"]
+["setMessage",{"type":"error","text":"Invalid data"}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules save edit' > 400 without error 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s2",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"edited\\",\\"cronExpression\\":\\"0 10 * * *\\",\\"timezone\\":\\"UTC\\",\\"isEmbed\\":false,\\"embedTitle\\":null,\\"embedColor\\":null}"}]
+["json","/api/server/123456789012345678/schedules/s2"]
+["setMessage",{"type":"error","text":"Failed to update."}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules save edit' > 401 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s2",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"edited\\",\\"cronExpression\\":\\"0 10 * * *\\",\\"timezone\\":\\"UTC\\",\\"isEmbed\\":false,\\"embedTitle\\":null,\\"embedColor\\":null}"}]
+["json","/api/server/123456789012345678/schedules/s2"]
+["setMessage",{"type":"error","text":"Unauthorized"}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules save edit' > 403 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s2",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"edited\\",\\"cronExpression\\":\\"0 10 * * *\\",\\"timezone\\":\\"UTC\\",\\"isEmbed\\":false,\\"embedTitle\\":null,\\"embedColor\\":null}"}]
+["json","/api/server/123456789012345678/schedules/s2"]
+["setMessage",{"type":"error","text":"Forbidden"}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules save edit' > 500 non-JSON body 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s2",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"edited\\",\\"cronExpression\\":\\"0 10 * * *\\",\\"timezone\\":\\"UTC\\",\\"isEmbed\\":false,\\"embedTitle\\":null,\\"embedColor\\":null}"}]
+["json","/api/server/123456789012345678/schedules/s2"]
+["setMessage",{"type":"error","text":"Failed to update."}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules save edit' > network error 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s2",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"edited\\",\\"cronExpression\\":\\"0 10 * * *\\",\\"timezone\\":\\"UTC\\",\\"isEmbed\\":false,\\"embedTitle\\":null,\\"embedColor\\":null}"}]
+["setMessage",{"type":"error","text":"Failed to update."}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules save edit' > ok 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s2",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"edited\\",\\"cronExpression\\":\\"0 10 * * *\\",\\"timezone\\":\\"UTC\\",\\"isEmbed\\":false,\\"embedTitle\\":null,\\"embedColor\\":null}"}]
+["json","/api/server/123456789012345678/schedules/s2"]
+["setSchedules",[{"id":"s1","channelId":"c1","message":"hi","cronExpression":"0 9 * * *","isEnabled":true},{"id":"s2","channelId":"c2","message":"edited","cronExpression":"0 * * * *","isEnabled":false}]]
+["setEditingId",null]
+["setEditData",{}]
+["setMessage",{"type":"success","text":"Schedule updated!"}]
+["setShowReloadHint",true]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules save edit' > ok non-JSON body 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s2",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"channelId\\":\\"c1\\",\\"message\\":\\"edited\\",\\"cronExpression\\":\\"0 10 * * *\\",\\"timezone\\":\\"UTC\\",\\"isEmbed\\":false,\\"embedTitle\\":null,\\"embedColor\\":null}"}]
+["json","/api/server/123456789012345678/schedules/s2"]
+["setMessage",{"type":"error","text":"Failed to update."}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'schedules toggle (disabled -> on)' > 400 with error 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s2",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":true}"}]
+["json","/api/server/123456789012345678/schedules/s2"]
+["setMessage",{"type":"error","text":"Invalid data"}]
+resolved"
+`;
+
+exports[`'schedules toggle (disabled -> on)' > 400 without error 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s2",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":true}"}]
+["json","/api/server/123456789012345678/schedules/s2"]
+["setMessage",{"type":"error","text":"Failed to update."}]
+resolved"
+`;
+
+exports[`'schedules toggle (disabled -> on)' > 401 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s2",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":true}"}]
+["json","/api/server/123456789012345678/schedules/s2"]
+["setMessage",{"type":"error","text":"Unauthorized"}]
+resolved"
+`;
+
+exports[`'schedules toggle (disabled -> on)' > 403 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s2",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":true}"}]
+["json","/api/server/123456789012345678/schedules/s2"]
+["setMessage",{"type":"error","text":"Forbidden"}]
+resolved"
+`;
+
+exports[`'schedules toggle (disabled -> on)' > 500 non-JSON body 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s2",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":true}"}]
+["json","/api/server/123456789012345678/schedules/s2"]
+["setMessage",{"type":"error","text":"Failed to update."}]
+resolved"
+`;
+
+exports[`'schedules toggle (disabled -> on)' > network error 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s2",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":true}"}]
+["setMessage",{"type":"error","text":"Failed to update."}]
+resolved"
+`;
+
+exports[`'schedules toggle (disabled -> on)' > ok 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s2",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":true}"}]
+["json","/api/server/123456789012345678/schedules/s2"]
+["setSchedules",[{"id":"s1","channelId":"c1","message":"hi","cronExpression":"0 9 * * *","isEnabled":true},{"id":"s2","channelId":"c2","message":"yo","cronExpression":"0 * * * *","isEnabled":true}]]
+["setShowReloadHint",true]
+resolved"
+`;
+
+exports[`'schedules toggle (disabled -> on)' > ok non-JSON body 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s2",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":true}"}]
+["json","/api/server/123456789012345678/schedules/s2"]
+["setMessage",{"type":"error","text":"Failed to update."}]
+resolved"
+`;
+
+exports[`'schedules toggle (enabled -> off)' > 400 with error 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":false}"}]
+["json","/api/server/123456789012345678/schedules/s1"]
+["setMessage",{"type":"error","text":"Invalid data"}]
+resolved"
+`;
+
+exports[`'schedules toggle (enabled -> off)' > 400 without error 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":false}"}]
+["json","/api/server/123456789012345678/schedules/s1"]
+["setMessage",{"type":"error","text":"Failed to update."}]
+resolved"
+`;
+
+exports[`'schedules toggle (enabled -> off)' > 401 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":false}"}]
+["json","/api/server/123456789012345678/schedules/s1"]
+["setMessage",{"type":"error","text":"Unauthorized"}]
+resolved"
+`;
+
+exports[`'schedules toggle (enabled -> off)' > 403 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":false}"}]
+["json","/api/server/123456789012345678/schedules/s1"]
+["setMessage",{"type":"error","text":"Forbidden"}]
+resolved"
+`;
+
+exports[`'schedules toggle (enabled -> off)' > 500 non-JSON body 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":false}"}]
+["json","/api/server/123456789012345678/schedules/s1"]
+["setMessage",{"type":"error","text":"Failed to update."}]
+resolved"
+`;
+
+exports[`'schedules toggle (enabled -> off)' > network error 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":false}"}]
+["setMessage",{"type":"error","text":"Failed to update."}]
+resolved"
+`;
+
+exports[`'schedules toggle (enabled -> off)' > ok 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":false}"}]
+["json","/api/server/123456789012345678/schedules/s1"]
+["setSchedules",[{"id":"s1","channelId":"c1","message":"hi","cronExpression":"0 9 * * *","isEnabled":false},{"id":"s2","channelId":"c2","message":"yo","cronExpression":"0 * * * *","isEnabled":false}]]
+["setShowReloadHint",true]
+resolved"
+`;
+
+exports[`'schedules toggle (enabled -> off)' > ok non-JSON body 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/schedules/s1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":false}"}]
+["json","/api/server/123456789012345678/schedules/s1"]
+["setMessage",{"type":"error","text":"Failed to update."}]
+resolved"
+`;
+
+exports[`'suggestions load' > 401 1`] = `
+"["fetch","/api/server/123456789012345678/suggestions",{"credentials":"same-origin"}]
+["redirect","/"]
+resolved"
+`;
+
+exports[`'suggestions load' > 403 1`] = `
+"["fetch","/api/server/123456789012345678/suggestions",{"credentials":"same-origin"}]
+["setError","No permission."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'suggestions load' > 500 1`] = `
+"["fetch","/api/server/123456789012345678/suggestions",{"credentials":"same-origin"}]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'suggestions load' > bad JSON 1`] = `
+"["fetch","/api/server/123456789012345678/suggestions",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/suggestions"]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'suggestions load' > network error 1`] = `
+"["fetch","/api/server/123456789012345678/suggestions",{"credentials":"same-origin"}]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'suggestions load' > ok 1`] = `
+"["fetch","/api/server/123456789012345678/suggestions",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/suggestions"]
+["setSuggestions",[{"id":"x"}]]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube create' > 400 with error 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"youtubeChannelId\\":\\"UCabcdefghijklmnopqrstuv\\",\\"youtubeChannelName\\":null,\\"notifyChannelId\\":\\"c2\\",\\"customMessage\\":\\"New video: {url}\\"}"}]
+["json","/api/server/123456789012345678/youtube"]
+["setMessage",{"type":"error","text":"Invalid data"}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube create' > 400 without error 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"youtubeChannelId\\":\\"UCabcdefghijklmnopqrstuv\\",\\"youtubeChannelName\\":null,\\"notifyChannelId\\":\\"c2\\",\\"customMessage\\":\\"New video: {url}\\"}"}]
+["json","/api/server/123456789012345678/youtube"]
+["setMessage",{"type":"error","text":"Failed to create."}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube create' > 401 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"youtubeChannelId\\":\\"UCabcdefghijklmnopqrstuv\\",\\"youtubeChannelName\\":null,\\"notifyChannelId\\":\\"c2\\",\\"customMessage\\":\\"New video: {url}\\"}"}]
+["json","/api/server/123456789012345678/youtube"]
+["setMessage",{"type":"error","text":"Unauthorized"}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube create' > 403 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"youtubeChannelId\\":\\"UCabcdefghijklmnopqrstuv\\",\\"youtubeChannelName\\":null,\\"notifyChannelId\\":\\"c2\\",\\"customMessage\\":\\"New video: {url}\\"}"}]
+["json","/api/server/123456789012345678/youtube"]
+["setMessage",{"type":"error","text":"Forbidden"}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube create' > 500 non-JSON body 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"youtubeChannelId\\":\\"UCabcdefghijklmnopqrstuv\\",\\"youtubeChannelName\\":null,\\"notifyChannelId\\":\\"c2\\",\\"customMessage\\":\\"New video: {url}\\"}"}]
+["json","/api/server/123456789012345678/youtube"]
+["setMessage",{"type":"error","text":"Failed to create."}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube create' > network error 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"youtubeChannelId\\":\\"UCabcdefghijklmnopqrstuv\\",\\"youtubeChannelName\\":null,\\"notifyChannelId\\":\\"c2\\",\\"customMessage\\":\\"New video: {url}\\"}"}]
+["setMessage",{"type":"error","text":"Failed to create."}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube create' > ok 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"youtubeChannelId\\":\\"UCabcdefghijklmnopqrstuv\\",\\"youtubeChannelName\\":null,\\"notifyChannelId\\":\\"c2\\",\\"customMessage\\":\\"New video: {url}\\"}"}]
+["json","/api/server/123456789012345678/youtube"]
+["setSubs",[{"id":"y1","youtubeChannelId":"UC1","youtubeChannelName":"One","notifyChannelId":"c1","customMessage":null,"isEnabled":true},{"id":"y2","youtubeChannelId":"UC2","youtubeChannelName":null,"notifyChannelId":"c2","customMessage":"x","isEnabled":false},{"id":"y3","youtubeChannelId":"UC1","youtubeChannelName":"One","notifyChannelId":"c1","customMessage":null,"isEnabled":true}]]
+["setShowForm",false]
+["setFormSearch",""]
+["setFormYtChannel",""]
+["setFormYtName",""]
+["setFormCustomMessage",""]
+["setMessage",{"type":"success","text":"YouTube subscription added!"}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube create' > ok non-JSON body 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"youtubeChannelId\\":\\"UCabcdefghijklmnopqrstuv\\",\\"youtubeChannelName\\":null,\\"notifyChannelId\\":\\"c2\\",\\"customMessage\\":\\"New video: {url}\\"}"}]
+["json","/api/server/123456789012345678/youtube"]
+["setMessage",{"type":"error","text":"Failed to create."}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube create, name and message given' > ok 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube",{"method":"POST","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"youtubeChannelId\\":\\"UCabcdefghijklmnopqrstuv\\",\\"youtubeChannelName\\":\\"Chan\\",\\"notifyChannelId\\":\\"c2\\",\\"customMessage\\":null}"}]
+["json","/api/server/123456789012345678/youtube"]
+["setSubs",[{"id":"y1","youtubeChannelId":"UC1","youtubeChannelName":"One","notifyChannelId":"c1","customMessage":null,"isEnabled":true},{"id":"y2","youtubeChannelId":"UC2","youtubeChannelName":null,"notifyChannelId":"c2","customMessage":"x","isEnabled":false},{"id":"y4"}]]
+["setShowForm",false]
+["setFormSearch",""]
+["setFormYtChannel",""]
+["setFormYtName",""]
+["setFormCustomMessage",""]
+["setMessage",{"type":"success","text":"YouTube subscription added!"}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube delete' > 400 with error 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y2",{"method":"DELETE","credentials":"same-origin"}]
+["json","/api/server/123456789012345678/youtube/y2"]
+["setMessage",{"type":"error","text":"Invalid data"}]
+["setDeleteConfirmId",null]
+resolved"
+`;
+
+exports[`'youtube delete' > 400 without error 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y2",{"method":"DELETE","credentials":"same-origin"}]
+["json","/api/server/123456789012345678/youtube/y2"]
+["setMessage",{"type":"error","text":"Failed to delete."}]
+["setDeleteConfirmId",null]
+resolved"
+`;
+
+exports[`'youtube delete' > 401 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y2",{"method":"DELETE","credentials":"same-origin"}]
+["json","/api/server/123456789012345678/youtube/y2"]
+["setMessage",{"type":"error","text":"Unauthorized"}]
+["setDeleteConfirmId",null]
+resolved"
+`;
+
+exports[`'youtube delete' > 403 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y2",{"method":"DELETE","credentials":"same-origin"}]
+["json","/api/server/123456789012345678/youtube/y2"]
+["setMessage",{"type":"error","text":"Forbidden"}]
+["setDeleteConfirmId",null]
+resolved"
+`;
+
+exports[`'youtube delete' > 500 non-JSON body 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y2",{"method":"DELETE","credentials":"same-origin"}]
+["json","/api/server/123456789012345678/youtube/y2"]
+["setMessage",{"type":"error","text":"Failed to delete."}]
+["setDeleteConfirmId",null]
+resolved"
+`;
+
+exports[`'youtube delete' > network error 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y2",{"method":"DELETE","credentials":"same-origin"}]
+["setMessage",{"type":"error","text":"Failed to delete."}]
+["setDeleteConfirmId",null]
+resolved"
+`;
+
+exports[`'youtube delete' > ok 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y2",{"method":"DELETE","credentials":"same-origin"}]
+["setSubs",[{"id":"y1","youtubeChannelId":"UC1","youtubeChannelName":"One","notifyChannelId":"c1","customMessage":null,"isEnabled":true}]]
+["setMessage",{"type":"success","text":"Subscription deleted."}]
+["setDeleteConfirmId",null]
+resolved"
+`;
+
+exports[`'youtube delete' > ok non-JSON body 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y2",{"method":"DELETE","credentials":"same-origin"}]
+["setSubs",[{"id":"y1","youtubeChannelId":"UC1","youtubeChannelName":"One","notifyChannelId":"c1","customMessage":null,"isEnabled":true}]]
+["setMessage",{"type":"success","text":"Subscription deleted."}]
+["setDeleteConfirmId",null]
+resolved"
+`;
+
+exports[`'youtube load' > all ok 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/youtube"]
+["setSubs",[{"id":"y1","youtubeChannelId":"UC1","youtubeChannelName":"One","notifyChannelId":"c1","customMessage":null,"isEnabled":true},{"id":"y2","youtubeChannelId":"UC2","youtubeChannelName":null,"notifyChannelId":"c2","customMessage":"x","isEnabled":false}]]
+["json","/api/server/123456789012345678/discord"]
+["setChannels",[{"id":"c1","name":"general","type":"text"},{"id":"c2","name":"news","type":"announcement"},{"id":"c3","name":"Voice","type":"voice"}]]
+["json","/api/server/123456789012345678"]
+["setModuleEnabled",true]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > discord 401 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/youtube"]
+["setSubs",[{"id":"y1","youtubeChannelId":"UC1","youtubeChannelName":"One","notifyChannelId":"c1","customMessage":null,"isEnabled":true},{"id":"y2","youtubeChannelId":"UC2","youtubeChannelName":null,"notifyChannelId":"c2","customMessage":"x","isEnabled":false}]]
+["json","/api/server/123456789012345678"]
+["setModuleEnabled",true]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > discord 403 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/youtube"]
+["setSubs",[{"id":"y1","youtubeChannelId":"UC1","youtubeChannelName":"One","notifyChannelId":"c1","customMessage":null,"isEnabled":true},{"id":"y2","youtubeChannelId":"UC2","youtubeChannelName":null,"notifyChannelId":"c2","customMessage":"x","isEnabled":false}]]
+["json","/api/server/123456789012345678"]
+["setModuleEnabled",true]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > discord 500 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/youtube"]
+["setSubs",[{"id":"y1","youtubeChannelId":"UC1","youtubeChannelName":"One","notifyChannelId":"c1","customMessage":null,"isEnabled":true},{"id":"y2","youtubeChannelId":"UC2","youtubeChannelName":null,"notifyChannelId":"c2","customMessage":"x","isEnabled":false}]]
+["json","/api/server/123456789012345678"]
+["setModuleEnabled",true]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > discord bad JSON 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/youtube"]
+["setSubs",[{"id":"y1","youtubeChannelId":"UC1","youtubeChannelName":"One","notifyChannelId":"c1","customMessage":null,"isEnabled":true},{"id":"y2","youtubeChannelId":"UC2","youtubeChannelName":null,"notifyChannelId":"c2","customMessage":"x","isEnabled":false}]]
+["json","/api/server/123456789012345678/discord"]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > discord body without channels 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/youtube"]
+["setSubs",[{"id":"y1","youtubeChannelId":"UC1","youtubeChannelName":"One","notifyChannelId":"c1","customMessage":null,"isEnabled":true},{"id":"y2","youtubeChannelId":"UC2","youtubeChannelName":null,"notifyChannelId":"c2","customMessage":"x","isEnabled":false}]]
+["json","/api/server/123456789012345678/discord"]
+["setChannels",[]]
+["json","/api/server/123456789012345678"]
+["setModuleEnabled",true]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > discord network error 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > guild 403 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > guild bad JSON 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/youtube"]
+["setSubs",[{"id":"y1","youtubeChannelId":"UC1","youtubeChannelName":"One","notifyChannelId":"c1","customMessage":null,"isEnabled":true},{"id":"y2","youtubeChannelId":"UC2","youtubeChannelName":null,"notifyChannelId":"c2","customMessage":"x","isEnabled":false}]]
+["json","/api/server/123456789012345678/discord"]
+["setChannels",[{"id":"c1","name":"general","type":"text"},{"id":"c2","name":"news","type":"announcement"},{"id":"c3","name":"Voice","type":"voice"}]]
+["json","/api/server/123456789012345678"]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > guild disabled 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/youtube"]
+["setSubs",[{"id":"y1","youtubeChannelId":"UC1","youtubeChannelName":"One","notifyChannelId":"c1","customMessage":null,"isEnabled":true},{"id":"y2","youtubeChannelId":"UC2","youtubeChannelName":null,"notifyChannelId":"c2","customMessage":"x","isEnabled":false}]]
+["json","/api/server/123456789012345678/discord"]
+["setChannels",[{"id":"c1","name":"general","type":"text"},{"id":"c2","name":"news","type":"announcement"},{"id":"c3","name":"Voice","type":"voice"}]]
+["json","/api/server/123456789012345678"]
+["setModuleEnabled",false]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > guild flag missing 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/youtube"]
+["setSubs",[{"id":"y1","youtubeChannelId":"UC1","youtubeChannelName":"One","notifyChannelId":"c1","customMessage":null,"isEnabled":true},{"id":"y2","youtubeChannelId":"UC2","youtubeChannelName":null,"notifyChannelId":"c2","customMessage":"x","isEnabled":false}]]
+["json","/api/server/123456789012345678/discord"]
+["setChannels",[{"id":"c1","name":"general","type":"text"},{"id":"c2","name":"news","type":"announcement"},{"id":"c3","name":"Voice","type":"voice"}]]
+["json","/api/server/123456789012345678"]
+["setModuleEnabled",false]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > guild flag truthy string 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/youtube"]
+["setSubs",[{"id":"y1","youtubeChannelId":"UC1","youtubeChannelName":"One","notifyChannelId":"c1","customMessage":null,"isEnabled":true},{"id":"y2","youtubeChannelId":"UC2","youtubeChannelName":null,"notifyChannelId":"c2","customMessage":"x","isEnabled":false}]]
+["json","/api/server/123456789012345678/discord"]
+["setChannels",[{"id":"c1","name":"general","type":"text"},{"id":"c2","name":"news","type":"announcement"},{"id":"c3","name":"Voice","type":"voice"}]]
+["json","/api/server/123456789012345678"]
+["setModuleEnabled",true]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > guild network error 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > list 401 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["redirect","/"]
+resolved"
+`;
+
+exports[`'youtube load' > list 401 and guild 401 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["redirect","/"]
+resolved"
+`;
+
+exports[`'youtube load' > list 403 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["setError","No permission."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > list 404 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > list 500 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > list bad JSON 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["json","/api/server/123456789012345678/youtube"]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube load' > list network error 1`] = `
+"["fetch","/api/server/123456789012345678/youtube",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678/discord",{"credentials":"same-origin"}]
+["fetch","/api/server/123456789012345678",{"credentials":"same-origin"}]
+["setError","Failed to load."]
+["setLoading",false]
+resolved"
+`;
+
+exports[`'youtube save edit with no row open' > no request 1`] = `"resolved"`;
+
+exports[`'youtube save edit' > 400 with error 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"notifyChannelId\\":\\"c2\\",\\"youtubeChannelName\\":\\"Renamed\\",\\"customMessage\\":null}"}]
+["json","/api/server/123456789012345678/youtube/y1"]
+["setMessage",{"type":"error","text":"Invalid data"}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube save edit' > 400 without error 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"notifyChannelId\\":\\"c2\\",\\"youtubeChannelName\\":\\"Renamed\\",\\"customMessage\\":null}"}]
+["json","/api/server/123456789012345678/youtube/y1"]
+["setMessage",{"type":"error","text":"Failed to update."}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube save edit' > 401 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"notifyChannelId\\":\\"c2\\",\\"youtubeChannelName\\":\\"Renamed\\",\\"customMessage\\":null}"}]
+["json","/api/server/123456789012345678/youtube/y1"]
+["setMessage",{"type":"error","text":"Unauthorized"}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube save edit' > 403 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"notifyChannelId\\":\\"c2\\",\\"youtubeChannelName\\":\\"Renamed\\",\\"customMessage\\":null}"}]
+["json","/api/server/123456789012345678/youtube/y1"]
+["setMessage",{"type":"error","text":"Forbidden"}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube save edit' > 500 non-JSON body 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"notifyChannelId\\":\\"c2\\",\\"youtubeChannelName\\":\\"Renamed\\",\\"customMessage\\":null}"}]
+["json","/api/server/123456789012345678/youtube/y1"]
+["setMessage",{"type":"error","text":"Failed to update."}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube save edit' > network error 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"notifyChannelId\\":\\"c2\\",\\"youtubeChannelName\\":\\"Renamed\\",\\"customMessage\\":null}"}]
+["setMessage",{"type":"error","text":"Failed to update."}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube save edit' > ok 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"notifyChannelId\\":\\"c2\\",\\"youtubeChannelName\\":\\"Renamed\\",\\"customMessage\\":null}"}]
+["json","/api/server/123456789012345678/youtube/y1"]
+["setSubs",[{"id":"y1","youtubeChannelId":"UC1","youtubeChannelName":"Renamed","notifyChannelId":"c1","customMessage":null,"isEnabled":true},{"id":"y2","youtubeChannelId":"UC2","youtubeChannelName":null,"notifyChannelId":"c2","customMessage":"x","isEnabled":false}]]
+["setEditingId",null]
+["setEditData",{}]
+["setMessage",{"type":"success","text":"Subscription updated!"}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube save edit' > ok non-JSON body 1`] = `
+"["setSaving",true]
+["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"notifyChannelId\\":\\"c2\\",\\"youtubeChannelName\\":\\"Renamed\\",\\"customMessage\\":null}"}]
+["json","/api/server/123456789012345678/youtube/y1"]
+["setMessage",{"type":"error","text":"Failed to update."}]
+["setSaving",false]
+resolved"
+`;
+
+exports[`'youtube toggle' > 400 with error 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":false}"}]
+["json","/api/server/123456789012345678/youtube/y1"]
+["setMessage",{"type":"error","text":"Invalid data"}]
+resolved"
+`;
+
+exports[`'youtube toggle' > 400 without error 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":false}"}]
+["json","/api/server/123456789012345678/youtube/y1"]
+["setMessage",{"type":"error","text":"Failed to update."}]
+resolved"
+`;
+
+exports[`'youtube toggle' > 401 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":false}"}]
+["json","/api/server/123456789012345678/youtube/y1"]
+["setMessage",{"type":"error","text":"Unauthorized"}]
+resolved"
+`;
+
+exports[`'youtube toggle' > 403 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":false}"}]
+["json","/api/server/123456789012345678/youtube/y1"]
+["setMessage",{"type":"error","text":"Forbidden"}]
+resolved"
+`;
+
+exports[`'youtube toggle' > 500 non-JSON body 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":false}"}]
+["json","/api/server/123456789012345678/youtube/y1"]
+["setMessage",{"type":"error","text":"Failed to update."}]
+resolved"
+`;
+
+exports[`'youtube toggle' > network error 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":false}"}]
+["setMessage",{"type":"error","text":"Failed to update."}]
+resolved"
+`;
+
+exports[`'youtube toggle' > ok 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":false}"}]
+["json","/api/server/123456789012345678/youtube/y1"]
+["setSubs",[{"id":"y1","youtubeChannelId":"UC1","youtubeChannelName":"One","notifyChannelId":"c1","customMessage":null,"isEnabled":false},{"id":"y2","youtubeChannelId":"UC2","youtubeChannelName":null,"notifyChannelId":"c2","customMessage":"x","isEnabled":false}]]
+resolved"
+`;
+
+exports[`'youtube toggle' > ok non-JSON body 1`] = `
+"["setMessage",null]
+["fetch","/api/server/123456789012345678/youtube/y1",{"method":"PATCH","credentials":"same-origin","headers":{"Content-Type":"application/json"},"body":"{\\"isEnabled\\":false}"}]
+["json","/api/server/123456789012345678/youtube/y1"]
+["setMessage",{"type":"error","text":"Failed to update."}]
+resolved"
+`;

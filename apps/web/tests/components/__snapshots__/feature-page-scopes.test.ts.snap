@@ -1,0 +1,1610 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`schedules page write controls > delete confirm, unknown grants: the whole page 1`] = `
+"<div class="max-w-2xl">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div>
+<h1 tabindex="-1" class="text-2xl font-bold">Scheduled Messages</h1>
+<p class="text-dc-text-muted text-sm mt-0.5">Automated messages sent on a schedule</p>
+</div>
+<button type="button" id="new-schedule" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-accent hover:bg-dc-accent-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">+ New Schedule</button>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+<span class="text-xs text-dc-text-muted">#1</span>
+<span class="text-sm font-medium text-dc-text-primary truncate">#general</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-success/20 text-dc-success-text">Active</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-accent/20 text-dc-accent-text">Embed</span>
+</div>
+<p class="text-sm text-dc-text-secondary truncate">Hello &lt;world&gt;</p>
+<p class="text-xs text-dc-text-muted mt-1">Daily 9AM · UTC</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" id="edit-123e4567-e89b-12d3-a456-426614174001" aria-label="Edit schedule 1 for #general" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-accent-text">Edit</button>
+<button type="button" role="switch" aria-checked="true" aria-label="Enable schedule 1 for #general" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-accent">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[19px]">
+<svg viewBox="0 0 12 12" class="w-2.5 h-2.5 text-dc-accent" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M2.5 6.5l2.2 2.2L9.5 3.8">
+</path>
+</svg>
+</span>
+</button>
+<button type="button" aria-label="Delete schedule 1 for #general" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-danger-text">
+<span aria-hidden="true" class="text-sm">✕</span>
+</button>
+</div>
+</div>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+<span class="text-xs text-dc-text-muted">#2</span>
+<span class="text-sm font-medium text-dc-text-primary truncate">#999</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-border text-dc-text-muted">Paused</span>
+</div>
+<p class="text-sm text-dc-text-secondary truncate">Bye</p>
+<p class="text-xs text-dc-text-muted mt-1">Every 5 min · Europe/London</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" id="edit-123e4567-e89b-12d3-a456-426614174002" aria-label="Edit schedule 2 for #999" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-accent-text">Edit</button>
+<button type="button" role="switch" aria-checked="false" aria-label="Enable schedule 2 for #999" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-switch-off">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[3px]">
+<svg viewBox="0 0 12 12" class="w-2 h-2 text-dc-switch-off" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+<path d="M3 3l6 6M9 3l-6 6">
+</path>
+</svg>
+</span>
+</button>
+<button type="button" aria-label="Delete schedule 2 for #999" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-danger-text">
+<span aria-hidden="true" class="text-sm">✕</span>
+</button>
+</div>
+</div>
+</div>
+<dialog role="alertdialog" aria-labelledby="_R_9_-title" aria-describedby="_R_9_-text" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg border border-dc-border bg-dc-bg-secondary text-dc-text-primary shadow-xl backdrop:bg-black/60">
+<div class="p-6">
+<h2 id="_R_9_-title" class="text-lg font-semibold mb-2">Delete Schedule</h2>
+<p id="_R_9_-text" class="text-sm text-dc-text-secondary mb-6">Are you sure you want to delete this schedule? This action cannot be undone.</p>
+<div class="flex justify-end gap-3">
+<button type="button" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-raised hover:bg-dc-raised-hover disabled:opacity-50 aria-disabled:opacity-50 text-dc-text-primary text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Cancel</button>
+<button type="button" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-danger-fill hover:bg-dc-danger-fill-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Delete</button>
+</div>
+</div>
+</dialog>
+</div>"
+`;
+
+exports[`schedules page write controls > editing, unknown grants: the whole page 1`] = `
+"<div class="max-w-2xl">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div>
+<h1 tabindex="-1" class="text-2xl font-bold">Scheduled Messages</h1>
+<p class="text-dc-text-muted text-sm mt-0.5">Automated messages sent on a schedule</p>
+</div>
+<button type="button" id="new-schedule" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-accent hover:bg-dc-accent-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">+ New Schedule</button>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-accent rounded-lg p-5 mb-3">
+<div class="flex items-center justify-between mb-4">
+<h2 class="text-sm font-semibold text-dc-text-primary">Editing Schedule #1</h2>
+<button type="button" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-text-secondary">Cancel</button>
+</div>
+<div class="space-y-5">
+<div>
+<span id="_R_1co_-label" class="block text-sm font-medium text-dc-text-primary mb-2">Channel</span>
+<div class="relative">
+<button aria-haspopup="listbox" aria-expanded="false" type="button" id="_R_1co_" autofocus="" aria-labelledby="_R_1co_-label _R_1co_-value" class="w-full flex items-center gap-2 pl-3 h-10 bg-dc-input border rounded-lg text-sm text-left transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 pr-10 border-dc-field-border hover:border-dc-field-border-hover">
+<svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0 text-dc-text-muted" fill="currentColor" aria-hidden="true">
+<path d="M10.99 3.16A1 1 0 1 0 9 2.84L8.15 8H4a1 1 0 0 0 0 2h3.82l-.67 4H3a1 1 0 1 0 0 2h3.82l-.8 4.84a1 1 0 0 0 1.97.32L8.85 16h4.97l-.8 4.84a1 1 0 0 0 1.97.32l.86-5.16H20a1 1 0 1 0 0-2h-3.82l.67-4H21a1 1 0 1 0 0-2h-3.82l.8-4.84a1 1 0 1 0-1.97-.32L15.15 8h-4.97l.8-4.84ZM14.15 14l.67-4H9.85l-.67 4h4.97Z">
+</path>
+</svg>
+<span id="_R_1co_-value" class="truncate text-dc-text-primary">general</span>
+<svg viewBox="0 0 24 24" class="absolute right-3 w-4 h-4 text-dc-text-muted transition-transform " fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 9l6 6 6-6">
+</path>
+</svg>
+</button>
+</div>
+</div>
+<div>
+<label id="_R_2co_-label" for="_R_2co_" class="block text-sm font-medium text-dc-text-primary mb-2">Message</label>
+<textarea id="_R_2co_" aria-describedby="_R_2co_-hint" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none placeholder:text-dc-text-muted hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors resize-y min-h-24" placeholder="Message content (supports Discord markdown)">m</textarea>
+<div aria-live="polite">
+</div>
+<p id="_R_2co_-hint" class="text-xs text-dc-text-muted mt-1.5">An embed pings nobody.</p>
+</div>
+<div>
+<span id="_R_3co_-label" class="block text-sm font-medium text-dc-text-primary mb-2">Schedule</span>
+<div id="_R_3co_" role="group" aria-labelledby="_R_3co_-label" class="bg-dc-bg-tertiary/50 border border-dc-border rounded-lg p-4">
+<div class="space-y-4">
+<div class="flex items-center justify-center">
+<div role="group" aria-label="Schedule type" class="inline-flex flex-wrap justify-center rounded-lg bg-dc-bg-tertiary p-1">
+<button type="button" aria-pressed="true" class="px-2.5 sm:px-4 py-1.5 text-sm rounded-md transition-colors cursor-pointer bg-dc-bg-secondary text-dc-text-primary shadow-sm">At a time</button>
+<button type="button" aria-pressed="false" class="px-2.5 sm:px-4 py-1.5 text-sm rounded-md transition-colors cursor-pointer text-dc-text-muted hover:text-dc-text-secondary">Repeating</button>
+<button type="button" aria-pressed="false" class="px-2.5 sm:px-4 py-1.5 text-sm rounded-md transition-colors cursor-pointer text-dc-text-muted hover:text-dc-text-secondary">Advanced</button>
+</div>
+</div>
+<div role="group" aria-labelledby="_R_1bco_-at">
+<span id="_R_1bco_-at" class="block text-sm font-medium text-dc-text-primary mb-2">At</span>
+<div class="flex flex-wrap items-center gap-2 max-w-72">
+<select aria-label="Hour" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors cursor-pointer flex-1 min-w-20">
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+<option value="6">6</option>
+<option value="7">7</option>
+<option value="8">8</option>
+<option value="9" selected="">9</option>
+<option value="10">10</option>
+<option value="11">11</option>
+<option value="12">12</option>
+</select>
+<span class="text-dc-text-muted" aria-hidden="true">:</span>
+<select aria-label="Minute" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors cursor-pointer flex-1 min-w-20">
+<option value="0" selected="">00</option>
+<option value="1">01</option>
+<option value="2">02</option>
+<option value="3">03</option>
+<option value="4">04</option>
+<option value="5">05</option>
+<option value="6">06</option>
+<option value="7">07</option>
+<option value="8">08</option>
+<option value="9">09</option>
+<option value="10">10</option>
+<option value="11">11</option>
+<option value="12">12</option>
+<option value="13">13</option>
+<option value="14">14</option>
+<option value="15">15</option>
+<option value="16">16</option>
+<option value="17">17</option>
+<option value="18">18</option>
+<option value="19">19</option>
+<option value="20">20</option>
+<option value="21">21</option>
+<option value="22">22</option>
+<option value="23">23</option>
+<option value="24">24</option>
+<option value="25">25</option>
+<option value="26">26</option>
+<option value="27">27</option>
+<option value="28">28</option>
+<option value="29">29</option>
+<option value="30">30</option>
+<option value="31">31</option>
+<option value="32">32</option>
+<option value="33">33</option>
+<option value="34">34</option>
+<option value="35">35</option>
+<option value="36">36</option>
+<option value="37">37</option>
+<option value="38">38</option>
+<option value="39">39</option>
+<option value="40">40</option>
+<option value="41">41</option>
+<option value="42">42</option>
+<option value="43">43</option>
+<option value="44">44</option>
+<option value="45">45</option>
+<option value="46">46</option>
+<option value="47">47</option>
+<option value="48">48</option>
+<option value="49">49</option>
+<option value="50">50</option>
+<option value="51">51</option>
+<option value="52">52</option>
+<option value="53">53</option>
+<option value="54">54</option>
+<option value="55">55</option>
+<option value="56">56</option>
+<option value="57">57</option>
+<option value="58">58</option>
+<option value="59">59</option>
+</select>
+<select aria-label="AM or PM" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors cursor-pointer flex-1 min-w-20">
+<option value="AM" selected="">AM</option>
+<option value="PM">PM</option>
+</select>
+</div>
+</div>
+<div role="group" aria-labelledby="_R_1bco_-days">
+<span id="_R_1bco_-days" class="block text-sm font-medium text-dc-text-primary mb-2">Day of the week</span>
+<div class="flex flex-wrap gap-2">
+<button type="button" aria-label="Monday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Mon</button>
+<button type="button" aria-label="Tuesday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Tue</button>
+<button type="button" aria-label="Wednesday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Wed</button>
+<button type="button" aria-label="Thursday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Thu</button>
+<button type="button" aria-label="Friday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Fri</button>
+<button type="button" aria-label="Saturday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Sat</button>
+<button type="button" aria-label="Sunday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Sun</button>
+</div>
+<p class="text-xs text-dc-text-muted mt-1">No days selected = every day</p>
+</div>
+<div class="flex flex-wrap items-center gap-x-2 pt-1 border-t border-dc-border">
+<span class="text-xs text-dc-text-muted">Preview:</span>
+<span class="text-sm text-dc-text-primary font-medium min-w-0 break-words">At 9 AM, every day</span>
+<code class="text-xs text-dc-text-muted ml-auto font-mono">0 9 * * *</code>
+</div>
+</div>
+</div>
+</div>
+<div>
+<label id="_R_4co_-label" for="_R_4co_" class="block text-sm font-medium text-dc-text-primary mb-2">Timezone</label>
+<select id="_R_4co_" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors cursor-pointer">
+<option value="America/New_York">America/New_York</option>
+<option value="America/Chicago">America/Chicago</option>
+<option value="America/Denver">America/Denver</option>
+<option value="America/Los_Angeles">America/Los_Angeles</option>
+<option value="America/Anchorage">America/Anchorage</option>
+<option value="Pacific/Honolulu">Pacific/Honolulu</option>
+<option value="Europe/London">Europe/London</option>
+<option value="Europe/Paris">Europe/Paris</option>
+<option value="Asia/Tokyo">Asia/Tokyo</option>
+<option value="UTC" selected="">UTC</option>
+</select>
+</div>
+<div class="flex items-start justify-between gap-4 py-1">
+<div class="min-w-0">
+<p class="text-sm font-medium text-dc-text-primary">Send as embed</p>
+</div>
+<button type="button" role="switch" aria-checked="true" aria-label="Send as embed" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-accent">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[19px]">
+<svg viewBox="0 0 12 12" class="w-2.5 h-2.5 text-dc-accent" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M2.5 6.5l2.2 2.2L9.5 3.8">
+</path>
+</svg>
+</span>
+</button>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label id="_R_eco_-label" for="_R_eco_" class="block text-sm font-medium text-dc-text-primary mb-2">Embed title</label>
+<input id="_R_eco_" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none placeholder:text-dc-text-muted hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors" placeholder="Optional title" value=""/>
+</div>
+<div>
+<label id="_R_mco_-label" for="_R_mco_" class="block text-sm font-medium text-dc-text-primary mb-2">Embed color</label>
+<input id="_R_mco_" type="color" class="w-full h-10 px-1 bg-dc-input border border-dc-field-border rounded-lg cursor-pointer" value="#5865f2"/>
+</div>
+</div>
+<div class="flex justify-end">
+<button type="button" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-success-fill hover:bg-dc-success-fill-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Save Changes</button>
+</div>
+</div>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+<span class="text-xs text-dc-text-muted">#2</span>
+<span class="text-sm font-medium text-dc-text-primary truncate">#999</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-border text-dc-text-muted">Paused</span>
+</div>
+<p class="text-sm text-dc-text-secondary truncate">Bye</p>
+<p class="text-xs text-dc-text-muted mt-1">Every 5 min · Europe/London</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" id="edit-123e4567-e89b-12d3-a456-426614174002" aria-label="Edit schedule 2 for #999" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-accent-text">Edit</button>
+<button type="button" role="switch" aria-checked="false" aria-label="Enable schedule 2 for #999" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-switch-off">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[3px]">
+<svg viewBox="0 0 12 12" class="w-2 h-2 text-dc-switch-off" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+<path d="M3 3l6 6M9 3l-6 6">
+</path>
+</svg>
+</span>
+</button>
+<button type="button" aria-label="Delete schedule 2 for #999" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-danger-text">
+<span aria-hidden="true" class="text-sm">✕</span>
+</button>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`schedules page write controls > empty with form open, unknown grants: the whole page 1`] = `
+"<div class="max-w-2xl">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div>
+<h1 tabindex="-1" class="text-2xl font-bold">Scheduled Messages</h1>
+<p class="text-dc-text-muted text-sm mt-0.5">Automated messages sent on a schedule</p>
+</div>
+<button type="button" id="new-schedule" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-accent hover:bg-dc-accent-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Cancel</button>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-5 mb-6">
+<h2 class="text-sm font-semibold text-dc-text-primary mb-4">New Scheduled Message</h2>
+<div class="space-y-5">
+<div>
+<span id="_R_b6_-label" class="block text-sm font-medium text-dc-text-primary mb-2">Channel</span>
+<div class="relative">
+<button aria-haspopup="listbox" aria-expanded="false" type="button" id="_R_b6_" autofocus="" aria-labelledby="_R_b6_-label _R_b6_-value" class="w-full flex items-center gap-2 pl-3 h-10 bg-dc-input border rounded-lg text-sm text-left transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 pr-10 border-dc-field-border hover:border-dc-field-border-hover">
+<span id="_R_b6_-value" class="truncate text-dc-text-muted">Select a channel</span>
+<svg viewBox="0 0 24 24" class="absolute right-3 w-4 h-4 text-dc-text-muted transition-transform " fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 9l6 6 6-6">
+</path>
+</svg>
+</button>
+</div>
+</div>
+<div>
+<label id="_R_j6_-label" for="_R_j6_" class="block text-sm font-medium text-dc-text-primary mb-2">Message</label>
+<textarea id="_R_j6_" aria-describedby="_R_j6_-hint" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none placeholder:text-dc-text-muted hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors resize-y min-h-24" placeholder="Message content (supports Discord markdown)">
+</textarea>
+<div aria-live="polite">
+</div>
+<p id="_R_j6_-hint" class="text-xs text-dc-text-muted mt-1.5">Roles and members you mention are pinged. @everyone and @here never are.</p>
+</div>
+<div>
+<span id="_R_r6_-label" class="block text-sm font-medium text-dc-text-primary mb-2">Schedule</span>
+<div id="_R_r6_" role="group" aria-labelledby="_R_r6_-label" class="bg-dc-bg-tertiary/50 border border-dc-border rounded-lg p-4">
+<div class="space-y-4">
+<div class="flex items-center justify-center">
+<div role="group" aria-label="Schedule type" class="inline-flex flex-wrap justify-center rounded-lg bg-dc-bg-tertiary p-1">
+<button type="button" aria-pressed="true" class="px-2.5 sm:px-4 py-1.5 text-sm rounded-md transition-colors cursor-pointer bg-dc-bg-secondary text-dc-text-primary shadow-sm">At a time</button>
+<button type="button" aria-pressed="false" class="px-2.5 sm:px-4 py-1.5 text-sm rounded-md transition-colors cursor-pointer text-dc-text-muted hover:text-dc-text-secondary">Repeating</button>
+<button type="button" aria-pressed="false" class="px-2.5 sm:px-4 py-1.5 text-sm rounded-md transition-colors cursor-pointer text-dc-text-muted hover:text-dc-text-secondary">Advanced</button>
+</div>
+</div>
+<div role="group" aria-labelledby="_R_ar6_-at">
+<span id="_R_ar6_-at" class="block text-sm font-medium text-dc-text-primary mb-2">At</span>
+<div class="flex flex-wrap items-center gap-2 max-w-72">
+<select aria-label="Hour" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors cursor-pointer flex-1 min-w-20">
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+<option value="6">6</option>
+<option value="7">7</option>
+<option value="8">8</option>
+<option value="9" selected="">9</option>
+<option value="10">10</option>
+<option value="11">11</option>
+<option value="12">12</option>
+</select>
+<span class="text-dc-text-muted" aria-hidden="true">:</span>
+<select aria-label="Minute" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors cursor-pointer flex-1 min-w-20">
+<option value="0" selected="">00</option>
+<option value="1">01</option>
+<option value="2">02</option>
+<option value="3">03</option>
+<option value="4">04</option>
+<option value="5">05</option>
+<option value="6">06</option>
+<option value="7">07</option>
+<option value="8">08</option>
+<option value="9">09</option>
+<option value="10">10</option>
+<option value="11">11</option>
+<option value="12">12</option>
+<option value="13">13</option>
+<option value="14">14</option>
+<option value="15">15</option>
+<option value="16">16</option>
+<option value="17">17</option>
+<option value="18">18</option>
+<option value="19">19</option>
+<option value="20">20</option>
+<option value="21">21</option>
+<option value="22">22</option>
+<option value="23">23</option>
+<option value="24">24</option>
+<option value="25">25</option>
+<option value="26">26</option>
+<option value="27">27</option>
+<option value="28">28</option>
+<option value="29">29</option>
+<option value="30">30</option>
+<option value="31">31</option>
+<option value="32">32</option>
+<option value="33">33</option>
+<option value="34">34</option>
+<option value="35">35</option>
+<option value="36">36</option>
+<option value="37">37</option>
+<option value="38">38</option>
+<option value="39">39</option>
+<option value="40">40</option>
+<option value="41">41</option>
+<option value="42">42</option>
+<option value="43">43</option>
+<option value="44">44</option>
+<option value="45">45</option>
+<option value="46">46</option>
+<option value="47">47</option>
+<option value="48">48</option>
+<option value="49">49</option>
+<option value="50">50</option>
+<option value="51">51</option>
+<option value="52">52</option>
+<option value="53">53</option>
+<option value="54">54</option>
+<option value="55">55</option>
+<option value="56">56</option>
+<option value="57">57</option>
+<option value="58">58</option>
+<option value="59">59</option>
+</select>
+<select aria-label="AM or PM" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors cursor-pointer flex-1 min-w-20">
+<option value="AM" selected="">AM</option>
+<option value="PM">PM</option>
+</select>
+</div>
+</div>
+<div role="group" aria-labelledby="_R_ar6_-days">
+<span id="_R_ar6_-days" class="block text-sm font-medium text-dc-text-primary mb-2">Day of the week</span>
+<div class="flex flex-wrap gap-2">
+<button type="button" aria-label="Monday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Mon</button>
+<button type="button" aria-label="Tuesday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Tue</button>
+<button type="button" aria-label="Wednesday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Wed</button>
+<button type="button" aria-label="Thursday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Thu</button>
+<button type="button" aria-label="Friday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Fri</button>
+<button type="button" aria-label="Saturday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Sat</button>
+<button type="button" aria-label="Sunday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Sun</button>
+</div>
+<p class="text-xs text-dc-text-muted mt-1">No days selected = every day</p>
+</div>
+<div class="flex flex-wrap items-center gap-x-2 pt-1 border-t border-dc-border">
+<span class="text-xs text-dc-text-muted">Preview:</span>
+<span class="text-sm text-dc-text-primary font-medium min-w-0 break-words">At 9 AM, every day</span>
+<code class="text-xs text-dc-text-muted ml-auto font-mono">0 9 * * *</code>
+</div>
+</div>
+</div>
+</div>
+<div>
+<label id="_R_136_-label" for="_R_136_" class="block text-sm font-medium text-dc-text-primary mb-2">Timezone</label>
+<select id="_R_136_" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors cursor-pointer">
+<option value="America/New_York" selected="">America/New_York</option>
+<option value="America/Chicago">America/Chicago</option>
+<option value="America/Denver">America/Denver</option>
+<option value="America/Los_Angeles">America/Los_Angeles</option>
+<option value="America/Anchorage">America/Anchorage</option>
+<option value="Pacific/Honolulu">Pacific/Honolulu</option>
+<option value="Europe/London">Europe/London</option>
+<option value="Europe/Paris">Europe/Paris</option>
+<option value="Asia/Tokyo">Asia/Tokyo</option>
+<option value="UTC">UTC</option>
+</select>
+</div>
+<div class="flex items-start justify-between gap-4 py-1">
+<div class="min-w-0">
+<p class="text-sm font-medium text-dc-text-primary">Send as embed</p>
+</div>
+<button type="button" role="switch" aria-checked="false" aria-label="Send as embed" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-switch-off">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[3px]">
+<svg viewBox="0 0 12 12" class="w-2 h-2 text-dc-switch-off" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+<path d="M3 3l6 6M9 3l-6 6">
+</path>
+</svg>
+</span>
+</button>
+</div>
+<div class="flex justify-end">
+<button type="button" disabled="" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-success-fill hover:bg-dc-success-fill-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Create Schedule</button>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`schedules page write controls > empty, unknown grants: the whole page 1`] = `
+"<div class="max-w-2xl">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div>
+<h1 tabindex="-1" class="text-2xl font-bold">Scheduled Messages</h1>
+<p class="text-dc-text-muted text-sm mt-0.5">Automated messages sent on a schedule</p>
+</div>
+<button type="button" id="new-schedule" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-accent hover:bg-dc-accent-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">+ New Schedule</button>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-8 text-center">
+<p class="text-dc-text-muted">No scheduled messages yet.</p>
+<p class="text-dc-text-muted text-sm mt-1">Click &quot;+ New Schedule&quot; to create one.</p>
+</div>
+</div>"
+`;
+
+exports[`schedules page write controls > error, unknown grants: the whole page 1`] = `
+"<div>
+<p class="text-dc-danger-text mb-4">No permission.</p>
+<button type="button" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-raised hover:bg-dc-raised-hover disabled:opacity-50 aria-disabled:opacity-50 text-dc-text-primary text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Try again</button>
+</div>"
+`;
+
+exports[`schedules page write controls > form open, message, reload hint, unknown grants: the whole page 1`] = `
+"<div class="max-w-2xl">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div>
+<h1 tabindex="-1" class="text-2xl font-bold">Scheduled Messages</h1>
+<p class="text-dc-text-muted text-sm mt-0.5">Automated messages sent on a schedule</p>
+</div>
+<button type="button" id="new-schedule" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-accent hover:bg-dc-accent-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Cancel</button>
+</div>
+<div class="px-4 py-3 rounded-lg mb-6 text-sm bg-dc-success/10 border border-dc-success/30 text-dc-success-text">Saved!</div>
+<div class="px-4 py-3 rounded-lg mb-6 text-sm bg-dc-success/10 border border-dc-success/30 text-dc-success-text">DragonBot usually picks up a change within seconds, and otherwise within 4 hours.<button type="button" class="block min-h-6 mt-1 text-xs text-dc-text-muted hover:text-dc-text-secondary cursor-pointer">Dismiss</button>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-5 mb-6">
+<h2 class="text-sm font-semibold text-dc-text-primary mb-4">New Scheduled Message</h2>
+<div class="space-y-5">
+<div>
+<span id="_R_b6_-label" class="block text-sm font-medium text-dc-text-primary mb-2">Channel</span>
+<div class="relative">
+<button aria-haspopup="listbox" aria-expanded="false" type="button" id="_R_b6_" autofocus="" aria-labelledby="_R_b6_-label _R_b6_-value" class="w-full flex items-center gap-2 pl-3 h-10 bg-dc-input border rounded-lg text-sm text-left transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 pr-10 border-dc-field-border hover:border-dc-field-border-hover">
+<span id="_R_b6_-value" class="truncate text-dc-text-muted">Select a channel</span>
+<svg viewBox="0 0 24 24" class="absolute right-3 w-4 h-4 text-dc-text-muted transition-transform " fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 9l6 6 6-6">
+</path>
+</svg>
+</button>
+</div>
+</div>
+<div>
+<label id="_R_j6_-label" for="_R_j6_" class="block text-sm font-medium text-dc-text-primary mb-2">Message</label>
+<textarea id="_R_j6_" aria-describedby="_R_j6_-hint" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none placeholder:text-dc-text-muted hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors resize-y min-h-24" placeholder="Message content (supports Discord markdown)">
+</textarea>
+<div aria-live="polite">
+</div>
+<p id="_R_j6_-hint" class="text-xs text-dc-text-muted mt-1.5">An embed pings nobody.</p>
+</div>
+<div>
+<span id="_R_r6_-label" class="block text-sm font-medium text-dc-text-primary mb-2">Schedule</span>
+<div id="_R_r6_" role="group" aria-labelledby="_R_r6_-label" class="bg-dc-bg-tertiary/50 border border-dc-border rounded-lg p-4">
+<div class="space-y-4">
+<div class="flex items-center justify-center">
+<div role="group" aria-label="Schedule type" class="inline-flex flex-wrap justify-center rounded-lg bg-dc-bg-tertiary p-1">
+<button type="button" aria-pressed="true" class="px-2.5 sm:px-4 py-1.5 text-sm rounded-md transition-colors cursor-pointer bg-dc-bg-secondary text-dc-text-primary shadow-sm">At a time</button>
+<button type="button" aria-pressed="false" class="px-2.5 sm:px-4 py-1.5 text-sm rounded-md transition-colors cursor-pointer text-dc-text-muted hover:text-dc-text-secondary">Repeating</button>
+<button type="button" aria-pressed="false" class="px-2.5 sm:px-4 py-1.5 text-sm rounded-md transition-colors cursor-pointer text-dc-text-muted hover:text-dc-text-secondary">Advanced</button>
+</div>
+</div>
+<div role="group" aria-labelledby="_R_ar6_-at">
+<span id="_R_ar6_-at" class="block text-sm font-medium text-dc-text-primary mb-2">At</span>
+<div class="flex flex-wrap items-center gap-2 max-w-72">
+<select aria-label="Hour" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors cursor-pointer flex-1 min-w-20">
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+<option value="6">6</option>
+<option value="7">7</option>
+<option value="8">8</option>
+<option value="9" selected="">9</option>
+<option value="10">10</option>
+<option value="11">11</option>
+<option value="12">12</option>
+</select>
+<span class="text-dc-text-muted" aria-hidden="true">:</span>
+<select aria-label="Minute" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors cursor-pointer flex-1 min-w-20">
+<option value="0" selected="">00</option>
+<option value="1">01</option>
+<option value="2">02</option>
+<option value="3">03</option>
+<option value="4">04</option>
+<option value="5">05</option>
+<option value="6">06</option>
+<option value="7">07</option>
+<option value="8">08</option>
+<option value="9">09</option>
+<option value="10">10</option>
+<option value="11">11</option>
+<option value="12">12</option>
+<option value="13">13</option>
+<option value="14">14</option>
+<option value="15">15</option>
+<option value="16">16</option>
+<option value="17">17</option>
+<option value="18">18</option>
+<option value="19">19</option>
+<option value="20">20</option>
+<option value="21">21</option>
+<option value="22">22</option>
+<option value="23">23</option>
+<option value="24">24</option>
+<option value="25">25</option>
+<option value="26">26</option>
+<option value="27">27</option>
+<option value="28">28</option>
+<option value="29">29</option>
+<option value="30">30</option>
+<option value="31">31</option>
+<option value="32">32</option>
+<option value="33">33</option>
+<option value="34">34</option>
+<option value="35">35</option>
+<option value="36">36</option>
+<option value="37">37</option>
+<option value="38">38</option>
+<option value="39">39</option>
+<option value="40">40</option>
+<option value="41">41</option>
+<option value="42">42</option>
+<option value="43">43</option>
+<option value="44">44</option>
+<option value="45">45</option>
+<option value="46">46</option>
+<option value="47">47</option>
+<option value="48">48</option>
+<option value="49">49</option>
+<option value="50">50</option>
+<option value="51">51</option>
+<option value="52">52</option>
+<option value="53">53</option>
+<option value="54">54</option>
+<option value="55">55</option>
+<option value="56">56</option>
+<option value="57">57</option>
+<option value="58">58</option>
+<option value="59">59</option>
+</select>
+<select aria-label="AM or PM" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors cursor-pointer flex-1 min-w-20">
+<option value="AM" selected="">AM</option>
+<option value="PM">PM</option>
+</select>
+</div>
+</div>
+<div role="group" aria-labelledby="_R_ar6_-days">
+<span id="_R_ar6_-days" class="block text-sm font-medium text-dc-text-primary mb-2">Day of the week</span>
+<div class="flex flex-wrap gap-2">
+<button type="button" aria-label="Monday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Mon</button>
+<button type="button" aria-label="Tuesday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Tue</button>
+<button type="button" aria-label="Wednesday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Wed</button>
+<button type="button" aria-label="Thursday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Thu</button>
+<button type="button" aria-label="Friday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Fri</button>
+<button type="button" aria-label="Saturday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Sat</button>
+<button type="button" aria-label="Sunday" aria-pressed="false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted">
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="8" cy="8" r="5.5">
+</circle>
+<line x1="5.5" y1="8" x2="10.5" y2="8">
+</line>
+</svg>Sun</button>
+</div>
+<p class="text-xs text-dc-text-muted mt-1">No days selected = every day</p>
+</div>
+<div class="flex flex-wrap items-center gap-x-2 pt-1 border-t border-dc-border">
+<span class="text-xs text-dc-text-muted">Preview:</span>
+<span class="text-sm text-dc-text-primary font-medium min-w-0 break-words">At 9 AM, every day</span>
+<code class="text-xs text-dc-text-muted ml-auto font-mono">0 9 * * *</code>
+</div>
+</div>
+</div>
+</div>
+<div>
+<label id="_R_136_-label" for="_R_136_" class="block text-sm font-medium text-dc-text-primary mb-2">Timezone</label>
+<select id="_R_136_" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors cursor-pointer">
+<option value="America/New_York" selected="">America/New_York</option>
+<option value="America/Chicago">America/Chicago</option>
+<option value="America/Denver">America/Denver</option>
+<option value="America/Los_Angeles">America/Los_Angeles</option>
+<option value="America/Anchorage">America/Anchorage</option>
+<option value="Pacific/Honolulu">Pacific/Honolulu</option>
+<option value="Europe/London">Europe/London</option>
+<option value="Europe/Paris">Europe/Paris</option>
+<option value="Asia/Tokyo">Asia/Tokyo</option>
+<option value="UTC">UTC</option>
+</select>
+</div>
+<div class="flex items-start justify-between gap-4 py-1">
+<div class="min-w-0">
+<p class="text-sm font-medium text-dc-text-primary">Send as embed</p>
+</div>
+<button type="button" role="switch" aria-checked="true" aria-label="Send as embed" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-accent">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[19px]">
+<svg viewBox="0 0 12 12" class="w-2.5 h-2.5 text-dc-accent" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M2.5 6.5l2.2 2.2L9.5 3.8">
+</path>
+</svg>
+</span>
+</button>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label id="_R_3j6_-label" for="_R_3j6_" class="block text-sm font-medium text-dc-text-primary mb-2">Embed title</label>
+<input id="_R_3j6_" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none placeholder:text-dc-text-muted hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors" placeholder="Optional title" value=""/>
+</div>
+<div>
+<label id="_R_5j6_-label" for="_R_5j6_" class="block text-sm font-medium text-dc-text-primary mb-2">Embed color</label>
+<input id="_R_5j6_" type="color" class="w-full h-10 px-1 bg-dc-input border border-dc-field-border rounded-lg cursor-pointer" value="#5865f2"/>
+</div>
+</div>
+<div class="flex justify-end">
+<button type="button" disabled="" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-success-fill hover:bg-dc-success-fill-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Create Schedule</button>
+</div>
+</div>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+<span class="text-xs text-dc-text-muted">#1</span>
+<span class="text-sm font-medium text-dc-text-primary truncate">#general</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-success/20 text-dc-success-text">Active</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-accent/20 text-dc-accent-text">Embed</span>
+</div>
+<p class="text-sm text-dc-text-secondary truncate">Hello &lt;world&gt;</p>
+<p class="text-xs text-dc-text-muted mt-1">Daily 9AM · UTC</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" id="edit-123e4567-e89b-12d3-a456-426614174001" aria-label="Edit schedule 1 for #general" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-accent-text">Edit</button>
+<button type="button" role="switch" aria-checked="true" aria-label="Enable schedule 1 for #general" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-accent">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[19px]">
+<svg viewBox="0 0 12 12" class="w-2.5 h-2.5 text-dc-accent" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M2.5 6.5l2.2 2.2L9.5 3.8">
+</path>
+</svg>
+</span>
+</button>
+<button type="button" aria-label="Delete schedule 1 for #general" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-danger-text">
+<span aria-hidden="true" class="text-sm">✕</span>
+</button>
+</div>
+</div>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+<span class="text-xs text-dc-text-muted">#2</span>
+<span class="text-sm font-medium text-dc-text-primary truncate">#999</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-border text-dc-text-muted">Paused</span>
+</div>
+<p class="text-sm text-dc-text-secondary truncate">Bye</p>
+<p class="text-xs text-dc-text-muted mt-1">Every 5 min · Europe/London</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" id="edit-123e4567-e89b-12d3-a456-426614174002" aria-label="Edit schedule 2 for #999" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-accent-text">Edit</button>
+<button type="button" role="switch" aria-checked="false" aria-label="Enable schedule 2 for #999" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-switch-off">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[3px]">
+<svg viewBox="0 0 12 12" class="w-2 h-2 text-dc-switch-off" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+<path d="M3 3l6 6M9 3l-6 6">
+</path>
+</svg>
+</span>
+</button>
+<button type="button" aria-label="Delete schedule 2 for #999" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-danger-text">
+<span aria-hidden="true" class="text-sm">✕</span>
+</button>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`schedules page write controls > list, unknown grants: the whole page 1`] = `
+"<div class="max-w-2xl">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div>
+<h1 tabindex="-1" class="text-2xl font-bold">Scheduled Messages</h1>
+<p class="text-dc-text-muted text-sm mt-0.5">Automated messages sent on a schedule</p>
+</div>
+<button type="button" id="new-schedule" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-accent hover:bg-dc-accent-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">+ New Schedule</button>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+<span class="text-xs text-dc-text-muted">#1</span>
+<span class="text-sm font-medium text-dc-text-primary truncate">#general</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-success/20 text-dc-success-text">Active</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-accent/20 text-dc-accent-text">Embed</span>
+</div>
+<p class="text-sm text-dc-text-secondary truncate">Hello &lt;world&gt;</p>
+<p class="text-xs text-dc-text-muted mt-1">Daily 9AM · UTC</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" id="edit-123e4567-e89b-12d3-a456-426614174001" aria-label="Edit schedule 1 for #general" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-accent-text">Edit</button>
+<button type="button" role="switch" aria-checked="true" aria-label="Enable schedule 1 for #general" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-accent">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[19px]">
+<svg viewBox="0 0 12 12" class="w-2.5 h-2.5 text-dc-accent" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M2.5 6.5l2.2 2.2L9.5 3.8">
+</path>
+</svg>
+</span>
+</button>
+<button type="button" aria-label="Delete schedule 1 for #general" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-danger-text">
+<span aria-hidden="true" class="text-sm">✕</span>
+</button>
+</div>
+</div>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+<span class="text-xs text-dc-text-muted">#2</span>
+<span class="text-sm font-medium text-dc-text-primary truncate">#999</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-border text-dc-text-muted">Paused</span>
+</div>
+<p class="text-sm text-dc-text-secondary truncate">Bye</p>
+<p class="text-xs text-dc-text-muted mt-1">Every 5 min · Europe/London</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" id="edit-123e4567-e89b-12d3-a456-426614174002" aria-label="Edit schedule 2 for #999" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-accent-text">Edit</button>
+<button type="button" role="switch" aria-checked="false" aria-label="Enable schedule 2 for #999" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-switch-off">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[3px]">
+<svg viewBox="0 0 12 12" class="w-2 h-2 text-dc-switch-off" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+<path d="M3 3l6 6M9 3l-6 6">
+</path>
+</svg>
+</span>
+</button>
+<button type="button" aria-label="Delete schedule 2 for #999" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-danger-text">
+<span aria-hidden="true" class="text-sm">✕</span>
+</button>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`schedules page write controls > loading, unknown grants: the whole page 1`] = `
+"<div class="flex items-center justify-center h-64">
+<div class="w-6 h-6 border-2 border-dc-accent border-t-transparent rounded-full animate-spin" aria-hidden="true">
+</div>
+<span class="sr-only">Loading</span>
+</div>"
+`;
+
+exports[`suggestions page write controls > all, unknown grants: the whole page 1`] = `
+"<div class="max-w-2xl">
+<div class="mb-6">
+<h1 tabindex="-1" class="text-2xl font-bold">Suggestions</h1>
+<p class="text-dc-text-muted text-sm mt-0.5">Review and manage feature suggestions from members</p>
+<p class="text-dc-text-muted text-sm mt-0.5">Changing the status to approved, rejected or completed sends the student a message on Discord.</p>
+</div>
+<div role="group" aria-label="Filter by status" class="flex gap-1 -m-1 p-1 mb-5 overflow-x-auto">
+<button type="button" aria-pressed="true" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-accent text-white">all (1)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">pending (1)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">approved (0)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">rejected (0)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">completed (0)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">archived (1)</button>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1.5">
+<span class="text-sm font-medium text-dc-text-primary truncate" title="amy">amy</span>
+<span class="text-xs px-1.5 py-0.5 rounded capitalize bg-yellow-500/20 text-yellow-400">pending</span>
+</div>
+<p class="text-sm text-dc-text-secondary whitespace-pre-wrap break-words">More &lt;emoji&gt;</p>
+<p class="text-xs text-dc-text-muted mt-2">Jan 2, 2026, 3:04 AM</p>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<select aria-label="Status of amy&#x27;s suggestion" class="h-7 bg-dc-input border border-dc-field-border rounded-md text-dc-text-primary text-xs outline-none hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors cursor-pointer">
+<option value="pending" selected="">Pending</option>
+<option value="approved">Approved</option>
+<option value="rejected">Rejected</option>
+<option value="completed">Completed</option>
+</select>
+<button type="button" aria-label="Archive amy&#x27;s suggestion" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-danger-text">Archive</button>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`suggestions page write controls > archived filter, unknown grants: the whole page 1`] = `
+"<div class="max-w-2xl">
+<div class="mb-6">
+<h1 tabindex="-1" class="text-2xl font-bold">Suggestions</h1>
+<p class="text-dc-text-muted text-sm mt-0.5">Review and manage feature suggestions from members</p>
+<p class="text-dc-text-muted text-sm mt-0.5">Changing the status to approved, rejected or completed sends the student a message on Discord.</p>
+</div>
+<div role="group" aria-label="Filter by status" class="flex gap-1 -m-1 p-1 mb-5 overflow-x-auto">
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">all (1)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">pending (1)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">approved (0)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">rejected (0)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">completed (0)</button>
+<button type="button" aria-pressed="true" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-accent text-white">archived (1)</button>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1.5">
+<span class="text-sm font-medium text-dc-text-primary truncate" title="bo">bo</span>
+<span class="text-xs px-1.5 py-0.5 rounded capitalize bg-dc-border text-dc-text-muted">archived</span>
+</div>
+<p class="text-sm text-dc-text-secondary whitespace-pre-wrap break-words">Old</p>
+<p class="text-xs text-dc-text-muted mt-2">Jan 1, 2026, 12:00 AM</p>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button type="button" aria-label="Unarchive bo&#x27;s suggestion" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-accent-text">Unarchive</button>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`suggestions page write controls > empty, unknown grants: the whole page 1`] = `
+"<div class="max-w-2xl">
+<div class="mb-6">
+<h1 tabindex="-1" class="text-2xl font-bold">Suggestions</h1>
+<p class="text-dc-text-muted text-sm mt-0.5">Review and manage feature suggestions from members</p>
+<p class="text-dc-text-muted text-sm mt-0.5">Changing the status to approved, rejected or completed sends the student a message on Discord.</p>
+</div>
+<div role="group" aria-label="Filter by status" class="flex gap-1 -m-1 p-1 mb-5 overflow-x-auto">
+<button type="button" aria-pressed="true" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-accent text-white">all (0)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">pending (0)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">approved (0)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">rejected (0)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">completed (0)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">archived (0)</button>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-8 text-center">
+<p class="text-dc-text-muted">No suggestions yet.</p>
+<p class="text-dc-text-muted text-sm mt-1">Members can submit suggestions with the /suggest command.</p>
+</div>
+</div>"
+`;
+
+exports[`suggestions page write controls > error, unknown grants: the whole page 1`] = `
+"<div>
+<p class="text-dc-danger-text mb-4">No permission.</p>
+<button type="button" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-raised hover:bg-dc-raised-hover disabled:opacity-50 aria-disabled:opacity-50 text-dc-text-primary text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Try again</button>
+</div>"
+`;
+
+exports[`suggestions page write controls > loading, unknown grants: the whole page 1`] = `
+"<div class="flex items-center justify-center h-64">
+<div class="w-6 h-6 border-2 border-dc-accent border-t-transparent rounded-full animate-spin" aria-hidden="true">
+</div>
+<span class="sr-only">Loading</span>
+</div>"
+`;
+
+exports[`suggestions page write controls > message and delete confirm, unknown grants: the whole page 1`] = `
+"<div class="max-w-2xl">
+<div class="mb-6">
+<h1 tabindex="-1" class="text-2xl font-bold">Suggestions</h1>
+<p class="text-dc-text-muted text-sm mt-0.5">Review and manage feature suggestions from members</p>
+<p class="text-dc-text-muted text-sm mt-0.5">Changing the status to approved, rejected or completed sends the student a message on Discord.</p>
+</div>
+<div class="px-4 py-3 rounded-lg mb-6 text-sm bg-dc-success/10 border border-dc-success/30 text-dc-success-text">Saved!</div>
+<div role="group" aria-label="Filter by status" class="flex gap-1 -m-1 p-1 mb-5 overflow-x-auto">
+<button type="button" aria-pressed="true" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-accent text-white">all (1)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">pending (1)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">approved (0)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">rejected (0)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">completed (0)</button>
+<button type="button" aria-pressed="false" class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer capitalize whitespace-nowrap bg-dc-bg-secondary text-dc-text-muted hover:text-dc-text-secondary">archived (1)</button>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1.5">
+<span class="text-sm font-medium text-dc-text-primary truncate" title="amy">amy</span>
+<span class="text-xs px-1.5 py-0.5 rounded capitalize bg-yellow-500/20 text-yellow-400">pending</span>
+</div>
+<p class="text-sm text-dc-text-secondary whitespace-pre-wrap break-words">More &lt;emoji&gt;</p>
+<p class="text-xs text-dc-text-muted mt-2">Jan 2, 2026, 3:04 AM</p>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<select aria-label="Status of amy&#x27;s suggestion" class="h-7 bg-dc-input border border-dc-field-border rounded-md text-dc-text-primary text-xs outline-none hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors cursor-pointer">
+<option value="pending" selected="">Pending</option>
+<option value="approved">Approved</option>
+<option value="rejected">Rejected</option>
+<option value="completed">Completed</option>
+</select>
+<button type="button" aria-label="Archive amy&#x27;s suggestion" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-danger-text">Archive</button>
+</div>
+</div>
+</div>
+<dialog role="alertdialog" aria-labelledby="_R_7_-title" aria-describedby="_R_7_-text" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg border border-dc-border bg-dc-bg-secondary text-dc-text-primary shadow-xl backdrop:bg-black/60">
+<div class="p-6">
+<h2 id="_R_7_-title" class="text-lg font-semibold mb-2">Archive Suggestion</h2>
+<p id="_R_7_-text" class="text-sm text-dc-text-secondary mb-6">Are you sure you want to archive this suggestion? You can unarchive it later.</p>
+<div class="flex justify-end gap-3">
+<button type="button" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-raised hover:bg-dc-raised-hover disabled:opacity-50 aria-disabled:opacity-50 text-dc-text-primary text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Cancel</button>
+<button type="button" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-accent hover:bg-dc-accent-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Archive</button>
+</div>
+</div>
+</dialog>
+</div>"
+`;
+
+exports[`youtube page write controls > delete confirm, unknown grants: the whole page 1`] = `
+"<div class="max-w-2xl">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div>
+<h1 tabindex="-1" class="text-2xl font-bold">YouTube Notifications</h1>
+<p class="text-dc-text-muted text-sm mt-0.5">Get notified when YouTube channels upload new videos</p>
+</div>
+<button type="button" id="new-subscription" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-accent hover:bg-dc-accent-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">+ Add Channel</button>
+</div>
+<div class="flex items-center justify-between gap-4 bg-dc-bg-secondary border border-dc-border rounded-lg px-5 py-4 mb-6">
+<div>
+<p class="text-sm font-medium text-dc-text-primary">Enable YouTube notifications</p>
+<p id="youtube-module-hint" class="text-xs text-dc-text-muted mt-0.5">Subscriptions below won&#x27;t be checked until this is turned on.</p>
+</div>
+<button type="button" role="switch" aria-checked="false" aria-label="Enable YouTube notifications" aria-describedby="youtube-module-hint" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-switch-off">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[3px]">
+<svg viewBox="0 0 12 12" class="w-2 h-2 text-dc-switch-off" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+<path d="M3 3l6 6M9 3l-6 6">
+</path>
+</svg>
+</span>
+</button>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+<span class="text-sm font-medium text-dc-text-primary truncate" title="Chan">Chan</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-success/20 text-dc-success-text">Active</span>
+</div>
+<p class="text-xs text-dc-text-muted break-words">Posting to #general</p>
+<p class="text-xs text-dc-text-muted mt-0.5 truncate">Template: New {title}</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" id="edit-123e4567-e89b-12d3-a456-426614174001" aria-label="Edit notifications for Chan" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-accent-text">Edit</button>
+<button type="button" role="switch" aria-checked="true" aria-label="Enable notifications for Chan" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-accent">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[19px]">
+<svg viewBox="0 0 12 12" class="w-2.5 h-2.5 text-dc-accent" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M2.5 6.5l2.2 2.2L9.5 3.8">
+</path>
+</svg>
+</span>
+</button>
+<button type="button" aria-label="Delete notifications for Chan" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-danger-text">
+<span aria-hidden="true" class="text-sm">✕</span>
+</button>
+</div>
+</div>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+<span class="text-sm font-medium text-dc-text-primary truncate">UC456</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-border text-dc-text-muted">Paused</span>
+</div>
+<p class="text-xs text-dc-text-muted break-words">Posting to #999</p>
+<p class="text-xs text-dc-text-muted mt-0.5 font-mono">UC456</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" id="edit-123e4567-e89b-12d3-a456-426614174002" aria-label="Edit notifications for UC456" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-accent-text">Edit</button>
+<button type="button" role="switch" aria-checked="false" aria-label="Enable notifications for UC456" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-switch-off">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[3px]">
+<svg viewBox="0 0 12 12" class="w-2 h-2 text-dc-switch-off" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+<path d="M3 3l6 6M9 3l-6 6">
+</path>
+</svg>
+</span>
+</button>
+<button type="button" aria-label="Delete notifications for UC456" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-danger-text">
+<span aria-hidden="true" class="text-sm">✕</span>
+</button>
+</div>
+</div>
+</div>
+<dialog role="alertdialog" aria-labelledby="_R_9_-title" aria-describedby="_R_9_-text" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg border border-dc-border bg-dc-bg-secondary text-dc-text-primary shadow-xl backdrop:bg-black/60">
+<div class="p-6">
+<h2 id="_R_9_-title" class="text-lg font-semibold mb-2">Remove Subscription</h2>
+<p id="_R_9_-text" class="text-sm text-dc-text-secondary mb-6">Are you sure you want to remove this YouTube subscription? This action cannot be undone.</p>
+<div class="flex justify-end gap-3">
+<button type="button" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-raised hover:bg-dc-raised-hover disabled:opacity-50 aria-disabled:opacity-50 text-dc-text-primary text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Cancel</button>
+<button type="button" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-danger-fill hover:bg-dc-danger-fill-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Remove</button>
+</div>
+</div>
+</dialog>
+</div>"
+`;
+
+exports[`youtube page write controls > editing, unknown grants: the whole page 1`] = `
+"<div class="max-w-2xl">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div>
+<h1 tabindex="-1" class="text-2xl font-bold">YouTube Notifications</h1>
+<p class="text-dc-text-muted text-sm mt-0.5">Get notified when YouTube channels upload new videos</p>
+</div>
+<button type="button" id="new-subscription" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-accent hover:bg-dc-accent-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">+ Add Channel</button>
+</div>
+<div class="flex items-center justify-between gap-4 bg-dc-bg-secondary border border-dc-border rounded-lg px-5 py-4 mb-6">
+<div>
+<p class="text-sm font-medium text-dc-text-primary">Enable YouTube notifications</p>
+<p id="youtube-module-hint" class="text-xs text-dc-text-muted mt-0.5">Subscriptions below won&#x27;t be checked until this is turned on.</p>
+</div>
+<button type="button" role="switch" aria-checked="false" aria-label="Enable YouTube notifications" aria-describedby="youtube-module-hint" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-switch-off">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[3px]">
+<svg viewBox="0 0 12 12" class="w-2 h-2 text-dc-switch-off" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+<path d="M3 3l6 6M9 3l-6 6">
+</path>
+</svg>
+</span>
+</button>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+<span class="text-sm font-medium text-dc-text-primary truncate" title="Chan">Chan</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-success/20 text-dc-success-text">Active</span>
+</div>
+<p class="text-xs text-dc-text-muted break-words">Posting to #general</p>
+<p class="text-xs text-dc-text-muted mt-0.5 truncate">Template: New {title}</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" id="edit-123e4567-e89b-12d3-a456-426614174001" aria-label="Edit notifications for Chan" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-accent-text">Edit</button>
+<button type="button" role="switch" aria-checked="true" aria-label="Enable notifications for Chan" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-accent">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[19px]">
+<svg viewBox="0 0 12 12" class="w-2.5 h-2.5 text-dc-accent" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M2.5 6.5l2.2 2.2L9.5 3.8">
+</path>
+</svg>
+</span>
+</button>
+<button type="button" aria-label="Delete notifications for Chan" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-danger-text">
+<span aria-hidden="true" class="text-sm">✕</span>
+</button>
+</div>
+</div>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-accent rounded-lg p-5 mb-3">
+<div class="flex items-center justify-between gap-3 mb-4">
+<h2 class="text-sm font-semibold text-dc-text-primary min-w-0 truncate">Editing: UC456</h2>
+<button type="button" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-text-secondary">Cancel</button>
+</div>
+<div class="space-y-5">
+<div>
+<label id="_R_d8_-label" for="_R_d8_" class="block text-sm font-medium text-dc-text-primary mb-2">Channel name</label>
+<input id="_R_d8_" autofocus="" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none placeholder:text-dc-text-muted hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors" placeholder="Display name" value=""/>
+</div>
+<div>
+<span id="_R_1l8_-label" class="block text-sm font-medium text-dc-text-primary mb-2">Notification channel</span>
+<div class="relative">
+<button aria-haspopup="listbox" aria-expanded="false" type="button" id="_R_1l8_" aria-labelledby="_R_1l8_-label _R_1l8_-value" class="w-full flex items-center gap-2 pl-3 h-10 bg-dc-input border rounded-lg text-sm text-left transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 pr-10 border-dc-field-border hover:border-dc-field-border-hover">
+<svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0 text-dc-text-muted" fill="currentColor" aria-hidden="true">
+<path d="M10.99 3.16A1 1 0 1 0 9 2.84L8.15 8H4a1 1 0 0 0 0 2h3.82l-.67 4H3a1 1 0 1 0 0 2h3.82l-.8 4.84a1 1 0 0 0 1.97.32L8.85 16h4.97l-.8 4.84a1 1 0 0 0 1.97.32l.86-5.16H20a1 1 0 1 0 0-2h-3.82l.67-4H21a1 1 0 1 0 0-2h-3.82l.8-4.84a1 1 0 1 0-1.97-.32L15.15 8h-4.97l.8-4.84ZM14.15 14l.67-4H9.85l-.67 4h4.97Z">
+</path>
+</svg>
+<span id="_R_1l8_-value" class="truncate text-dc-text-primary">general</span>
+<svg viewBox="0 0 24 24" class="absolute right-3 w-4 h-4 text-dc-text-muted transition-transform " fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 9l6 6 6-6">
+</path>
+</svg>
+</button>
+</div>
+</div>
+<div>
+<label id="_R_2l8_-label" for="_R_2l8_" class="block text-sm font-medium text-dc-text-primary mb-2">Custom message (optional)</label>
+<textarea id="_R_2l8_" aria-describedby="_R_2l8_-hint" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none placeholder:text-dc-text-muted hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors resize-y min-h-24" placeholder="Use {title}, {url}, {channel} as placeholders">
+</textarea>
+<p id="_R_2l8_-hint" class="text-xs text-dc-text-muted mt-1.5">Leave blank for default: &quot;**Channel** just uploaded a new video!&quot; Roles and members you mention are pinged. @everyone and @here never are.</p>
+</div>
+<div class="flex justify-end">
+<button type="button" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-success-fill hover:bg-dc-success-fill-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Save Changes</button>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`youtube page write controls > empty with form open, unknown grants: the whole page 1`] = `
+"<div class="max-w-2xl">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div>
+<h1 tabindex="-1" class="text-2xl font-bold">YouTube Notifications</h1>
+<p class="text-dc-text-muted text-sm mt-0.5">Get notified when YouTube channels upload new videos</p>
+</div>
+<button type="button" id="new-subscription" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-accent hover:bg-dc-accent-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Cancel</button>
+</div>
+<div class="flex items-center justify-between gap-4 bg-dc-bg-secondary border border-dc-border rounded-lg px-5 py-4 mb-6">
+<div>
+<p class="text-sm font-medium text-dc-text-primary">Enable YouTube notifications</p>
+<p id="youtube-module-hint" class="text-xs text-dc-text-muted mt-0.5">Subscriptions below won&#x27;t be checked until this is turned on.</p>
+</div>
+<button type="button" role="switch" aria-checked="false" aria-label="Enable YouTube notifications" aria-describedby="youtube-module-hint" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-switch-off">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[3px]">
+<svg viewBox="0 0 12 12" class="w-2 h-2 text-dc-switch-off" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+<path d="M3 3l6 6M9 3l-6 6">
+</path>
+</svg>
+</span>
+</button>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-5 mb-6">
+<h2 class="text-sm font-semibold text-dc-text-primary mb-4">Add YouTube Channel</h2>
+<div class="space-y-5">
+<div>
+<label id="_R_36_-label" for="_R_36_" class="block text-sm font-medium text-dc-text-primary mb-2">YouTube channel</label>
+<div class="flex gap-2">
+<input id="_R_36_" autofocus="" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none placeholder:text-dc-text-muted hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors" placeholder="Paste URL, @handle, or channel name" value=""/>
+<button type="button" disabled="" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-accent hover:bg-dc-accent-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed h-auto shrink-0">Look up</button>
+</div>
+<div aria-live="polite">
+</div>
+</div>
+<div>
+<span id="_R_d6_-label" class="block text-sm font-medium text-dc-text-primary mb-2">Notification channel</span>
+<div class="relative">
+<button aria-haspopup="listbox" aria-expanded="false" type="button" id="_R_d6_" aria-labelledby="_R_d6_-label _R_d6_-value" class="w-full flex items-center gap-2 pl-3 h-10 bg-dc-input border rounded-lg text-sm text-left transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 pr-10 border-dc-field-border hover:border-dc-field-border-hover">
+<span id="_R_d6_-value" class="truncate text-dc-text-muted">Select a channel</span>
+<svg viewBox="0 0 24 24" class="absolute right-3 w-4 h-4 text-dc-text-muted transition-transform " fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 9l6 6 6-6">
+</path>
+</svg>
+</button>
+</div>
+</div>
+<div>
+<label id="_R_l6_-label" for="_R_l6_" class="block text-sm font-medium text-dc-text-primary mb-2">Custom message (optional)</label>
+<textarea id="_R_l6_" aria-describedby="_R_l6_-hint" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none placeholder:text-dc-text-muted hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors resize-y min-h-24" placeholder="Use {title}, {url}, {channel} as placeholders">
+</textarea>
+<p id="_R_l6_-hint" class="text-xs text-dc-text-muted mt-1.5">Leave blank for default: &quot;**Channel** just uploaded a new video!&quot; Roles and members you mention are pinged. @everyone and @here never are.</p>
+</div>
+<div class="flex justify-end">
+<button type="button" disabled="" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-success-fill hover:bg-dc-success-fill-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Add Channel</button>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`youtube page write controls > empty, module off, unknown grants: the whole page 1`] = `
+"<div class="max-w-2xl">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div>
+<h1 tabindex="-1" class="text-2xl font-bold">YouTube Notifications</h1>
+<p class="text-dc-text-muted text-sm mt-0.5">Get notified when YouTube channels upload new videos</p>
+</div>
+<button type="button" id="new-subscription" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-accent hover:bg-dc-accent-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">+ Add Channel</button>
+</div>
+<div class="flex items-center justify-between gap-4 bg-dc-bg-secondary border border-dc-border rounded-lg px-5 py-4 mb-6">
+<div>
+<p class="text-sm font-medium text-dc-text-primary">Enable YouTube notifications</p>
+<p id="youtube-module-hint" class="text-xs text-dc-text-muted mt-0.5">Subscriptions below won&#x27;t be checked until this is turned on.</p>
+</div>
+<button type="button" role="switch" aria-checked="false" aria-label="Enable YouTube notifications" aria-describedby="youtube-module-hint" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-switch-off">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[3px]">
+<svg viewBox="0 0 12 12" class="w-2 h-2 text-dc-switch-off" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+<path d="M3 3l6 6M9 3l-6 6">
+</path>
+</svg>
+</span>
+</button>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-8 text-center">
+<p class="text-dc-text-muted">No YouTube subscriptions yet.</p>
+<p class="text-dc-text-muted text-sm mt-1">Click &quot;+ Add Channel&quot; to get started.</p>
+</div>
+</div>"
+`;
+
+exports[`youtube page write controls > error, unknown grants: the whole page 1`] = `
+"<div>
+<p class="text-dc-danger-text mb-4">Failed to load.</p>
+<button type="button" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-raised hover:bg-dc-raised-hover disabled:opacity-50 aria-disabled:opacity-50 text-dc-text-primary text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Try again</button>
+</div>"
+`;
+
+exports[`youtube page write controls > form open with a resolved channel, toggling, unknown grants: the whole page 1`] = `
+"<div class="max-w-2xl">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div>
+<h1 tabindex="-1" class="text-2xl font-bold">YouTube Notifications</h1>
+<p class="text-dc-text-muted text-sm mt-0.5">Get notified when YouTube channels upload new videos</p>
+</div>
+<button type="button" id="new-subscription" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-accent hover:bg-dc-accent-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Cancel</button>
+</div>
+<div class="flex items-center justify-between gap-4 bg-dc-bg-secondary border border-dc-border rounded-lg px-5 py-4 mb-6">
+<div>
+<p class="text-sm font-medium text-dc-text-primary">Enable YouTube notifications</p>
+<p id="youtube-module-hint" class="text-xs text-dc-text-muted mt-0.5">Subscriptions below won&#x27;t be checked until this is turned on.</p>
+</div>
+<button type="button" role="switch" aria-checked="false" aria-label="Enable YouTube notifications" aria-describedby="youtube-module-hint" aria-disabled="true" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-switch-off">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[3px]">
+<svg viewBox="0 0 12 12" class="w-2 h-2 text-dc-switch-off" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+<path d="M3 3l6 6M9 3l-6 6">
+</path>
+</svg>
+</span>
+</button>
+</div>
+<div class="px-4 py-3 rounded-lg mb-6 text-sm bg-dc-success/10 border border-dc-success/30 text-dc-success-text">Saved!</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-5 mb-6">
+<h2 class="text-sm font-semibold text-dc-text-primary mb-4">Add YouTube Channel</h2>
+<div class="space-y-5">
+<div>
+<label id="_R_36_-label" for="_R_36_" class="block text-sm font-medium text-dc-text-primary mb-2">YouTube channel</label>
+<div class="flex gap-2">
+<input id="_R_36_" aria-describedby="_R_36_-remark" aria-invalid="true" autofocus="" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none placeholder:text-dc-text-muted hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors" placeholder="Paste URL, @handle, or channel name" value=""/>
+<button type="button" disabled="" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-accent hover:bg-dc-accent-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed h-auto shrink-0">Look up</button>
+</div>
+<div class="mt-2 px-3 py-2 bg-dc-bg-tertiary/50 border border-dc-border rounded-lg">
+<p class="text-sm text-dc-text-primary font-medium">Nine</p>
+<p class="text-xs text-dc-text-muted font-mono">UC9</p>
+</div>
+<div aria-live="polite">
+<p id="_R_36_-remark" class="text-xs mt-1.5 text-dc-danger-text">x</p>
+</div>
+</div>
+<div>
+<span id="_R_d6_-label" class="block text-sm font-medium text-dc-text-primary mb-2">Notification channel</span>
+<div class="relative">
+<button aria-haspopup="listbox" aria-expanded="false" type="button" id="_R_d6_" aria-labelledby="_R_d6_-label _R_d6_-value" class="w-full flex items-center gap-2 pl-3 h-10 bg-dc-input border rounded-lg text-sm text-left transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 pr-10 border-dc-field-border hover:border-dc-field-border-hover">
+<span id="_R_d6_-value" class="truncate text-dc-text-muted">Select a channel</span>
+<svg viewBox="0 0 24 24" class="absolute right-3 w-4 h-4 text-dc-text-muted transition-transform " fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 9l6 6 6-6">
+</path>
+</svg>
+</button>
+</div>
+</div>
+<div>
+<label id="_R_l6_-label" for="_R_l6_" class="block text-sm font-medium text-dc-text-primary mb-2">Custom message (optional)</label>
+<textarea id="_R_l6_" aria-describedby="_R_l6_-hint" class="w-full px-3 py-2.5 bg-dc-input border border-dc-field-border rounded-lg text-dc-text-primary text-sm outline-none placeholder:text-dc-text-muted hover:border-dc-field-border-hover focus:border-dc-accent focus:ring-1 focus:ring-dc-accent transition-colors resize-y min-h-24" placeholder="Use {title}, {url}, {channel} as placeholders">
+</textarea>
+<p id="_R_l6_-hint" class="text-xs text-dc-text-muted mt-1.5">Leave blank for default: &quot;**Channel** just uploaded a new video!&quot; Roles and members you mention are pinged. @everyone and @here never are.</p>
+</div>
+<div class="flex justify-end">
+<button type="button" disabled="" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-success-fill hover:bg-dc-success-fill-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">Add Channel</button>
+</div>
+</div>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+<span class="text-sm font-medium text-dc-text-primary truncate" title="Chan">Chan</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-success/20 text-dc-success-text">Active</span>
+</div>
+<p class="text-xs text-dc-text-muted break-words">Posting to #general</p>
+<p class="text-xs text-dc-text-muted mt-0.5 truncate">Template: New {title}</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" id="edit-123e4567-e89b-12d3-a456-426614174001" aria-label="Edit notifications for Chan" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-accent-text">Edit</button>
+<button type="button" role="switch" aria-checked="true" aria-label="Enable notifications for Chan" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-accent">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[19px]">
+<svg viewBox="0 0 12 12" class="w-2.5 h-2.5 text-dc-accent" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M2.5 6.5l2.2 2.2L9.5 3.8">
+</path>
+</svg>
+</span>
+</button>
+<button type="button" aria-label="Delete notifications for Chan" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-danger-text">
+<span aria-hidden="true" class="text-sm">✕</span>
+</button>
+</div>
+</div>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+<span class="text-sm font-medium text-dc-text-primary truncate">UC456</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-border text-dc-text-muted">Paused</span>
+</div>
+<p class="text-xs text-dc-text-muted break-words">Posting to #999</p>
+<p class="text-xs text-dc-text-muted mt-0.5 font-mono">UC456</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" id="edit-123e4567-e89b-12d3-a456-426614174002" aria-label="Edit notifications for UC456" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-accent-text">Edit</button>
+<button type="button" role="switch" aria-checked="false" aria-label="Enable notifications for UC456" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-switch-off">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[3px]">
+<svg viewBox="0 0 12 12" class="w-2 h-2 text-dc-switch-off" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+<path d="M3 3l6 6M9 3l-6 6">
+</path>
+</svg>
+</span>
+</button>
+<button type="button" aria-label="Delete notifications for UC456" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-danger-text">
+<span aria-hidden="true" class="text-sm">✕</span>
+</button>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`youtube page write controls > list, module on, unknown grants: the whole page 1`] = `
+"<div class="max-w-2xl">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div>
+<h1 tabindex="-1" class="text-2xl font-bold">YouTube Notifications</h1>
+<p class="text-dc-text-muted text-sm mt-0.5">Get notified when YouTube channels upload new videos</p>
+</div>
+<button type="button" id="new-subscription" class="inline-flex items-center justify-center gap-2 px-4 h-9 bg-dc-accent hover:bg-dc-accent-hover disabled:opacity-50 aria-disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed aria-disabled:cursor-not-allowed">+ Add Channel</button>
+</div>
+<div class="flex items-center justify-between gap-4 bg-dc-bg-secondary border border-dc-border rounded-lg px-5 py-4 mb-6">
+<div>
+<p class="text-sm font-medium text-dc-text-primary">Enable YouTube notifications</p>
+<p id="youtube-module-hint" class="text-xs text-dc-text-muted mt-0.5">New uploads are checked on startup and every 4 hours.</p>
+</div>
+<button type="button" role="switch" aria-checked="true" aria-label="Enable YouTube notifications" aria-describedby="youtube-module-hint" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-accent">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[19px]">
+<svg viewBox="0 0 12 12" class="w-2.5 h-2.5 text-dc-accent" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M2.5 6.5l2.2 2.2L9.5 3.8">
+</path>
+</svg>
+</span>
+</button>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+<span class="text-sm font-medium text-dc-text-primary truncate" title="Chan">Chan</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-success/20 text-dc-success-text">Active</span>
+</div>
+<p class="text-xs text-dc-text-muted break-words">Posting to #general</p>
+<p class="text-xs text-dc-text-muted mt-0.5 truncate">Template: New {title}</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" id="edit-123e4567-e89b-12d3-a456-426614174001" aria-label="Edit notifications for Chan" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-accent-text">Edit</button>
+<button type="button" role="switch" aria-checked="true" aria-label="Enable notifications for Chan" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-accent">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[19px]">
+<svg viewBox="0 0 12 12" class="w-2.5 h-2.5 text-dc-accent" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M2.5 6.5l2.2 2.2L9.5 3.8">
+</path>
+</svg>
+</span>
+</button>
+<button type="button" aria-label="Delete notifications for Chan" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-danger-text">
+<span aria-hidden="true" class="text-sm">✕</span>
+</button>
+</div>
+</div>
+</div>
+<div class="bg-dc-bg-secondary border border-dc-border rounded-lg p-4 mb-3">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+<span class="text-sm font-medium text-dc-text-primary truncate">UC456</span>
+<span class="text-xs px-1.5 py-0.5 rounded bg-dc-border text-dc-text-muted">Paused</span>
+</div>
+<p class="text-xs text-dc-text-muted break-words">Posting to #999</p>
+<p class="text-xs text-dc-text-muted mt-0.5 font-mono">UC456</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" id="edit-123e4567-e89b-12d3-a456-426614174002" aria-label="Edit notifications for UC456" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-accent-text">Edit</button>
+<button type="button" role="switch" aria-checked="false" aria-label="Enable notifications for UC456" class="relative shrink-0 w-10 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 bg-dc-switch-off">
+<span class="absolute top-[3px] w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center transition-[left] left-[3px]">
+<svg viewBox="0 0 12 12" class="w-2 h-2 text-dc-switch-off" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+<path d="M3 3l6 6M9 3l-6 6">
+</path>
+</svg>
+</span>
+</button>
+<button type="button" aria-label="Delete notifications for UC456" class="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded text-xs text-dc-text-muted transition-colors cursor-pointer hover:text-dc-danger-text">
+<span aria-hidden="true" class="text-sm">✕</span>
+</button>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`youtube page write controls > loading, unknown grants: the whole page 1`] = `
+"<div class="flex items-center justify-center h-64">
+<div class="w-6 h-6 border-2 border-dc-accent border-t-transparent rounded-full animate-spin" aria-hidden="true">
+</div>
+<span class="sr-only">Loading</span>
+</div>"
+`;

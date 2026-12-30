@@ -4,15 +4,23 @@ import { guilds } from "@dragonbot/db/schema";
 import { grantsScope, missingScopes, requiredScopesForFields } from "@dragonbot/db/permissions";
 import { HONEYPOT_CONFLICT_FIELDS, findHoneypotChannelConflict } from "@dragonbot/db/honeypot";
 import { db } from "@/lib/db";
-import { getUserGuildPermissions } from "@/lib/discord";
+import { checkGrantableRole, createDiscordLookupMemo, getUserGuildPermissions } from "@/lib/discord";
 import { guildSettingsUpdateSchema } from "@/lib/validators";
 import { notifyBotReload } from "@/lib/bot-webhook";
 import {
   authenticateGuildRequest,
   invalidDataResponse,
   SETTINGS_ROUTE_BODIES,
+  parseJsonBody,
 } from "@/lib/route-guard";
 import { toSafeGuild } from "@/lib/safe-rows";
+
+/** The roles DragonBot gives to members, with the name each has in an error. */
+const GRANTED_ROLE_FIELDS = [
+  ["verificationRoleId", "verification"],
+  ["introRoleId", "intro"],
+  ["birthdayRoleId", "birthday"],
+] as const;
 
 export async function GET(
   request: Request,
@@ -54,8 +62,7 @@ export async function PATCH(
     return NextResponse.json(SETTINGS_ROUTE_BODIES.forbidden, { status: 403 });
   }
 
-  const body = await request.json();
-  const parsed = guildSettingsUpdateSchema.safeParse(body);
+  const parsed = await parseJsonBody(request, guildSettingsUpdateSchema);
   if (!parsed.success) {
     return invalidDataResponse(parsed.error.issues, { withCode: true });
   }
@@ -70,6 +77,52 @@ export async function PATCH(
       },
       { status: 403 },
     );
+  }
+
+  // Without full access, a role DragonBot hands out can't be changed to one with staff permissions. Only a changed
+  // role is checked: a save that turns a feature on sends that feature's stored role back.
+  const sentRoles = GRANTED_ROLE_FIELDS.flatMap(([field, label]) => {
+    const roleId = parsed.data[field];
+    return roleId ? [{ field, label, roleId }] : [];
+  });
+  if (sentRoles.length > 0 && !grantsScope(userPermissions, "*")) {
+    const [current] = await db
+      .select({
+        verificationRoleId: guilds.verificationRoleId,
+        introRoleId: guilds.introRoleId,
+        birthdayRoleId: guilds.birthdayRoleId,
+      })
+      .from(guilds)
+      .where(eq(guilds.guildId, guildId))
+      .limit(1);
+    const discordMemo = createDiscordLookupMemo();
+    for (const { field, label, roleId } of sentRoles) {
+      if (current?.[field] === roleId) continue;
+      const result = await checkGrantableRole(guildId, roleId, discordMemo);
+      if (result === "elevated") {
+        return NextResponse.json(
+          {
+            error:
+              `The ${label} role can't be one with staff permissions (Administrator, any Manage permission, Kick, Ban, ` +
+              "Timeout, voice moderation, View Audit Log or Mention Everyone). Ask someone with full access to set it.",
+            code: "UNAUTHORIZED",
+          },
+          { status: 403 },
+        );
+      }
+      if (result === "missing") {
+        return NextResponse.json(
+          { error: `The ${label} role isn't a role in this server.`, code: "VALIDATION_ERROR" },
+          { status: 400 },
+        );
+      }
+      if (result === "unavailable") {
+        return NextResponse.json(
+          { error: `Couldn't check the ${label} role with Discord. Please try again.`, code: "DISCORD_UNAVAILABLE" },
+          { status: 502 },
+        );
+      }
+    }
   }
 
   const checksXp = parsed.data.xpMin !== undefined || parsed.data.xpMax !== undefined;

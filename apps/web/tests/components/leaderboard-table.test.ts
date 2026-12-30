@@ -1,12 +1,18 @@
-import { describe, expect, it } from "vitest";
-import { createElement, type ComponentType } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { LeaderboardEntry } from "@/lib/leaderboard";
 import { LeaderboardTable } from "@/components/leaderboard-table";
-import { LegacyDashboardTable, LegacyPublicTable } from "./legacy-leaderboard-tables";
 
-// Audit D6 (page part). Both leaderboard pages rendered the same table; <LeaderboardTable>
-// replaces both copies and must render byte-identical HTML.
+// The table both leaderboard pages show. Its HTML is a snapshot per fixture.
+
+beforeEach(() => {
+  // toLocaleString() follows the machine's language; the snapshots are in English
+  vi.spyOn(Number.prototype, "toLocaleString").mockImplementation(function (this: number) {
+    return new Intl.NumberFormat("en-US").format(this);
+  });
+  return () => { vi.restoreAllMocks(); };
+});
 
 function entry(i: number, overrides: Partial<LeaderboardEntry> = {}): LeaderboardEntry {
   return {
@@ -29,34 +35,23 @@ const FIXTURES: [string, LeaderboardEntry[]][] = [
   ["twelve", Array.from({ length: 12 }, (_, i) => entry(i))],
 ];
 
-const render = (C: ComponentType<{ entries: LeaderboardEntry[] }>, entries: LeaderboardEntry[]) =>
-  renderToStaticMarkup(createElement(C, { entries }));
-
-const impls: [string, ComponentType<{ entries: LeaderboardEntry[] }>][] = [
-  ["public page HEAD copy", LegacyPublicTable],
-  ["LeaderboardTable", LeaderboardTable],
-];
+const render = (entries: LeaderboardEntry[]) => renderToStaticMarkup(createElement(LeaderboardTable, { entries }));
 
 describe("leaderboard table markup", () => {
-  it.each(FIXTURES)("the two HEAD copies render the same HTML (%s)", (_name, entries) => {
-    expect(render(LegacyPublicTable, entries)).toBe(render(LegacyDashboardTable, entries));
+  it.each(FIXTURES)("%s", (_name, entries) => {
+    // One tag per line, so a change shows as a small diff
+    expect(render(entries).replaceAll("><", ">\n<")).toMatchSnapshot();
   });
 
-  for (const [name, C] of impls) {
-    it.each(FIXTURES)(`${name} renders the dashboard HEAD copy's HTML (%s)`, (_name, entries) => {
-      expect(render(C, entries)).toBe(render(LegacyDashboardTable, entries));
-    });
-  }
-
   it("pins the first rows (medals, avatar or placeholder, toLocaleString columns)", () => {
-    const html = render(LegacyDashboardTable, [entry(0), entry(1), entry(2), entry(3)]);
+    const html = render([entry(0), entry(1), entry(2), entry(3)]);
     expect(html).toContain("🥇");
     expect(html).toContain("🥈");
     expect(html).toContain("🥉");
     expect(html).toContain('<span class="text-dc-text-muted">4</span>');
     expect(html).toContain('<img src="https://cdn.discordapp.com/avatars/0/a.png?x=1&amp;y=2" alt="" class="w-6 h-6 rounded-full shrink-0"/>');
     expect(html).toContain('<div class="w-6 h-6 rounded-full bg-dc-bg-tertiary shrink-0"></div>');
-    expect(html).toContain((1234567).toLocaleString());
+    expect(html).toContain("1,234,567");
     expect(html.match(/bg-dc-bg-tertiary\/30/g)).toHaveLength(3);
   });
 });

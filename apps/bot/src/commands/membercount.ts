@@ -2,6 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder, type ChatInputCommandInteraction } f
 import type { BotContext } from "../types/context.js";
 import type { BotCommand } from "../types/commands.js";
 import { replyServerOnly } from "../utils/command-helpers.js";
+import { getAllMembers } from "../utils/guild-members.js";
 
 const command: BotCommand = {
   data: new SlashCommandBuilder()
@@ -14,16 +15,16 @@ const command: BotCommand = {
       return;
     }
 
-    await interaction.guild.members.fetch();
+    const members = await getAllMembers(interaction.guild);
 
     const memberCount = interaction.guild.memberCount;
-    const botCount = interaction.guild.members.cache.filter((m) => m.user.bot).size;
+    const botCount = members.filter((m) => m.user.bot).size;
     const humanCount = memberCount - botCount;
 
     let verifiedCount = 0;
     const guild = await ctx.services.guild.getSettings(interaction.guildId!);
     if (guild?.verificationRoleId) {
-      verifiedCount = interaction.guild.members.cache.filter((m) =>
+      verifiedCount = members.filter((m) =>
         m.roles.cache.has(guild.verificationRoleId!),
       ).size;
     }

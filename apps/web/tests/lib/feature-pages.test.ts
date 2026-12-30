@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { installHarness, outcome, type Harness, type Reply } from "./feature-pages-harness";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import * as legacy from "./legacy-feature-pages";
 import { redirectIfUnauthorized } from "@/lib/client-fetch";
 import {
   createFeatureItem,
@@ -12,11 +11,12 @@ import {
   toggleFeatureItem,
   type FeatureList,
 } from "@/lib/feature-list";
+import { loadGuildList, loadProfile, loadPublicLeaderboard, loadServerLeaderboard, loadSuggestions } from "@/lib/page-loads";
 
-// Audit D14. Characterization of the schedules and YouTube page load effects and CRUD handlers,
-// and of the six other 401-redirect sites. Each scenario runs the HEAD copy and the shared helper
-// against the same mocked fetch and compares the full ordered event log (fetch URL and init,
-// json() reads, redirects, state setter calls) and how the call ended.
+// The dashboard pages' first loads and the schedules and YouTube create, toggle, edit and delete
+// handlers. Each scenario runs a helper against a mocked fetch and compares its full ordered event
+// log (fetch URL and init, json() reads, redirects, state setter calls) and how the call ended with
+// a snapshot. The tests at the end pin what the pages pass in.
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -28,17 +28,19 @@ const A = `/api/server/${G}`;
 type Runner = (h: Harness) => Promise<unknown> | void;
 interface Op {
   name: string;
-  legacy: Runner;
-  lib?: Runner;
+  run: Runner;
   scenarios: [string, Record<string, Reply>][];
   /** Load effects return nothing; the harness waits for the chain to finish instead. */
   isLoad?: boolean;
 }
 
-async function run(op: Op, which: "legacy" | "lib", replies: Record<string, Reply>) {
+/** The event log as text, one event per line, for the snapshots. */
+const logText = ({ events, ended }: { events: unknown[][]; ended: string }) =>
+  [...events.map((e) => JSON.stringify(e, (_k, v) => (v === undefined ? "(undefined)" : v))), ended].join("\n");
+
+async function run(op: Op, replies: Record<string, Reply>) {
   const h = installHarness(replies);
-  const runner = op[which]!;
-  const ended = await outcome(async () => { await runner(h); });
+  const ended = await outcome(async () => { await op.run(h); });
   await h.settle();
   vi.unstubAllGlobals();
   return { events: h.events, ended };
@@ -172,7 +174,6 @@ function youtubeState(h: Harness) {
 
 type St = ReturnType<typeof schedulesState>;
 type Yt = ReturnType<typeof youtubeState>;
-/* eslint-disable @typescript-eslint/no-explicit-any */
 const schedulesList = (st: St): FeatureList<any> => ({
   basePath: `/api/server/${st.guildId}/schedules`,
   items: st.schedules,
@@ -236,62 +237,13 @@ const libYoutubeSaveEdit = (st: Yt) =>
     st.setEditData({});
   });
 
-// The four single-fetch load effects after the change: the HEAD bodies with the 401 line
-// replaced by redirectIfUnauthorized (the pages' effects are otherwise untouched; the source
-// check at the bottom of this file pins that each page contains that line).
-function newSuggestionsLoad({ guildId, setSuggestions, setError, setLoading }: any) {
-    fetch(`/api/server/${guildId}/suggestions`, { credentials: "same-origin" })
-      .then(async (res) => {
-        if (redirectIfUnauthorized(res)) return;
-        if (res.status === 403) { setError("No permission."); setLoading(false); return; }
-        if (res.ok) setSuggestions(await res.json());
-        setLoading(false);
-      })
-      .catch(() => { setError("Failed to load."); setLoading(false); });
-}
-function newDashboardLeaderboardLoad({ guildId, setEntries, setError, setLoading }: any) {
-    fetch(`/api/server/${guildId}/leaderboard`, { credentials: "same-origin" })
-      .then(async (res) => {
-        if (redirectIfUnauthorized(res)) return;
-        if (res.status === 403) { setError("You don't have permission to view this server."); setLoading(false); return; }
-        if (!res.ok) { setError("Failed to load leaderboard."); setLoading(false); return; }
-        const data = await res.json();
-        setEntries(data);
-        setLoading(false);
-      })
-      .catch(() => { setError("Failed to load leaderboard."); setLoading(false); });
-}
-function newLayoutGuildsLoad({ setGuilds, setLoadingGuilds }: any) {
-    fetch("/api/guilds", { credentials: "same-origin" })
-      .then(async (res) => {
-        if (redirectIfUnauthorized(res)) return;
-        if (res.ok) setGuilds(await res.json());
-        setLoadingGuilds(false);
-      })
-      .catch(() => setLoadingGuilds(false));
-}
-function newProfileLoad({ setProfile, setSavedProfile, setLoading }: any) {
-    fetch("/api/profile", { credentials: "same-origin" })
-      .then((res) => {
-        if (redirectIfUnauthorized(res)) return null;
-        return res.json();
-      })
-      .then((data) => {
-        if (data) { setProfile(data); setSavedProfile(data); }
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
-}
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
 // ---- the operations ----
 
 const OPS: Op[] = [
   {
     name: "schedules load",
     isLoad: true,
-    legacy: (h) => legacy.legacySchedulesLoad(schedulesState(h)),
-    lib: (h) => {
+    run: (h) => {
       const st = schedulesState(h);
       loadFeatureList({ guildId: st.guildId, resource: "schedules", setItems: st.setSchedules, setChannels: st.setChannels, setError: st.setError, setLoading: st.setLoading });
     },
@@ -299,8 +251,7 @@ const OPS: Op[] = [
   },
   {
     name: "schedules create",
-    legacy: (h) => legacy.legacySchedulesCreate(schedulesState(h)),
-    lib: (h) => libSchedulesCreate(schedulesState(h)),
+    run: (h) => libSchedulesCreate(schedulesState(h)),
     scenarios: [
       ...mutationScenarios(`${A}/schedules`, { ...SCHED_1, id: "s3" }),
       ["create without embed", { [`${A}/schedules`]: ok({ id: "s4" }) }],
@@ -308,44 +259,37 @@ const OPS: Op[] = [
   },
   {
     name: "schedules create, embed off and empty title",
-    legacy: (h) => legacy.legacySchedulesCreate({ ...schedulesState(h), formIsEmbed: false, formEmbedTitle: "" }),
-    lib: (h) => libSchedulesCreate({ ...schedulesState(h), formIsEmbed: false, formEmbedTitle: "" }),
+    run: (h) => libSchedulesCreate({ ...schedulesState(h), formIsEmbed: false, formEmbedTitle: "" }),
     scenarios: [["ok", { [`${A}/schedules`]: ok({ id: "s4" }) }]],
   },
   {
     name: "schedules create, embed on and empty title",
-    legacy: (h) => legacy.legacySchedulesCreate({ ...schedulesState(h), formEmbedTitle: "" }),
-    lib: (h) => libSchedulesCreate({ ...schedulesState(h), formEmbedTitle: "" }),
+    run: (h) => libSchedulesCreate({ ...schedulesState(h), formEmbedTitle: "" }),
     scenarios: [["ok", { [`${A}/schedules`]: ok({ id: "s4" }) }]],
   },
   {
     name: "schedules toggle (enabled -> off)",
-    legacy: (h) => legacy.legacySchedulesToggle(schedulesState(h), "s1", true),
-    lib: (h) => toggleFeatureItem(schedulesList(schedulesState(h)), "s1", true),
+    run: (h) => toggleFeatureItem(schedulesList(schedulesState(h)), "s1", true),
     scenarios: mutationScenarios(`${A}/schedules/s1`, { ...SCHED_1, isEnabled: false }),
   },
   {
     name: "schedules toggle (disabled -> on)",
-    legacy: (h) => legacy.legacySchedulesToggle(schedulesState(h), "s2", false),
-    lib: (h) => toggleFeatureItem(schedulesList(schedulesState(h)), "s2", false),
+    run: (h) => toggleFeatureItem(schedulesList(schedulesState(h)), "s2", false),
     scenarios: mutationScenarios(`${A}/schedules/s2`, { ...SCHED_2, isEnabled: true }),
   },
   {
     name: "schedules save edit",
-    legacy: (h) => legacy.legacySchedulesSaveEdit(schedulesState(h)),
-    lib: (h) => libSchedulesSaveEdit(schedulesState(h)),
+    run: (h) => libSchedulesSaveEdit(schedulesState(h)),
     scenarios: mutationScenarios(`${A}/schedules/s2`, { ...SCHED_2, message: "edited" }),
   },
   {
     name: "schedules save edit with no row open",
-    legacy: (h) => legacy.legacySchedulesSaveEdit({ ...schedulesState(h), editingId: null }),
-    lib: (h) => libSchedulesSaveEdit({ ...schedulesState(h), editingId: null }),
+    run: (h) => libSchedulesSaveEdit({ ...schedulesState(h), editingId: null }),
     scenarios: [["no request", {}]],
   },
   {
     name: "schedules delete",
-    legacy: (h) => legacy.legacySchedulesDelete(schedulesState(h), "s1"),
-    lib: (h) => {
+    run: (h) => {
       const st = schedulesState(h);
       return deleteFeatureItem(schedulesList(st), "s1", "Schedule deleted.", () => st.setDeleteConfirmId(null));
     },
@@ -354,8 +298,7 @@ const OPS: Op[] = [
   {
     name: "youtube load",
     isLoad: true,
-    legacy: (h) => legacy.legacyYoutubeLoad(youtubeState(h)),
-    lib: (h) => {
+    run: (h) => {
       const st = youtubeState(h);
       loadFeatureList({
         guildId: st.guildId,
@@ -371,38 +314,32 @@ const OPS: Op[] = [
   },
   {
     name: "youtube create",
-    legacy: (h) => legacy.legacyYoutubeCreate(youtubeState(h)),
-    lib: (h) => libYoutubeCreate(youtubeState(h)),
+    run: (h) => libYoutubeCreate(youtubeState(h)),
     scenarios: mutationScenarios(`${A}/youtube`, { ...SUB_1, id: "y3" }),
   },
   {
     name: "youtube create, name and message given",
-    legacy: (h) => legacy.legacyYoutubeCreate({ ...youtubeState(h), formYtName: " Chan ", formCustomMessage: "" }),
-    lib: (h) => libYoutubeCreate({ ...youtubeState(h), formYtName: " Chan ", formCustomMessage: "" }),
+    run: (h) => libYoutubeCreate({ ...youtubeState(h), formYtName: " Chan ", formCustomMessage: "" }),
     scenarios: [["ok", { [`${A}/youtube`]: ok({ id: "y4" }) }]],
   },
   {
     name: "youtube toggle",
-    legacy: (h) => legacy.legacyYoutubeToggle(youtubeState(h), "y1", true),
-    lib: (h) => toggleFeatureItem(youtubeList(youtubeState(h)), "y1", true),
+    run: (h) => toggleFeatureItem(youtubeList(youtubeState(h)), "y1", true),
     scenarios: mutationScenarios(`${A}/youtube/y1`, { ...SUB_1, isEnabled: false }),
   },
   {
     name: "youtube save edit",
-    legacy: (h) => legacy.legacyYoutubeSaveEdit(youtubeState(h)),
-    lib: (h) => libYoutubeSaveEdit(youtubeState(h)),
+    run: (h) => libYoutubeSaveEdit(youtubeState(h)),
     scenarios: mutationScenarios(`${A}/youtube/y1`, { ...SUB_1, youtubeChannelName: "Renamed" }),
   },
   {
     name: "youtube save edit with no row open",
-    legacy: (h) => legacy.legacyYoutubeSaveEdit({ ...youtubeState(h), editingId: null }),
-    lib: (h) => libYoutubeSaveEdit({ ...youtubeState(h), editingId: null }),
+    run: (h) => libYoutubeSaveEdit({ ...youtubeState(h), editingId: null }),
     scenarios: [["no request", {}]],
   },
   {
     name: "youtube delete",
-    legacy: (h) => legacy.legacyYoutubeDelete(youtubeState(h), "y2"),
-    lib: (h) => {
+    run: (h) => {
       const st = youtubeState(h);
       return deleteFeatureItem(youtubeList(st), "y2", "Subscription deleted.", () => st.setDeleteConfirmId(null));
     },
@@ -411,8 +348,7 @@ const OPS: Op[] = [
   {
     name: "suggestions load",
     isLoad: true,
-    legacy: (h) => legacy.legacySuggestionsLoad({ guildId: G, setSuggestions: h.setter("setSuggestions"), setError: h.setter("setError"), setLoading: h.setter("setLoading") }),
-    lib: (h) => newSuggestionsLoad({ guildId: G, setSuggestions: h.setter("setSuggestions"), setError: h.setter("setError"), setLoading: h.setter("setLoading") }),
+    run: (h) => loadSuggestions({ guildId: G, setSuggestions: h.setter("setSuggestions"), setError: h.setter("setError"), setLoading: h.setter("setLoading") }),
     scenarios: [
       ["ok", { [`${A}/suggestions`]: ok([{ id: "x" }]) }],
       ["401", { [`${A}/suggestions`]: status(401) }],
@@ -423,24 +359,9 @@ const OPS: Op[] = [
     ],
   },
   {
-    name: "dashboard leaderboard load",
-    isLoad: true,
-    legacy: (h) => legacy.legacyDashboardLeaderboardLoad({ guildId: G, setEntries: h.setter("setEntries"), setError: h.setter("setError"), setLoading: h.setter("setLoading") }),
-    lib: (h) => newDashboardLeaderboardLoad({ guildId: G, setEntries: h.setter("setEntries"), setError: h.setter("setError"), setLoading: h.setter("setLoading") }),
-    scenarios: [
-      ["ok", { [`${A}/leaderboard`]: ok([{ discordId: "1" }]) }],
-      ["401", { [`${A}/leaderboard`]: status(401) }],
-      ["403", { [`${A}/leaderboard`]: status(403) }],
-      ["500", { [`${A}/leaderboard`]: status(500) }],
-      ["bad JSON", { [`${A}/leaderboard`]: badJson(200) }],
-      ["network error", { [`${A}/leaderboard`]: netErr }],
-    ],
-  },
-  {
     name: "layout guilds load",
     isLoad: true,
-    legacy: (h) => legacy.legacyLayoutGuildsLoad({ setGuilds: h.setter("setGuilds"), setLoadingGuilds: h.setter("setLoadingGuilds") }),
-    lib: (h) => newLayoutGuildsLoad({ setGuilds: h.setter("setGuilds"), setLoadingGuilds: h.setter("setLoadingGuilds") }),
+    run: (h) => loadGuildList({ setGuilds: h.setter("setGuilds"), setGuildsFailed: h.setter("setGuildsFailed"), setLoadingGuilds: h.setter("setLoadingGuilds") }),
     scenarios: [
       ["ok", { "/api/guilds": ok([{ guildId: G }]) }],
       ["401", { "/api/guilds": status(401) }],
@@ -452,8 +373,7 @@ const OPS: Op[] = [
   {
     name: "profile load",
     isLoad: true,
-    legacy: (h) => legacy.legacyProfileLoad({ setProfile: h.setter("setProfile"), setSavedProfile: h.setter("setSavedProfile"), setLoading: h.setter("setLoading") }),
-    lib: (h) => newProfileLoad({ setProfile: h.setter("setProfile"), setSavedProfile: h.setter("setSavedProfile"), setLoading: h.setter("setLoading") }),
+    run: (h) => loadProfile({ setProfile: h.setter("setProfile"), setSavedProfile: h.setter("setSavedProfile"), setLoading: h.setter("setLoading") }),
     scenarios: [
       ["ok", { "/api/profile": ok({ name: "Kev" }) }],
       ["401", { "/api/profile": status(401) }],
@@ -465,128 +385,216 @@ const OPS: Op[] = [
   },
 ];
 
-it("every operation has a shared-helper runner", () => {
-  expect(OPS.filter((o) => !o.lib).map((o) => o.name)).toEqual([]);
-});
-
 describe.each(OPS)("$name", (op) => {
-  it.each(op.scenarios)("HEAD copy and shared helper agree: %s", async (_name, replies) => {
-    const before = await run(op, "legacy", replies);
-    expect(before.events.length > 0 || _name === "no request").toBe(true);
-    if (!op.lib) return;
-    const after = await run(op, "lib", replies);
-    expect(after.ended).toBe(before.ended);
-    expect(after.events).toEqual(before.events);
+  it.each(op.scenarios)("%s", async (scenario, replies) => {
+    const result = await run(op, replies);
+    expect(result.events.length > 0 || scenario === "no request").toBe(true);
+    expect(logText(result)).toMatchSnapshot();
   });
 });
 
-// ---- pinned logs: the exact behaviour, written out (not only "same as the HEAD copy") ----
+// ---- the behaviour that matters most, written out as well as in the snapshots ----
 
 describe("pinned behaviour", () => {
   const find = (name: string) => OPS.find((o) => o.name === name)!;
-  const both = (op: Op) => (op.lib ? (["legacy", "lib"] as const) : (["legacy"] as const));
 
   it("schedules load, all ok: two GETs with same-origin credentials, list then channels, then loading off", async () => {
     const op = find("schedules load");
-    for (const which of both(op)) {
-      const { events } = await run(op, which, op.scenarios[0]![1]);
-      expect(events).toEqual([
-        ["fetch", `${A}/schedules`, { credentials: "same-origin" }],
-        ["fetch", `${A}/discord`, { credentials: "same-origin" }],
-        ["json", `${A}/schedules`],
-        ["setSchedules", [SCHED_1, SCHED_2]],
-        ["json", `${A}/discord`],
-        ["setChannels", CHANNELS],
-        ["setLoading", false],
-      ]);
-    }
+    const { events } = await run(op, op.scenarios[0]![1]);
+    expect(events).toEqual([
+      ["fetch", `${A}/schedules`, { credentials: "same-origin" }],
+      ["fetch", `${A}/discord`, { credentials: "same-origin" }],
+      ["json", `${A}/schedules`],
+      ["setSchedules", [SCHED_1, SCHED_2]],
+      ["json", `${A}/discord`],
+      ["setChannels", CHANNELS],
+      ["setLoading", false],
+    ]);
   });
 
   it("a 401 on the list redirects to / and leaves loading on; a 403 shows No permission.", async () => {
     const op = find("youtube load");
     const r401 = op.scenarios.find(([n]) => n === "list 401")![1];
     const r403 = op.scenarios.find(([n]) => n === "list 403")![1];
-    for (const which of both(op)) {
-      const a = await run(op, which, r401);
-      expect(a.events.slice(3)).toEqual([["redirect", "/"]]);
-      const b = await run(op, which, r403);
-      expect(b.events.slice(3)).toEqual([["setError", "No permission."], ["setLoading", false]]);
-    }
+    const a = await run(op, r401);
+    expect(a.events.slice(3)).toEqual([["redirect", "/"]]);
+    const b = await run(op, r403);
+    expect(b.events.slice(3)).toEqual([["setError", "No permission."], ["setLoading", false]]);
   });
 
   it("youtube load reads the guild flag last, as a boolean", async () => {
     const op = find("youtube load");
-    for (const which of both(op)) {
-      const { events } = await run(op, which, op.scenarios.find(([n]) => n === "guild flag truthy string")![1]);
-      expect(events.slice(0, 3).map((e) => e[1])).toEqual([`${A}/youtube`, `${A}/discord`, A]);
-      expect(events.slice(-3)).toEqual([["json", A], ["setModuleEnabled", true], ["setLoading", false]]);
-    }
+    const { events } = await run(op, op.scenarios.find(([n]) => n === "guild flag truthy string")![1]);
+    expect(events.slice(0, 3).map((e) => e[1])).toEqual([`${A}/youtube`, `${A}/discord`, A]);
+    expect(events.slice(-3)).toEqual([["json", A], ["setModuleEnabled", true], ["setLoading", false]]);
   });
 
   it("schedules create ok: POST body, then list, form resets, message, reload hint, saving off", async () => {
     const op = find("schedules create");
-    for (const which of both(op)) {
-      const { events, ended } = await run(op, which, op.scenarios[0]![1]);
-      expect(ended).toBe("resolved");
-      expect(events).toEqual([
-        ["setSaving", true],
-        ["setMessage", null],
-        ["fetch", `${A}/schedules`, {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ channelId: "c1", message: "Good morning", cronExpression: "0 9 * * 1-5", timezone: "Europe/London", isEmbed: true, embedTitle: "Title", embedColor: "#ff0000" }),
-        }],
-        ["json", `${A}/schedules`],
-        ["setSchedules", [SCHED_1, SCHED_2, { ...SCHED_1, id: "s3" }]],
-        ["setShowForm", false],
-        ["setFormMessage", ""],
-        ["setFormEmbedTitle", ""],
-        ["setMessage", { type: "success", text: "Schedule created!" }],
-        ["setShowReloadHint", true],
-        ["setSaving", false],
-      ]);
-    }
+    const { events, ended } = await run(op, op.scenarios[0]![1]);
+    expect(ended).toBe("resolved");
+    expect(events).toEqual([
+      ["setSaving", true],
+      ["setMessage", null],
+      ["fetch", `${A}/schedules`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ channelId: "c1", message: "Good morning", cronExpression: "0 9 * * 1-5", timezone: "Europe/London", isEmbed: true, embedTitle: "Title", embedColor: "#ff0000" }),
+      }],
+      ["json", `${A}/schedules`],
+      ["setSchedules", [SCHED_1, SCHED_2, { ...SCHED_1, id: "s3" }]],
+      ["setShowForm", false],
+      ["setFormMessage", ""],
+      ["setFormEmbedTitle", ""],
+      ["setMessage", { type: "success", text: "Schedule created!" }],
+      ["setShowReloadHint", true],
+      ["setSaving", false],
+    ]);
   });
 
-  it("create with a non-JSON error body rejects and leaves saving on", async () => {
-    const op = find("youtube create");
-    for (const which of both(op)) {
-      const { events, ended } = await run(op, which, op.scenarios.find(([n]) => n === "500 non-JSON body")![1]);
-      expect(ended).toMatch(/^rejected: SyntaxError/);
-      expect(events.at(-1)).toEqual(["json", `${A}/youtube`]);
-      expect(events.filter((e) => e[0] === "setSaving")).toEqual([["setSaving", true]]);
+  it("every failed change shows an error, never rejects, and turns saving off again", async () => {
+    for (const op of OPS.filter((o) => !o.isLoad)) {
+      for (const [scenario, replies] of op.scenarios.filter(([name]) => /^[45]|network/.test(name))) {
+        const { events, ended } = await run(op, replies);
+        const name = `${op.name} / ${scenario}`;
+        expect(ended, name).toBe("resolved");
+        expect(events.filter((e) => e[0] === "setMessage").at(-1), name).toEqual(["setMessage", { type: "error", text: expect.stringMatching(/.+/) }]);
+        const saving = events.filter((e) => e[0] === "setSaving").map((e) => e[1]);
+        expect(saving, name).toEqual(saving.length > 0 ? [true, false] : []);
+      }
     }
   });
 
   it("youtube never sets a reload hint; schedules sets it on every success and never on failure", async () => {
     for (const op of OPS.filter((o) => !o.isLoad)) {
       for (const [scenario, replies] of op.scenarios) {
-        for (const which of both(op)) {
-          const { events } = await run(op, which, replies);
-          const hints = events.filter((e) => e[0] === "setShowReloadHint");
-          const succeeded = events.some((e) => e[0] === "setSchedules");
-          if (op.name.startsWith("youtube") || !succeeded) expect(hints, `${op.name} / ${scenario}`).toEqual([]);
-          else expect(hints, `${op.name} / ${scenario}`).toEqual([["setShowReloadHint", true]]);
-        }
+        const { events } = await run(op, replies);
+        const hints = events.filter((e) => e[0] === "setShowReloadHint");
+        const succeeded = events.some((e) => e[0] === "setSchedules");
+        if (op.name.startsWith("youtube") || !succeeded) expect(hints, `${op.name} / ${scenario}`).toEqual([]);
+        else expect(hints, `${op.name} / ${scenario}`).toEqual([["setShowReloadHint", true]]);
       }
     }
   });
 
-  it("delete clears the confirm dialog whether or not the request succeeded, but not on a network error", async () => {
+  it("delete clears the confirm dialog whether or not the request succeeded", async () => {
     const op = find("schedules delete");
-    for (const which of both(op)) {
-      for (const [scenario, replies] of op.scenarios) {
-        const { events, ended } = await run(op, which, replies);
-        const cleared = events.at(-1)?.[0] === "setDeleteConfirmId";
-        if (scenario === "network error") {
-          expect(ended).toMatch(/^rejected/);
-          expect(cleared).toBe(false);
-        } else {
-          expect(cleared, scenario).toBe(true);
-        }
-      }
+    for (const [scenario, replies] of op.scenarios) {
+      const { events } = await run(op, replies);
+      expect(events.at(-1), scenario).toEqual(["setDeleteConfirmId", null]);
     }
+  });
+});
+
+describe("server leaderboard load", () => {
+  const url = (page: number) => `${A}/leaderboard?offset=${page * 10}&limit=11`;
+  const rows = (n: number) => Array.from({ length: n }, (_, i) => ({ discordId: String(i) }));
+
+  function start(h: Harness, page = 0) {
+    return loadServerLeaderboard({
+      guildId: G,
+      page,
+      setEntries: h.setter("setEntries"),
+      setHasMore: h.setter("setHasMore"),
+      setError: h.setter("setError"),
+      setLoading: h.setter("setLoading"),
+      setPageLoading: h.setter("setPageLoading"),
+    });
+  }
+
+  async function load(reply: Reply, page = 0) {
+    const h = installHarness({ [url(page)]: reply });
+    start(h, page);
+    await h.settle();
+    return h.events;
+  }
+
+  const request = (page: number) => [["setPageLoading", true], ["fetch", url(page), { credentials: "same-origin" }]];
+  const failed = [["setError", "Failed to load leaderboard."], ["setLoading", false]];
+
+  it("shows ten rows and whether there are more", async () => {
+    expect(await load(ok(rows(11)))).toEqual([
+      ...request(0),
+      ["json", url(0)],
+      ["setEntries", rows(10)],
+      ["setHasMore", true],
+      ["setLoading", false],
+      ["setPageLoading", false],
+    ]);
+    expect((await load(ok(rows(2)), 3)).slice(0, 5)).toEqual([...request(3), ["json", url(3)], ["setEntries", rows(2)], ["setHasMore", false]]);
+  });
+
+  it.each<[string, Reply, unknown[][]]>([
+    ["401", status(401), [["redirect", "/"]]],
+    ["403", status(403), [["setError", "You don't have permission to view this server."], ["setLoading", false]]],
+    ["500", status(500), failed],
+    ["bad JSON", badJson(200), [["json", url(0)], ...failed]],
+    ["network error", netErr, failed],
+  ])("%s", async (_name, reply, expected) => {
+    expect(await load(reply)).toEqual([...request(0), ...expected]);
+  });
+
+  it.each<[string, Reply]>([["ok", ok(rows(3))], ["401", status(401)], ["500", status(500)], ["network error", netErr]])(
+    "sets nothing once cancelled (%s)",
+    async (_name, reply) => {
+      const h = installHarness({ [url(0)]: reply });
+      start(h)();
+      await h.settle();
+      expect(h.events).toEqual(request(0));
+    },
+  );
+
+  it("sets nothing when cancelled while the body is read", async () => {
+    const h = installHarness({ [url(0)]: ok(rows(3)) });
+    const cancel = start(h);
+    while (h.events.at(-1)?.[0] !== "json") await Promise.resolve();
+    cancel();
+    await h.settle();
+    expect(h.events).toEqual([...request(0), ["json", url(0)]]);
+  });
+});
+
+describe("public leaderboard load", () => {
+  const url = `/api/leaderboard/${G}?offset=10&limit=11`;
+  const request = [["setPageLoading", true], ["fetch", url, { credentials: "same-origin" }]];
+
+  async function load(reply: Reply) {
+    const h = installHarness({ [url]: reply });
+    loadPublicLeaderboard({
+      guildId: G,
+      page: 1,
+      setGuildName: h.setter("setGuildName"),
+      setEntries: h.setter("setEntries"),
+      setHasMore: h.setter("setHasMore"),
+      setError: h.setter("setError"),
+      setLoading: h.setter("setLoading"),
+      setPageLoading: h.setter("setPageLoading"),
+    });
+    await h.settle();
+    return h.events;
+  }
+
+  it("shows the server's name and the rows", async () => {
+    const entries = [{ displayName: "Ana" }];
+    expect(await load(ok({ guildName: "Den", entries }))).toEqual([
+      ...request,
+      ["json", url],
+      ["setGuildName", "Den"],
+      ["setEntries", entries],
+      ["setHasMore", false],
+      ["setLoading", false],
+      ["setPageLoading", false],
+    ]);
+  });
+
+  it.each<[string, Reply, string]>([
+    ["404", status(404), "There is no leaderboard here. The link may be wrong, XP may be off in this server, or its leaderboard isn't public."],
+    ["401, which has no sign-in to go back to", status(401), "Failed to load leaderboard."],
+    ["500", status(500), "Failed to load leaderboard."],
+    ["network error", netErr, "Failed to load leaderboard."],
+  ])("%s", async (_name, reply, error) => {
+    expect(await load(reply)).toEqual([...request, ["setError", error], ["setLoading", false]]);
   });
 });
 
@@ -604,29 +612,27 @@ describe("redirectIfUnauthorized", () => {
     }
   });
 
-  it("is the only 401 check in the web app's client code, and each of the six sites uses it", () => {
+  it("is the only 401 check in the web app's client code", () => {
     const src = (rel: string) => readFileSync(fileURLToPath(new URL(`../../src/${rel}`, import.meta.url)), "utf8");
-    const sites: [string, string][] = [
-      ["app/dashboard/layout.tsx", "if (redirectIfUnauthorized(res)) return;"],
-      ["app/dashboard/server/[guildId]/page.tsx", "if (redirectIfUnauthorized(settingsRes)) return;"],
-      ["app/dashboard/server/[guildId]/leaderboard/page.tsx", "if (redirectIfUnauthorized(res)) return;"],
-      ["app/dashboard/server/[guildId]/suggestions/page.tsx", "if (redirectIfUnauthorized(res)) return;"],
-      ["app/dashboard/profile/page.tsx", "if (redirectIfUnauthorized(res)) return null;"],
-      ["lib/feature-list.ts", "if (redirectIfUnauthorized(listRes)) return;"],
+    const sites: [string, string, number][] = [
+      ["app/dashboard/server/[guildId]/page.tsx", "if (redirectIfUnauthorized(settingsRes)) return;", 1],
+      ["lib/feature-list.ts", "if (redirectIfUnauthorized(listRes)) return;", 1],
+      ["lib/page-loads.ts", "if (redirectIfUnauthorized(res)) return", 5],
     ];
-    for (const [file, line] of sites) {
+    for (const [file, line, calls] of sites) {
       const text = src(file);
-      expect(text, file).toContain(line);
+      expect(text.split(line).length - 1, file).toBe(calls);
       expect(text, file).not.toMatch(/status === 401/);
-      expect(text.split("redirectIfUnauthorized(").length - 1, file).toBe(1); // one call per file
+      expect(text.split("redirectIfUnauthorized(").length - 1, file).toBe(calls);
     }
-    for (const page of ["app/dashboard/server/[guildId]/schedules/page.tsx", "app/dashboard/server/[guildId]/youtube/page.tsx"]) {
-      expect(src(page), page).not.toMatch(/status === 401|window\.location/);
+    for (const page of ["server/[guildId]/schedules", "server/[guildId]/youtube", "server/[guildId]/suggestions", "server/[guildId]/leaderboard", "profile"]) {
+      expect(src(`app/dashboard/${page}/page.tsx`), page).not.toMatch(/status === 401|window\.location/);
     }
+    expect(src("app/dashboard/layout.tsx")).not.toMatch(/status === 401/);
   });
 });
 
-// The characterization tests above drive the helpers through test-local wrappers that mirror the
+// The tests above drive the helpers through test-local wrappers that mirror the
 // page call sites. This pins the real call sites' arguments (whitespace-insensitive) so a later edit
 // to a success text, reset callback, onChanged or extra read in a page is caught.
 describe("schedules and YouTube page wiring", () => {
@@ -634,12 +640,12 @@ describe("schedules and YouTube page wiring", () => {
   const page = (name: string) =>
     norm(readFileSync(fileURLToPath(new URL(`../../src/app/dashboard/server/[guildId]/${name}/page.tsx`, import.meta.url)), "utf8"));
 
-  it("schedules page passes the HEAD texts, resets and reload hint", () => {
+  it("schedules page passes its texts, resets and reload hint", () => {
     const text = page("schedules");
     for (const snippet of [
       `loadFeatureList({ guildId, resource: "schedules", setItems: setSchedules, setChannels, setError, setLoading });`,
       `const list: FeatureList<Schedule> = { basePath: \`/api/server/\${guildId}/schedules\`, items: schedules, setItems: setSchedules, setSaving, setMessage, onChanged: () => setShowReloadHint(true), };`,
-      `await createFeatureItem( list, { channelId: formChannel, message: formMessage, cronExpression: formCron, timezone: formTimezone, isEmbed: formIsEmbed, embedTitle: formIsEmbed && formEmbedTitle ? formEmbedTitle : null, embedColor: formIsEmbed ? formEmbedColor : null, }, "Schedule created!", () => { setShowForm(false); setFormMessage(""); setFormEmbedTitle(""); }, );`,
+      `await createFeatureItem( list, { channelId: form.channelId, message: form.message, cronExpression: form.cronExpression, timezone: form.timezone, isEmbed: form.isEmbed, embedTitle: form.isEmbed ? form.embedTitle : null, embedColor: form.isEmbed ? form.embedColor : null, }, "Schedule created!", () => { setShowForm(false); setForm((f) => ({ ...f, message: "", embedTitle: null })); }, );`,
       `await toggleFeatureItem(list, id, currentlyEnabled);`,
       `await saveFeatureItemEdit(list, editingId, editData, "Schedule updated!", () => { setEditingId(null); setEditData({}); });`,
       `await deleteFeatureItem(list, id, "Schedule deleted.", () => setDeleteConfirmId(null));`,
@@ -648,7 +654,7 @@ describe("schedules and YouTube page wiring", () => {
     }
   });
 
-  it("YouTube page passes the HEAD texts, resets and module flag read, and no onChanged", () => {
+  it("YouTube page passes its texts, resets and module flag read, and no onChanged", () => {
     const text = page("youtube");
     for (const snippet of [
       // B1 follow-up: the same extra read also keeps the caller's grants (viewerScopes)
@@ -662,5 +668,21 @@ describe("schedules and YouTube page wiring", () => {
       expect(text).toContain(norm(snippet));
     }
     expect(text).not.toContain("onChanged");
+  });
+});
+
+describe("single-request page loads wiring", () => {
+  const src = (rel: string) =>
+    readFileSync(fileURLToPath(new URL(`../../src/${rel}`, import.meta.url)), "utf8").replace(/\s+/g, " ");
+
+  it.each([
+    ["app/dashboard/layout.tsx", "loadGuildList({ setGuilds, setGuildsFailed, setLoadingGuilds });"],
+    ["app/dashboard/profile/page.tsx", "useEffect(() => { loadProfile({ setProfile, setSavedProfile, setLoading }); }, [attempt]);"],
+    ["app/dashboard/server/[guildId]/suggestions/page.tsx", "useEffect(() => { loadSuggestions({ guildId, setSuggestions, setError, setLoading }); }, [guildId, attempt]);"],
+    ["app/dashboard/server/[guildId]/leaderboard/page.tsx", "= useLeaderboardPage(guildId, loadServerLeaderboard);"],
+    ["app/leaderboard/[guildId]/page.tsx", "loadPublicLeaderboard({ ...options, setGuildName })"],
+    ["lib/use-leaderboard-page.ts", "useEffect( () => load({ guildId, page, setEntries, setHasMore, setError, setLoading, setPageLoading }), [load, guildId, page, attempt], );"],
+  ])("%s passes its own setters", (file, call) => {
+    expect(src(file)).toContain(call);
   });
 });

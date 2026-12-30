@@ -6,7 +6,7 @@ import { ErrorCode } from "../../src/types/errors.js";
 import { XpService } from "../../src/services/xp.service.js";
 import { XpArchiveService } from "../../src/services/xp-archive.service.js";
 import type { XpArchiveRepository } from "../../src/repositories/xp-archive.repository.js";
-import type { XpRepository } from "../../src/repositories/xp.repository.js";
+import type { XpRepository, XpRow } from "../../src/repositories/xp.repository.js";
 
 // Pins every /xp-admin subcommand: replies, the order of XP flushes, snapshots and archive writes, and log lines.
 // The XP service is real (over a fake XpRepository) so the reset-all and restore flows act on real in-memory data.
@@ -48,9 +48,10 @@ async function setup(o: Setup) {
   const upserts: unknown[][] = [];
   let upsertError: Error | undefined;
   const failNextUpserts: Error[] = [];
-  const xpRepo = {
-    findAll: vi.fn(async () =>
-      (o.seed ?? []).map((s) => ({
+  const table = new Map(
+    (o.seed ?? []).map((s): [string, XpRow] => [
+      `${s.guildId}:${s.discordId}`,
+      {
         guildId: s.guildId,
         discordId: s.discordId,
         totalXp: s.totalXp,
@@ -58,13 +59,19 @@ async function setup(o: Setup) {
         messageCount: 3,
         xpMessageCount: 2,
         lastMessageAt: new Date(1_000),
-      })),
-    ),
-    batchUpsert: vi.fn(async (rows: unknown[]) => {
+      },
+    ]),
+  );
+  const xpRepo = {
+    findAll: vi.fn(async (guildId?: string) => [...table.values()].filter((r) => guildId === undefined || r.guildId === guildId)),
+    // Stores the rows as given, which is what "replace" does. No test here adds XP and reads it back
+    batchUpsert: vi.fn(async (rows: XpRow[]) => {
       calls.push(`batchUpsert:${rows.length}`);
       const err = failNextUpserts.shift() ?? upsertError;
       if (err) throw err;
       upserts.push(rows);
+      for (const r of rows) table.set(`${r.guildId}:${r.discordId}`, r);
+      return [] as XpRow[];
     }),
   };
   const xpLogger = { info: vi.fn(), warn: vi.fn(), debug: vi.fn(), error: vi.fn() };
@@ -368,19 +375,26 @@ describe("/xp-admin reset-all", () => {
     expect((err.obj as { err: Error }).err.message).toBe("db down");
   });
 
-  it("does nothing on the second flush when another flush is running (latent, kept)", async () => {
+  it("writes the zeros even when another flush is running", async () => {
     const s = await setup({ sub: "reset-all", strings, admin: true, seed: SEED });
-    // Simulate a periodic flush starting while the reset runs: the command's own flush is then skipped
+    // Simulate a periodic flush that starts while the reset runs and is still writing when the zeros are set
+    let finishOther!: () => void;
     const zeroAll = s.xp.resetAllInMemory as unknown as { getMockImplementation: () => (g: string) => number };
     const orig = zeroAll.getMockImplementation();
+    s.archiveRepo.create.mockImplementationOnce(async () => {
+      s.xp.processMessage("g2", "c", { xpMin: 1, xpMax: 1, xpCooldownSeconds: 0 });
+      s.xpRepo.batchUpsert.mockImplementationOnce(() => new Promise<XpRow[]>((resolve) => (finishOther = () => resolve([]))));
+      void s.xp.flush();
+      await new Promise((r) => setImmediate(r));
+      return { id: "arch-1" } as never;
+    });
     vi.mocked(s.xp.resetAllInMemory).mockImplementation((g: string) => {
-      (s.xp as unknown as { isFlushing: boolean }).isFlushing = true;
+      setImmediate(finishOther);
       return orig(g);
     });
     await s.run();
-    expect(s.upserts).toEqual([]);
-    expect(s.xpLogger.warn).toHaveBeenCalledWith("Flush already in progress, skipping");
-    expect(s.xp.getStats().dirtyEntries).toBe(2);
+    expect(s.upserts).toEqual([[expect.objectContaining({ discordId: "a", totalXp: 0 }), expect.objectContaining({ discordId: "b", totalXp: 0 })]]);
+    expect(s.xp.getStats().dirtyEntries).toBe(0);
     expect(s.reply().text).toContain("**XP Reset Complete**");
   });
 
@@ -480,7 +494,7 @@ describe("/xp-admin restore", () => {
       "create",
       "rehydrateGuild",
       "flush",
-      "batchUpsert:2",
+      "batchUpsert:3",
       "markRestored",
       "editReply",
     ]);
@@ -502,7 +516,9 @@ describe("/xp-admin restore", () => {
     expect(s.xp.getRank("g1", "b")!.totalXp).toBe(0);
     expect(s.xp.getRank("g1", "z")!.totalXp).toBe(10);
     expect(s.reply()).toEqual({
-      text: `**XP Restored**\n\nRestored **2** users with **123,456** total XP from archive \`${ARCHIVE_ID.slice(0, 8)}...\`.`,
+      text:
+        `**XP Restored**\n\nRestored **2** users with **123,456** total XP from archive \`${ARCHIVE_ID.slice(0, 8)}...\`.\n` +
+        "The XP it replaced was archived as `arch-1-0000-0000`. Restore that ID to undo.",
       color: GREEN,
     });
     expect(s.childBindings).toEqual([{ command: "xp-admin", sub: "restore", guildId: "g1", archiveId: ARCHIVE_ID }]);
@@ -583,6 +599,14 @@ describe("/xp-admin archives", () => {
     expect(s.reply()).toEqual({ text: "Guild not available.", color: RED });
   });
 
+  it("fits ten archives with long names in one embed", async () => {
+    const ten = Array.from({ length: 10 }, (_, i) => ({ ...rows[0]!, archivedBy: `1234567890123456789${i}`, userCount: 999_999, totalXpSum: 2_147_483_647 }));
+    const members = new Map(ten.map((a) => [a.archivedBy, { displayName: "W".repeat(32) }]));
+    const s = await setup({ sub: "archives", archives: ten, guild: { members: { fetch: vi.fn(async () => members) } } });
+    await s.run();
+    expect(s.reply().text.length).toBeLessThanOrEqual(4096);
+  });
+
   it("lists archives with archiver names when known", async () => {
     const fetch = vi.fn(async () => new Map([["u1", { displayName: "Alice" }]]));
     const s = await setup({ sub: "archives", archives: rows, guild: { members: { fetch } } });
@@ -593,8 +617,8 @@ describe("/xp-admin archives", () => {
     expect(s.reply()).toEqual({
       text:
         "**XP Archives**\n\n" +
-        `\`aaaaaaaa...\` — ${date1} — 3 users, 12,345 XP — <@u1> (Alice) ✅ restored\n` +
-        `\`bbbbbbbb...\` — ${date2} — 0 users, 0 XP — <@u2>`,
+        `\`aaaaaaaa-1111-4111-8111-111111111111\` — ${date1} — 3 users, 12,345 XP — <@u1> (Alice) ✅ restored\n` +
+        `\`bbbbbbbb-2222-4222-8222-222222222222\` — ${date2} — 0 users, 0 XP — <@u2>`,
       color: YELLOW,
     });
   });

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { EmbedBuilder, type Client } from "discord.js";
 import type { Logger } from "pino";
 import { LoggingService } from "../../src/services/logging.service.js";
@@ -110,5 +110,52 @@ describe("LoggingService.sendLogEmbed", () => {
 
     expect(send).toHaveBeenCalledTimes(1);
     expect(logger.warn).not.toHaveBeenCalled();
+  });
+});
+
+describe("LoggingService.sendPostFailure", () => {
+  const on = { isLoggingEnabled: true, logChannelId: "log1", logEvents: [] };
+  afterEach(() => void vi.useRealTimers());
+
+  it("tells the log channel once a day per post and reason", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const { service, send, client, logger } = setup(on);
+    const report = (post: string, reason: string) => service.sendPostFailure("g1", post, `The message for ${post} was not sent.`, reason, client, logger);
+
+    await report("s1", "No permission.");
+    await report("s1", "No permission.");
+    expect(send).toHaveBeenCalledTimes(1);
+    const embed = (send.mock.calls[0]![0] as { embeds: EmbedBuilder[] }).embeds[0]!.toJSON();
+    expect(embed.title).toBe("Post Not Sent");
+    expect(embed.description).toBe("The message for s1 was not sent. No permission.");
+    expect(embed.footer!.text).toBe("You get this notice at most once a day for the same problem.");
+
+    await report("s2", "No permission.");
+    await report("s1", "The channel is gone.");
+    expect(send).toHaveBeenCalledTimes(3);
+    vi.setSystemTime(Date.now() + 24 * 60 * 60 * 1000 + 1);
+    await report("s1", "No permission.");
+    expect(send).toHaveBeenCalledTimes(4);
+  });
+
+  it("stays quiet when logging is off or has no channel, and reports once it is on", async () => {
+    const settings = { ...on, isLoggingEnabled: false };
+    const { service, send, client, logger } = setup(settings);
+    await service.sendPostFailure("g1", "s1", "Not sent.", "Why.", client, logger);
+    expect(send).not.toHaveBeenCalled();
+    settings.isLoggingEnabled = true;
+    await service.sendPostFailure("g1", "s1", "Not sent.", "Why.", client, logger);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("never throws, and tries again when the notice itself wasn't sent", async () => {
+    const { service, send, client, logger } = setup(on, new Error("Missing Access"));
+    await service.sendPostFailure("g1", "s1", "Not sent.", "Why.", client, logger);
+    await service.sendPostFailure("g1", "s1", "Not sent.", "Why.", client, logger);
+    expect(send).toHaveBeenCalledTimes(2);
+
+    const guildService = { getSettings: vi.fn().mockRejectedValue(new Error("db down")) };
+    await new LoggingService(guildService as unknown as GuildService).sendPostFailure("g1", "s1", "Not sent.", "Why.", client, logger);
+    expect(logger.warn).toHaveBeenLastCalledWith({ err: expect.any(Error), guildId: "g1" }, "Failed to report a post that wasn't sent");
   });
 });

@@ -1,5 +1,6 @@
+import { useId } from "react";
 import { LOG_EVENTS, type LogEventType } from "@dragonbot/db/contracts";
-import { Switch } from "./toggle";
+import { Switch } from "@/components/ui/toggle";
 
 /** A readable name and one line for each log event key. */
 const EVENT_TEXT: Record<LogEventType, { label: string; description: string }> = {
@@ -16,6 +17,8 @@ const EVENT_TEXT: Record<LogEventType, { label: string; description: string }> =
 
 /** One switch per log event, in LOG_EVENTS order. */
 export function EventPicker({ selected, onChange }: { selected: string[]; onChange: (v: string[]) => void }) {
+  const id = useId();
+
   function toggle(opt: string, on: boolean) {
     if (!on) onChange(selected.filter((s) => s !== opt));
     else if (!selected.includes(opt)) onChange([...selected, opt]);
@@ -27,9 +30,9 @@ export function EventPicker({ selected, onChange }: { selected: string[]; onChan
         <div key={opt} className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg bg-dc-input border border-dc-border">
           <div className="min-w-0">
             <p className="text-sm text-dc-text-primary">{EVENT_TEXT[opt].label}</p>
-            <p className="text-xs text-dc-text-muted truncate">{EVENT_TEXT[opt].description}</p>
+            <p id={`${id}-${opt}`} className="text-xs text-dc-text-muted">{EVENT_TEXT[opt].description}</p>
           </div>
-          <Switch checked={selected.includes(opt)} onChange={(v) => toggle(opt, v)} label={EVENT_TEXT[opt].label} />
+          <Switch checked={selected.includes(opt)} onChange={(v) => toggle(opt, v)} label={EVENT_TEXT[opt].label} describedBy={`${id}-${opt}`} />
         </div>
       ))}
     </div>

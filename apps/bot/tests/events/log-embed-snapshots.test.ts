@@ -62,6 +62,7 @@ describe("log-channel embeds", () => {
         user: { markBanned: vi.fn(async () => undefined) },
         logging,
         moderation: { syncBan: vi.fn(async () => 0) },
+        guildAdmin: { removeDeparted: vi.fn(async () => undefined) },
       },
     } as unknown as BotContext;
 
@@ -97,7 +98,8 @@ describe("log-channel embeds", () => {
       client: { user: { id: "bot-self", tag: "DragonBot#0001" } },
     } as unknown as GuildMember | PartialGuildMember;
     const honeypot = new HoneypotService();
-    const ctx = { logger: { child: () => ({}) }, services: { honeypot, logging } } as unknown as BotContext;
+    const guildAdmin = { removeDeparted: vi.fn(async () => undefined) };
+    const ctx = { logger: { child: () => ({}) }, services: { honeypot, logging, guildAdmin } } as unknown as BotContext;
     return { member, logging, honeypot, ctx };
   }
 

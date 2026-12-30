@@ -1,22 +1,43 @@
 import { NextResponse } from "next/server";
-import { requireGuildAccess, FEATURE_ROUTE_BODIES, invalidDataResponse } from "@/lib/route-guard";
+import { requireGuildAccess, FEATURE_ROUTE_BODIES, invalidDataResponse, parseJsonBody } from "@/lib/route-guard";
 import { eq, and } from "drizzle-orm";
 import { scheduledMessages } from "@dragonbot/db/schema";
 import { db } from "@/lib/db";
 import { z } from "zod";
 import { notifyBotReload } from "@/lib/bot-webhook";
-import { cronExpressionSchema, embedColorSchema, DISCORD_SNOWFLAKE_RE } from "@/lib/validators";
+import { cronExpressionSchema, embedColorSchema, timezoneSchema, DISCORD_SNOWFLAKE_RE, MESSAGE_TOO_LONG } from "@/lib/validators";
+import { EMBED_MESSAGE_MAX, PLAIN_MESSAGE_MAX } from "@/lib/text-limits";
 
 const updateSchema = z.object({
   channelId: z.string().regex(DISCORD_SNOWFLAKE_RE, "Invalid channel ID").optional(),
-  message: z.string().trim().max(4000).min(1).optional(),
+  message: z.string().trim().max(EMBED_MESSAGE_MAX).min(1).optional(),
   cronExpression: cronExpressionSchema.optional(),
-  timezone: z.string().max(50).optional(),
+  timezone: timezoneSchema.optional(),
   isEnabled: z.boolean().optional(),
   isEmbed: z.boolean().optional(),
   embedColor: embedColorSchema,
   embedTitle: z.string().trim().max(256).nullable().optional(),
 });
+
+/** Whether an update leaves a plain message that is too long to send. Reads the row only when the update alone can't tell. */
+async function leavesMessageTooLong(
+  guildId: string,
+  scheduleId: string,
+  { message, isEmbed }: z.infer<typeof updateSchema>,
+): Promise<boolean> {
+  if (isEmbed === true || (message !== undefined && message.length <= PLAIN_MESSAGE_MAX)) return false;
+  if (isEmbed === undefined && message === undefined) return false;
+  if (isEmbed === false && message !== undefined) return true;
+
+  const [stored] = await db
+    .select({ message: scheduledMessages.message, isEmbed: scheduledMessages.isEmbed })
+    .from(scheduledMessages)
+    .where(and(eq(scheduledMessages.id, scheduleId), eq(scheduledMessages.guildId, guildId)))
+    .limit(1);
+  // Without a row, the update answers 404
+  if (!stored) return false;
+  return !(isEmbed ?? stored.isEmbed) && (message ?? stored.message).length > PLAIN_MESSAGE_MAX;
+}
 
 export async function PATCH(
   request: Request,
@@ -26,10 +47,12 @@ export async function PATCH(
   if (!access.ok) return access.response;
   const { guildId, scheduleId } = access.params;
 
-  const body = await request.json();
-  const parsed = updateSchema.safeParse(body);
+  const parsed = await parseJsonBody(request, updateSchema);
   if (!parsed.success) {
     return invalidDataResponse(parsed.error.issues, { withCode: false });
+  }
+  if (await leavesMessageTooLong(guildId, scheduleId, parsed.data)) {
+    return invalidDataResponse([{ code: "custom", ...MESSAGE_TOO_LONG }], { withCode: false });
   }
 
   const rows = await db
