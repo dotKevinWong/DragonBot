@@ -29,11 +29,10 @@ const event: BotEvent<"guildMemberUpdate"> = {
     }
 
     // Role changes
-    if (oldMember.roles.cache.size !== newMember.roles.cache.size) {
+    const addedRoles = newMember.roles.cache.filter((r) => !oldMember.roles.cache.has(r.id));
+    const removedRoles = oldMember.roles.cache.filter((r) => !newMember.roles.cache.has(r.id));
+    if (addedRoles.size > 0 || removedRoles.size > 0) {
       if (await ctx.services.logging.shouldLog(guildId, "role_change")) {
-        const addedRoles = newMember.roles.cache.filter((r) => !oldMember.roles.cache.has(r.id));
-        const removedRoles = oldMember.roles.cache.filter((r) => !newMember.roles.cache.has(r.id));
-
         await logRoleChange(
           newMember,
           addedRoles.map((r) => r.id),

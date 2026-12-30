@@ -49,6 +49,15 @@ function makeSettings(overrides: Partial<GuildSettings> = {}): GuildSettings {
     xpLevelupChannelId: null,
     xpExcludedChannelIds: [],
     xpExcludedRoleIds: ["200000000000000003"],
+    isLeaderboardPublic: true,
+    isReportsEnabled: false,
+    reportsChannelId: null,
+    isDeadlinesEnabled: false,
+    deadlinesChannelId: null,
+    deadlineCategories: ["registration", "term", "coop", "graduation"],
+    isEventsEnabled: false,
+    eventsChannelId: null,
+    eventsDay: 1,
     isBirthdayEnabled: false,
     birthdayChannelId: null,
     birthdayRoleId: null,
@@ -105,6 +114,10 @@ describe("settings panels", () => {
     const blind = renderPanel("verification", makeSettings(), false);
     expect(blind).toContain("Unknown role");
     expect(blind).toContain("200000000000000001");
+  });
+
+  it("says what an empty level-up channel means, as the bot treats it (message-create.flow.test.ts)", () => {
+    expect(renderPanel("xp", makeSettings(), true)).toContain("Leave empty to announce in the channel where the member levels up.");
   });
 
   it("lists excluded XP roles even when the role list did not load", () => {

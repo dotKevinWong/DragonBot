@@ -34,7 +34,6 @@ const mocks = vi.hoisted(() => ({
     state.log.push("perm");
     return state.member;
   }),
-  resolveDiscordUsers: vi.fn(async () => new Map()),
   getGuildIconUrl: vi.fn(async () => null),
 }));
 
@@ -43,7 +42,6 @@ vi.mock("@/lib/discord", () => ({
   checkGuildPermission: mocks.checkGuildPermission,
   getUserGuildPermissions: mocks.getUserGuildPermissions,
   isGuildMember: mocks.isGuildMember,
-  resolveDiscordUsers: mocks.resolveDiscordUsers,
   getGuildIconUrl: mocks.getGuildIconUrl,
 }));
 vi.mock("@/lib/bot-webhook", () => ({ notifyBotReload: vi.fn(async () => undefined) }));
@@ -94,11 +92,18 @@ function trackedParams(values: Record<string, string>): Promise<Record<string, s
   } as unknown as Promise<Record<string, string>>;
 }
 
+/** Bodies that are no JSON object. */
+const NOT_AN_OBJECT = [["an empty body", ""], ["text that isn't JSON", "{bad"], ["null", "null"], ["a list", "[]"]] as const;
+
 async function call(handler: unknown, method: string, params: Record<string, string>, body?: unknown) {
+  return callRaw(handler, method, params, body === undefined ? undefined : JSON.stringify(body));
+}
+
+async function callRaw(handler: unknown, method: string, params: Record<string, string>, body?: string) {
   const req = new Request(`http://localhost/api/server/${GUILD}`, {
     method,
     headers: { "content-type": "application/json" },
-    ...(body !== undefined && { body: JSON.stringify(body) }),
+    ...(body !== undefined && { body }),
   });
   const res = await (handler as Handler)(req, { params: trackedParams(params) });
   return { status: res.status, text: await res.text() };
@@ -246,6 +251,14 @@ describe("guild route preamble bodies and order (D1)", () => {
             text: inv.withCode ? '{"error":"Invalid data","code":"VALIDATION_ERROR"}' : '{"error":"Invalid data"}',
           });
         });
+
+        it.each(NOT_AN_OBJECT)("400 Invalid data for %s", async (_name, body) => {
+          vi.stubEnv("NODE_ENV", "production");
+          expect(await callRaw(r.handler, r.method, validParams(r), body)).toEqual({
+            status: 400,
+            text: inv.withCode ? '{"error":"Invalid data","code":"VALIDATION_ERROR"}' : '{"error":"Invalid data"}',
+          });
+        });
       }
     });
   }
@@ -283,6 +296,13 @@ describe("profile and guilds routes", () => {
     const res = await profile.PATCH(
       new Request("http://localhost/api/profile", { method: "PATCH", body: JSON.stringify({ birthMonth: 13 }) }),
     );
+    expect(res.status).toBe(400);
+    expect(await res.text()).toBe('{"error":"Invalid data","code":"VALIDATION_ERROR"}');
+  });
+
+  it.each(NOT_AN_OBJECT)("profile PATCH: 400 Invalid data for %s", async (_name, body) => {
+    vi.stubEnv("NODE_ENV", "production");
+    const res = await profile.PATCH(new Request("http://localhost/api/profile", { method: "PATCH", body }));
     expect(res.status).toBe(400);
     expect(await res.text()).toBe('{"error":"Invalid data","code":"VALIDATION_ERROR"}');
   });

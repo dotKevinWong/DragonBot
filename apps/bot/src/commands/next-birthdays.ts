@@ -3,11 +3,13 @@ import {
   EmbedBuilder,
   type ChatInputCommandInteraction,
 } from "discord.js";
+import { MONTH_NAMES } from "@dragonbot/db";
 import type { BotContext } from "../types/context.js";
 import type { BotCommand } from "../types/commands.js";
-import { MONTH_NAMES, nextBirthdayYear } from "../utils/birthday.js";
+import { birthdayInYear, nextBirthdayYear } from "../utils/birthday.js";
 import { errorEmbed } from "../utils/embeds.js";
 import { replyServerOnly } from "../utils/command-helpers.js";
+import { getAllMembers } from "../utils/guild-members.js";
 
 const command: BotCommand = {
   data: new SlashCommandBuilder()
@@ -27,8 +29,7 @@ const command: BotCommand = {
     }
 
     try {
-      // Fetch all guild members (cache may be incomplete)
-      const members = await interaction.guild.members.fetch();
+      const members = await getAllMembers(interaction.guild);
       const memberIds = [...members.keys()];
 
       const upcoming = await ctx.services.birthday.getUpcomingBirthdays(memberIds, 15);
@@ -51,10 +52,11 @@ const command: BotCommand = {
       for (const b of upcoming) {
         // The service counted daysUntil from its own clock read, so a birthday it found today stays this year here
         const year = b.daysUntil === 0 ? currentYear : nextBirthdayYear(b.month, b.day, now);
+        const { month, day } = birthdayInYear(b.month, b.day, year);
 
-        const monthName = MONTH_NAMES[b.month - 1] ?? "Unknown";
-        const dateLabel = `${monthName} ${String(b.day).padStart(2, "0")}, ${year}`;
-        const key = `${year}-${String(b.month).padStart(2, "0")}-${String(b.day).padStart(2, "0")}`;
+        const monthName = MONTH_NAMES[month - 1] ?? "Unknown";
+        const dateLabel = `${monthName} ${String(day).padStart(2, "0")}, ${year}`;
+        const key = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
         if (!groups.has(key)) {
           groups.set(key, { dateLabel, users: [] });

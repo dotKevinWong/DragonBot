@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { guilds } from "@dragonbot/db/schema";
 import { db } from "@/lib/db";
-import { getLeaderboardEntries } from "@/lib/leaderboard";
+import { getLeaderboardRows, toPublicEntry, withNames } from "@/lib/leaderboard";
 import { DISCORD_SNOWFLAKE_RE, parseLeaderboardPage } from "@/lib/validators";
 
 export async function GET(
@@ -20,20 +20,22 @@ export async function GET(
     return NextResponse.json({ error: "Invalid data" }, { status: 400 });
   }
 
-  const guildRows = await db
-    .select({ guildName: guilds.guildName })
-    .from(guilds)
-    .where(eq(guilds.guildId, guildId))
-    .limit(1);
+  const [[guild], rows] = await Promise.all([
+    db
+      .select({ guildName: guilds.guildName, isXpEnabled: guilds.isXpEnabled, isLeaderboardPublic: guilds.isLeaderboardPublic })
+      .from(guilds)
+      .where(eq(guilds.guildId, guildId))
+      .limit(1),
+    getLeaderboardRows(guildId, page),
+  ]);
 
-  if (guildRows.length === 0) {
+  // With XP off there is no leaderboard to show, as in Discord, and a private one gets the same answer. The names are looked up only past this check.
+  if (!guild?.isXpEnabled || !guild.isLeaderboardPublic) {
     return NextResponse.json({ error: "Guild not found" }, { status: 404 });
   }
 
-  const withUsers = await getLeaderboardEntries(guildId, page);
-
   return NextResponse.json({
-    guildName: guildRows[0]!.guildName,
-    entries: withUsers,
+    guildName: guild.guildName,
+    entries: (await withNames(rows)).map(toPublicEntry),
   });
 }

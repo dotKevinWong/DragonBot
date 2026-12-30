@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import type { ZodIssue } from "zod";
+import { ZodError, type ZodIssue, type ZodTypeAny, type z } from "zod";
 import { UUID_RE } from "@dragonbot/db/contracts";
 import { getAuthenticatedUser } from "./auth";
 import { checkGuildPermission } from "./discord";
@@ -53,7 +53,7 @@ export type GuardResult<P> =
  * The first two steps of every guild route, in this order:
  * 1. the session (401 when absent, invalid or revoked), before the params are read;
  * 2. the guildId must be a snowflake and each named param a UUID (one 404 for any).
- * Routes with their own permission step (settings PATCH, /discord) use this alone.
+ * The settings route, which needs the caller's list of scopes, uses this alone.
  */
 export async function authenticateGuildRequest<P extends { guildId: string }>(
   request: Request,
@@ -101,6 +101,23 @@ export async function requireGuildAccess<P extends { guildId: string }>(
   }
 
   return auth;
+}
+
+/**
+ * The request's JSON body, checked against `schema`: zod's safeParse result, so every route answers with its own 400.
+ * A body that isn't JSON fails the same way, with one issue that says so. Never throws.
+ */
+export async function parseJsonBody<S extends ZodTypeAny>(
+  request: Request,
+  schema: S,
+): Promise<z.SafeParseReturnType<z.input<S>, z.output<S>>> {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return { success: false, error: new ZodError([{ code: "custom", path: [], message: "The body isn't valid JSON" }]) };
+  }
+  return schema.safeParse(body);
 }
 
 /**

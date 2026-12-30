@@ -27,6 +27,8 @@ vi.stubGlobal("fetch", fetchMock);
 
 import { GET } from "@/app/api/server/[guildId]/discord/route";
 
+const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+
 async function call() {
   const res = await GET(new Request("http://localhost"), { params: Promise.resolve({ guildId: GUILD }) });
   return { status: res.status, body: await res.json() };
@@ -39,6 +41,7 @@ beforeEach(() => {
   state.channels = { status: 200, body: [] };
   state.roles = { status: 200, body: [] };
   fetchMock.mockClear();
+  errorLog.mockClear();
 });
 
 describe("/discord ordering and mapping", () => {
@@ -101,11 +104,16 @@ describe("/discord ordering and mapping", () => {
     state.channels = { status: 200, body: [ch("1", 1)] };
     state.roles = { status: 500, body: {} };
     expect((await call()).body).toEqual({ channels: [{ id: "1", name: "c1", type: "text" }], roles: [] });
+    expect(errorLog.mock.calls).toEqual([
+      [`[Discord channels lookup ${GUILD}] status 403`],
+      [`[Discord roles lookup ${GUILD}] status 500`],
+    ]);
   });
 
   it("a thrown fetch gives the 500 body", async () => {
     state.channels = "throw";
     expect(await call()).toEqual({ status: 500, body: { error: "Failed to fetch Discord data" } });
+    expect(errorLog.mock.calls).toEqual([[`[Discord channels and roles lookup ${GUILD}] Error: network`]]);
   });
 
   it("randomised: matches a reference stable sort", async () => {

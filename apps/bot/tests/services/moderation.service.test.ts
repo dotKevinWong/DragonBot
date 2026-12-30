@@ -1,18 +1,18 @@
 import { describe, it, expect, vi } from "vitest";
 import { DiscordAPIError, RESTJSONErrorCodes, type Client } from "discord.js";
 import type { Logger } from "pino";
-import { ModerationService } from "../../src/services/moderation.service.js";
+import { ModerationService, isBanSyncReason } from "../../src/services/moderation.service.js";
 import type { GuildService } from "../../src/services/guild.service.js";
 
 function apiError(code: number, message: string) {
   return new DiscordAPIError({ code, message }, code, 404, "GET", "/guilds/x", {});
 }
 
-function setup(fetchResults: Record<string, unknown>) {
+/** Ban sync is on in "source", unless sourceSyncs is false, and in every server in `fetchResults`. */
+function setup(fetchResults: Record<string, unknown>, sourceSyncs = true) {
+  const syncing = new Set([...(sourceSyncs ? ["source"] : []), ...Object.keys(fetchResults)]);
   const guildService = {
-    getAllBanSyncGuilds: vi.fn().mockResolvedValue(
-      Object.keys(fetchResults).map((guildId) => ({ guildId })),
-    ),
+    getAllBanSyncGuilds: vi.fn().mockResolvedValue([...syncing].map((guildId) => ({ guildId }))),
     disableBanSync: vi.fn().mockResolvedValue(null),
   };
   const ban = vi.fn().mockResolvedValue(undefined);
@@ -78,5 +78,30 @@ describe("ModerationService.syncBan", () => {
 
     expect(count).toBe(0);
     expect(ban).not.toHaveBeenCalled();
+  });
+
+  it("copies nothing from a server that has ban sync off", async () => {
+    const { service, client, logger, ban } = setup({ a: null, b: null }, false);
+
+    expect(await service.syncBan("user-1", "source", client, logger)).toBe(0);
+    expect(client.guilds.fetch).not.toHaveBeenCalled();
+    expect(ban).not.toHaveBeenCalled();
+  });
+
+  it("gives each copied ban a reason that isBanSyncReason recognises", async () => {
+    const { service, client, logger, ban } = setup({ a: null });
+
+    await service.syncBan("user-1", "source", client, logger);
+
+    expect(ban).toHaveBeenCalledWith("user-1", { reason: "Ban sync from guild source" });
+    expect(isBanSyncReason("Ban sync from guild source")).toBe(true);
+  });
+});
+
+describe("isBanSyncReason", () => {
+  it("matches only a reason that starts with the ban sync text", () => {
+    expect(isBanSyncReason("spam, see Ban sync from guild 1")).toBe(false);
+    expect(isBanSyncReason("spam")).toBe(false);
+    expect(isBanSyncReason(null)).toBe(false);
   });
 });

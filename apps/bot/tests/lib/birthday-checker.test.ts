@@ -3,7 +3,10 @@ import { Collection, type Client } from "discord.js";
 import type { Logger } from "pino";
 import { BirthdayChecker } from "../../src/lib/birthday-checker.js";
 import type { BirthdayService } from "../../src/services/birthday.service.js";
+import type { LoggingService } from "../../src/services/logging.service.js";
 import type { GuildService } from "../../src/services/guild.service.js";
+
+const fakeLogging = () => ({ sendPostFailure: vi.fn(async () => undefined) }) as unknown as LoggingService;
 
 /** Member u1 of server g1 has a birthday today. g1's birthday channel c1 resolves to a text channel in `channelGuildId`. */
 function setup(channelGuildId: string) {
@@ -31,6 +34,7 @@ function setup(channelGuildId: string) {
     client,
     birthdayService as unknown as BirthdayService,
     {} as GuildService,
+    fakeLogging(),
     logger,
   );
   return { checker, send, log, logger };
@@ -40,7 +44,7 @@ describe("BirthdayChecker.announceForGuild", () => {
   it("never announces in a birthday channel in another server", async () => {
     const { checker, send, log, logger } = setup("g2");
 
-    await checker["announceForGuild"]("g1", "c1", null, null, 10, 30, logger);
+    await checker["announceForGuild"]("g1", "c1", null, null, 2026, 10, 30, logger);
 
     expect(send).not.toHaveBeenCalled();
     expect(log.warn).toHaveBeenCalledWith(
@@ -50,12 +54,12 @@ describe("BirthdayChecker.announceForGuild", () => {
     expect(log.error).not.toHaveBeenCalled();
   });
 
-  it("announces in a birthday channel in the same server", async () => {
+  it("pings the birthday member, and the roles the template itself mentions, but not @everyone", async () => {
     const { checker, send, log, logger } = setup("g1");
 
-    await checker["announceForGuild"]("g1", "c1", null, null, 10, 30, logger);
+    await checker["announceForGuild"]("g1", "c1", null, "@everyone <@&55> {user}", 2026, 10, 30, logger);
 
-    expect(send).toHaveBeenCalledWith("Happy birthday <@u1>!");
+    expect(send).toHaveBeenCalledWith({ content: "Happy birthday <@u1>!", allowedMentions: { parse: [], roles: ["55"], users: ["u1"] } });
     expect(log.error).not.toHaveBeenCalled();
   });
 });
@@ -117,7 +121,7 @@ function setupCheck(guilds: CheckGuild[], birthdays: Array<{ discordId: string; 
         guildId: channelId.slice(2),
         isDMBased: () => false,
         isTextBased: () => true,
-        send: vi.fn(async (content: unknown) => {
+        send: vi.fn(async ({ content }: { content: string }) => {
           sends.push([channelId, content]);
           return {};
         }),
@@ -141,13 +145,16 @@ function setupCheck(guilds: CheckGuild[], birthdays: Array<{ discordId: string; 
   };
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), child: vi.fn() };
   log.child.mockReturnValue(log);
+  const logging = fakeLogging();
   const checker = new BirthdayChecker(
     client,
     birthdayService as unknown as BirthdayService,
     guildService as unknown as GuildService,
+    logging,
     log as unknown as Logger,
   );
-  return { checker, birthdayService, guildService, log, events, sends };
+  const channelFetch = (client as unknown as { channels: { fetch: ReturnType<typeof vi.fn> } }).channels.fetch;
+  return { checker, birthdayService, guildService, logging, log, events, sends, discordGuilds, channelFetch };
 }
 
 describe("BirthdayChecker.check", () => {
@@ -166,7 +173,7 @@ describe("BirthdayChecker.check", () => {
     await checker.check();
 
     expect(birthdayService.getTodaysBirthdays).toHaveBeenCalledTimes(1);
-    expect(birthdayService.getTodaysBirthdays).toHaveBeenCalledWith(6, 15);
+    expect(birthdayService.getTodaysBirthdays).toHaveBeenCalledWith(6, 15, 2026);
     expect(events).toEqual([
       "getTodaysBirthdays 6-15",
       "members.fetch g1",
@@ -199,12 +206,12 @@ describe("BirthdayChecker.check", () => {
     await checker.check();
 
     expect(birthdayService.getTodaysBirthdays.mock.calls).toEqual([
-      [6, 15],
-      [6, 16],
+      [6, 15, 2026],
+      [6, 16, 2026],
     ]);
   });
 
-  it("logs a failed read, still records the check, and retries the read for the next guild", async () => {
+  it("logs a failed read, leaves the day open for the next check, and retries the read for the next guild", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-06-15T15:00:00Z"));
     const { checker, birthdayService, guildService, log, sends } = setupCheck(
@@ -217,7 +224,7 @@ describe("BirthdayChecker.check", () => {
 
     expect(log.error).toHaveBeenCalledTimes(1);
     expect(log.error).toHaveBeenCalledWith({ err: expect.any(Error) }, "Failed to announce birthdays for guild");
-    expect(guildService.updateSettings).toHaveBeenCalledTimes(2);
+    expect(guildService.updateSettings.mock.calls.map(([guildId]) => guildId)).toEqual(["g2"]);
     expect(birthdayService.getTodaysBirthdays).toHaveBeenCalledTimes(2);
     expect(sends).toEqual([["c-g2", "Happy birthday <@u1>!"]]);
   });
@@ -253,5 +260,102 @@ describe("BirthdayChecker.check", () => {
       'updateSettings g1 {"lastBirthdayCheckDate":"6-15"}',
       'updateSettings g2 {"lastBirthdayCheckDate":"6-15"}',
     ]);
+  });
+
+  describe("when an announcement fails", () => {
+    const NOON = new Date("2026-06-15T16:00:00Z"); // in New York
+    const BOTH = [{ discordId: "u1", birthYear: null }, { discordId: "u2", birthYear: null }];
+
+    it("goes on with the other members, and announces only the missing one at the next check", async () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(NOON);
+      const { checker, guildService, logging, channelFetch, sends, log } = setupCheck([checkGuild("g1")], BOTH);
+      let isBroken = true;
+      channelFetch.mockImplementation(async (id: string) => ({
+        id, guildId: "g1", isDMBased: () => false, isTextBased: () => true,
+        send: async ({ content }: { content: string }) => {
+          if (isBroken && content.includes("u1")) throw new Error("discord down");
+          sends.push([id, content]);
+        },
+      }));
+
+      await checker.check();
+      expect(sends).toEqual([["c-g1", "Happy birthday <@u2>!"]]);
+      expect(guildService.updateSettings).not.toHaveBeenCalled();
+      expect(log.error).toHaveBeenCalledWith({ err: expect.any(Error), memberId: "u1" }, "Failed to announce a birthday");
+      expect(logging.sendPostFailure).toHaveBeenCalledTimes(1);
+      expect(logging.sendPostFailure).toHaveBeenCalledWith(
+        "g1", "birthdays", "Not every birthday of today was announced in <#c-g1>. DragonBot tries again within 4 hours, if it is still today.",
+        "Discord couldn't be reached, or refused the message.", expect.anything(), log,
+      );
+
+      isBroken = false;
+      await checker.check();
+      expect(sends.slice(1)).toEqual([["c-g1", "Happy birthday <@u1>!"]]);
+      expect(guildService.updateSettings).toHaveBeenCalledTimes(1);
+    });
+
+    it("tries again when the members or the channel can't be fetched", async () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(NOON);
+      const { checker, guildService, logging, discordGuilds, channelFetch, sends } = setupCheck([checkGuild("g1")], BOTH);
+      discordGuilds.get("g1")!.members.fetch.mockRejectedValueOnce(new Error("rate limited"));
+      await checker.check();
+      channelFetch.mockRejectedValueOnce(new Error("Missing Access"));
+      await checker.check();
+      expect(sends).toEqual([]);
+      expect(guildService.updateSettings).not.toHaveBeenCalled();
+      expect(logging.sendPostFailure).toHaveBeenCalledTimes(1); // for the channel; the members are Discord's trouble
+
+      await checker.check();
+      expect(sends).toHaveLength(2);
+      expect(guildService.updateSettings).toHaveBeenCalledTimes(1);
+    });
+
+    it("doesn't announce again when only recording the day failed", async () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(NOON);
+      const { checker, guildService, sends } = setupCheck([checkGuild("g1")], BOTH);
+      guildService.updateSettings.mockRejectedValueOnce(new Error("db down"));
+      await checker.check();
+      await checker.check();
+      expect(sends).toHaveLength(2);
+      expect(guildService.updateSettings).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it("takes yesterday's birthday role from a member who isn't cached yet, and leaves it on today's", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-06-15T16:00:00Z"));
+    const { checker, discordGuilds } = setupCheck([checkGuild("g1", { birthdayRoleId: "r1" })], [{ discordId: "u1", birthYear: null }]);
+    const members = discordGuilds.get("g1")!.members;
+    const holder = (id: string) => ({ id, roles: { cache: new Set(["r1"]), remove: vi.fn(async () => undefined), add: vi.fn(async () => undefined) } });
+    const [today, yesterday] = [holder("u1"), holder("u9")];
+    // After a restart the cache is empty until the members are requested
+    members.fetch.mockImplementation((async (options?: unknown) => {
+      if (options) return new Collection([["u1", today]]);
+      members.cache.set("u1", today).set("u9", yesterday);
+      return members.cache;
+    }) as never);
+
+    await checker.check();
+
+    expect(yesterday.roles.remove).toHaveBeenCalledWith("r1");
+    expect(today.roles.remove).not.toHaveBeenCalled();
+    expect(today.roles.add).toHaveBeenCalledWith("r1");
+  });
+
+  it("doesn't take the hour after midnight for 24 o'clock, as some Node versions write it", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-06-15T04:30:00Z")); // 0:30 in New York
+    const RealFormat = Intl.DateTimeFormat;
+    vi.spyOn(Intl, "DateTimeFormat").mockImplementation(function (locale?: string | string[], options?: Intl.DateTimeFormatOptions) {
+      const { hour12, ...rest } = options ?? {};
+      return new RealFormat(locale, hour12 === false ? { ...rest, hourCycle: "h24" } : options);
+    } as never);
+    const { checker, birthdayService } = setupCheck([checkGuild("g1")], [{ discordId: "u1", birthYear: null }]);
+    await checker.check();
+    vi.mocked(Intl.DateTimeFormat).mockRestore();
+    expect(birthdayService.getTodaysBirthdays).not.toHaveBeenCalled();
   });
 });

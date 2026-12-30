@@ -8,15 +8,11 @@ type AdminRow = { guildId: string; discordId: string; permissions: string[] };
 
 const state = vi.hoisted(() => ({
   rows: [] as AdminRow[],
-  discordAccess: false,
-}));
-
-const { checkGuildPermission } = vi.hoisted(() => ({
-  checkGuildPermission: vi.fn(async () => state.discordAccess),
+  hasManageServer: false,
+  isMember: true,
 }));
 
 vi.mock("@/lib/auth", () => ({ getAuthenticatedUser: vi.fn(async () => "111111111111111111") }));
-vi.mock("@/lib/discord", () => ({ checkGuildPermission }));
 vi.mock("@/lib/env", () => ({ env: { DISCORD_API_TOKEN: "test-token" } }));
 
 // A tiny fake of drizzle's select().from().where().limit() that evaluates the
@@ -53,10 +49,16 @@ vi.mock("@/lib/db", () => {
   };
 });
 
-vi.stubGlobal(
-  "fetch",
-  vi.fn(async () => new Response("[]", { status: 200, headers: { "content-type": "application/json" } })),
-);
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+const fetchMock = vi.fn(async (url: string) => {
+  const path = url.replace(`https://discord.com/api/v10/guilds/${GUILD}`, "");
+  if (path === "") return json({ owner_id: "9", icon: null, roles: [{ id: GUILD, permissions: state.hasManageServer ? "32" : "0" }] });
+  if (path === `/members/${USER}`) return state.isMember ? json({ user: { id: USER }, roles: [] }) : json({}, 404);
+  return json([]);
+});
+vi.stubGlobal("fetch", fetchMock);
+/** Whether the channels and roles were asked for. */
+const readServer = () => fetchMock.mock.calls.some(([url]) => /\/(channels|roles)$/.test(url));
 
 import { GET } from "@/app/api/server/[guildId]/discord/route";
 
@@ -68,16 +70,28 @@ function call() {
 
 beforeEach(() => {
   state.rows = [];
-  state.discordAccess = false;
-  checkGuildPermission.mockClear();
+  state.hasManageServer = false;
+  state.isMember = true;
+  fetchMock.mockClear();
 });
 
-describe("GET /api/server/[guildId]/discord access shortcut (B4)", () => {
+async function expectRefused() {
+  const res = await call();
+  expect(res.status).toBe(403);
+  expect(await res.json()).toEqual({ error: "Forbidden", code: "UNAUTHORIZED" });
+  expect(readServer()).toBe(false);
+}
+
+async function expectAllowed() {
+  const res = await call();
+  expect(res.status).toBe(200);
+  expect(await res.json()).toEqual({ channels: [], roles: [] });
+}
+
+describe("who may read GET /api/server/[guildId]/discord", () => {
   it("denies a guild_admins row with an empty permission list", async () => {
     state.rows = [{ guildId: GUILD, discordId: USER, permissions: [] }];
-    const res = await call();
-    expect(res.status).toBe(403);
-    expect(await res.json()).toEqual({ error: "Forbidden", code: "UNAUTHORIZED" });
+    await expectRefused();
   });
 
   it("accepts a manager of several guilds whose first row is another guild", async () => {
@@ -85,22 +99,29 @@ describe("GET /api/server/[guildId]/discord access shortcut (B4)", () => {
       { guildId: OTHER_GUILD, discordId: USER, permissions: ["welcome"] },
       { guildId: GUILD, discordId: USER, permissions: ["schedules"] },
     ];
-    const res = await call();
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ channels: [], roles: [] });
-    expect(checkGuildPermission).not.toHaveBeenCalled();
+    await expectAllowed();
   });
 
-  it("falls through to checkGuildPermission when there is no row", async () => {
-    state.discordAccess = true;
-    const res = await call();
-    expect(res.status).toBe(200);
-    expect(checkGuildPermission).toHaveBeenCalledWith(GUILD, USER);
+  it("denies a manager of another server, or someone else's row in this one", async () => {
+    state.rows = [
+      { guildId: OTHER_GUILD, discordId: USER, permissions: ["*"] },
+      { guildId: GUILD, discordId: "444444444444444444", permissions: ["*"] },
+    ];
+    await expectRefused();
   });
 
-  it("returns the unchanged 403 when the fallback also denies", async () => {
-    const res = await call();
-    expect(res.status).toBe(403);
-    expect(await res.json()).toEqual({ error: "Forbidden", code: "UNAUTHORIZED" });
+  it("denies a manager who isn't a member of the server", async () => {
+    state.rows = [{ guildId: GUILD, discordId: USER, permissions: ["*"] }];
+    state.isMember = false;
+    await expectRefused();
+  });
+
+  it("accepts a member with Manage Server and no row", async () => {
+    state.hasManageServer = true;
+    await expectAllowed();
+  });
+
+  it("denies a member with neither", async () => {
+    await expectRefused();
   });
 });

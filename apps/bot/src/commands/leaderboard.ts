@@ -3,7 +3,7 @@ import type { BotContext } from "../types/context.js";
 import type { BotCommand } from "../types/commands.js";
 import { errorEmbed } from "../utils/embeds.js";
 import { replyServerOnly } from "../utils/command-helpers.js";
-import { xpProgress } from "../utils/xp.js";
+import { progressBar, xpProgress } from "../utils/xp.js";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
@@ -62,9 +62,7 @@ const command: BotCommand = {
       const rank = entry.rank;
       const medal = rank <= 3 ? MEDALS[rank - 1] : `**${rank}**`;
       const progress = xpProgress(entry.totalXp, entry.level);
-      const barLen = 8;
-      const filled = Math.round((progress.current / Math.max(progress.required, 1)) * barLen);
-      const bar = "▰".repeat(filled) + "▱".repeat(barLen - filled);
+      const bar = progressBar(progress.current, progress.required, 8);
 
       return `${medal}\n**${entry.name}** | ${entry.messageCount.toLocaleString()} Messages (${entry.xpMessageCount.toLocaleString()} earned XP) | ${entry.totalXp.toLocaleString()} XP | Level ${entry.level}\n${bar} ${progress.current}/${progress.required} to Lvl ${entry.level + 1}`;
     });
@@ -86,15 +84,15 @@ const command: BotCommand = {
       .setFooter({ text: `${footerText} · Page ${requestedPage}/${totalPages}` })
       .setTimestamp();
 
-    const leaderboardUrl = `${ctx.config.WEBAPP_URL}/leaderboard/${interaction.guildId}`;
-    const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+    const webLink = new ActionRowBuilder<ButtonBuilder>().addComponents(
       new ButtonBuilder()
         .setLabel("View Full Leaderboard")
         .setStyle(ButtonStyle.Link)
-        .setURL(leaderboardUrl),
+        .setURL(`${ctx.config.WEBAPP_URL}/leaderboard/${interaction.guildId}`),
     );
 
-    await interaction.editReply({ embeds: [embed], components: [row] });
+    // The web page answers 404 when the leaderboard isn't public
+    await interaction.editReply({ embeds: [embed], components: guild.isLeaderboardPublic ? [webLink] : [] });
   },
 };
 

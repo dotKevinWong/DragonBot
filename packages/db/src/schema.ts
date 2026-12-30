@@ -10,6 +10,7 @@ import {
   index,
   jsonb,
 } from "drizzle-orm/pg-core";
+import { DEADLINE_CATEGORIES, REPORT_STATUSES } from "./contracts";
 import { HONEYPOT_ACTIONS, REPEAT_SPAM_DEFAULT_CHANNELS, REPEAT_SPAM_MATCH_MODES } from "./honeypot";
 
 export const users = pgTable("users", {
@@ -81,6 +82,10 @@ export const guilds = pgTable("guilds", {
   // Mod Notes
   modNotesChannelId: varchar("mod_notes_channel_id", { length: 20 }),
 
+  // Reports to moderators
+  isReportsEnabled: boolean("is_reports_enabled").notNull().default(false),
+  reportsChannelId: varchar("reports_channel_id", { length: 20 }),
+
   // Honeypot
   isHoneypotEnabled: boolean("is_honeypot_enabled").notNull().default(false),
   honeypotChannelId: varchar("honeypot_channel_id", { length: 20 }),
@@ -110,6 +115,18 @@ export const guilds = pgTable("guilds", {
   birthdayTimezone: text("birthday_timezone").notNull().default("America/New_York"),
   lastBirthdayCheckDate: text("last_birthday_check_date"),
 
+  // Academic deadlines
+  isDeadlinesEnabled: boolean("is_deadlines_enabled").notNull().default(false),
+  deadlinesChannelId: varchar("deadlines_channel_id", { length: 20 }),
+  deadlineCategories: text("deadline_categories", { enum: DEADLINE_CATEGORIES }).array().notNull().default([...DEADLINE_CATEGORIES]),
+  lastDeadlinesCheckDate: text("last_deadlines_check_date"), // bot-managed, YYYY-MM-DD in Eastern time
+
+  // Campus events
+  isEventsEnabled: boolean("is_events_enabled").notNull().default(false),
+  eventsChannelId: varchar("events_channel_id", { length: 20 }),
+  eventsDay: integer("events_day").notNull().default(1), // 0 is Sunday
+  lastEventsPostDate: text("last_events_post_date"), // bot-managed, YYYY-MM-DD in Eastern time
+
   // YouTube Notifications
   isYoutubeEnabled: boolean("is_youtube_enabled").notNull().default(false),
 
@@ -121,6 +138,7 @@ export const guilds = pgTable("guilds", {
   xpLevelupChannelId: varchar("xp_levelup_channel_id", { length: 20 }),
   xpExcludedChannelIds: text("xp_excluded_channel_ids").array().notNull().default([]),
   xpExcludedRoleIds: text("xp_excluded_role_ids").array().notNull().default([]),
+  isLeaderboardPublic: boolean("is_leaderboard_public").notNull().default(true),
 
   // Meta
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -269,4 +287,39 @@ export const xpArchives = pgTable("xp_archives", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [
   index("xp_archives_guild_idx").on(table.guildId),
+]);
+
+/**
+ * Messages that members reported to a server's staff. IDs only: the reported text and the reporter's note are in the
+ * staff post alone, so deleting that post deletes them. The bot deletes rows after REPORT_RETENTION_DAYS.
+ */
+export const reports = pgTable("reports", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  guildId: varchar("guild_id", { length: 20 }).notNull(),
+  reporterId: varchar("reporter_id", { length: 20 }).notNull(),
+  reportedUserId: varchar("reported_user_id", { length: 20 }).notNull(),
+  channelId: varchar("channel_id", { length: 20 }).notNull(),
+  messageId: varchar("message_id", { length: 20 }).notNull(),
+  status: text("status", { enum: REPORT_STATUSES }).notNull().default("open"),
+  handledBy: varchar("handled_by", { length: 20 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (table) => [
+  unique("reports_message_reporter_unique").on(table.guildId, table.messageId, table.reporterId),
+  index("reports_created_idx").on(table.createdAt),
+]);
+
+/** Drexel's academic calendar as the bot last read it. The bot replaces a source page's rows as a whole. */
+export const academicDates = pgTable("academic_dates", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  sourceUrl: text("source_url").notNull(),
+  term: text("term").notNull(),
+  startDate: varchar("start_date", { length: 10 }).notNull(), // YYYY-MM-DD
+  endDate: varchar("end_date", { length: 10 }).notNull(), // the start date again for a single day
+  partOfTerm: text("part_of_term").notNull(),
+  event: text("event").notNull(),
+  category: text("category", { enum: DEADLINE_CATEGORIES }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index("academic_dates_source_idx").on(table.sourceUrl),
 ]);

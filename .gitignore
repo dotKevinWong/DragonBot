@@ -5,6 +5,8 @@ node_modules/
 dist/
 .next/
 out/
+*.tsbuildinfo
+next-env.d.ts
 
 # Environment
 .env

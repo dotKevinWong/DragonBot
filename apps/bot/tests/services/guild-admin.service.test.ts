@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import type { Logger } from "pino";
 import { GuildAdminService } from "../../src/services/guild-admin.service.js";
 import type { GuildAdminRepository } from "../../src/repositories/guild-admin.repository.js";
 
@@ -96,5 +97,42 @@ describe("GuildAdminService cache", () => {
     await service.removeAdmin("g1", "u1");
     expect(await service.hasPermission("g1", "u1", "xp")).toBe(false);
     expect(repo.findByGuildAndUser).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("GuildAdminService.removeDeparted", () => {
+  const logger = () => ({ info: vi.fn(), error: vi.fn() });
+
+  it("removes the person's access to that server and forgets the cached answer", async () => {
+    const { service, repo } = setup({ permissions: ["logging"] });
+    expect(await service.hasPermission("g1", "u1", "logging")).toBe(true);
+    const log = logger();
+
+    await service.removeDeparted("g1", "u1", log as unknown as Logger);
+
+    expect(repo.remove.mock.calls).toEqual([["g1", "u1"]]);
+    expect(log.info).toHaveBeenCalledWith({ guildId: "g1", userId: "u1" }, "Removed the manager access of a departed member");
+    repo.findByGuildAndUser.mockResolvedValue(null);
+    expect(await service.hasPermission("g1", "u1", "logging")).toBe(false);
+  });
+
+  it("says nothing for someone who had no access", async () => {
+    const { service, repo } = setup(null);
+    repo.remove.mockResolvedValue(false);
+    const log = logger();
+    await service.removeDeparted("g1", "u1", log as unknown as Logger);
+    expect(log.info).not.toHaveBeenCalled();
+  });
+
+  it("logs a database failure instead of throwing", async () => {
+    const { service, repo } = setup(null);
+    const err = new Error("database down");
+    repo.remove.mockRejectedValue(err);
+    const log = logger();
+    await service.removeDeparted("g1", "u1", log as unknown as Logger);
+    expect(log.error).toHaveBeenCalledWith(
+      { err, guildId: "g1", userId: "u1" },
+      "Failed to remove the manager access of a departed member",
+    );
   });
 });

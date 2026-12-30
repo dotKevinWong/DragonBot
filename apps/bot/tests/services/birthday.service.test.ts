@@ -48,10 +48,12 @@ describe("BirthdayService.getUpcomingBirthdays", () => {
     ]);
   });
 
-  it("rolls Feb 29 to Mar 1 in a non-leap year", async () => {
+  it("counts to Feb 28 for Feb 29 in a non-leap year", async () => {
     const service = setup([b("leap", 2, 29)]);
-    at(2027, 1, 28); // Feb 28, 2027
+    at(2027, 1, 27); // Feb 27, 2027
     expect((await service.getUpcomingBirthdays(["leap"], 15))[0]!.daysUntil).toBe(1);
+    at(2027, 1, 28);
+    expect((await service.getUpcomingBirthdays(["leap"], 15))[0]!.daysUntil).toBe(0);
     at(2027, 2, 1); // Mar 1, 2027: next is Feb 29, 2028
     expect((await service.getUpcomingBirthdays(["leap"], 15))[0]!.daysUntil).toBe(365);
   });
@@ -73,6 +75,20 @@ describe("BirthdayService.getUpcomingBirthdays", () => {
       "far",
     ]);
     expect((await service.getUpcomingBirthdays(members, 2)).map((r) => r.discordId)).toEqual(["near", "tieB"]);
+  });
+});
+
+describe("BirthdayService.getTodaysBirthdays", () => {
+  const rows = [b("a", 2, 28), b("leap", 2, 29), b("c", 3, 1)];
+  const repo = { getBirthdaysByDate: async (month: number, day: number) => rows.filter((r) => r.birthMonth === month && r.birthDay === day) };
+  const service = new BirthdayService(repo as unknown as BirthdayRepository);
+  const ids = async (month: number, day: number, year: number) => (await service.getTodaysBirthdays(month, day, year)).map((r) => r.discordId);
+
+  it("includes Feb 29 birthdays on Feb 28 of a non-leap year only", async () => {
+    expect(await ids(2, 28, 2027)).toEqual(["a", "leap"]);
+    expect(await ids(3, 1, 2027)).toEqual(["c"]);
+    expect(await ids(2, 28, 2028)).toEqual(["a"]);
+    expect(await ids(2, 29, 2028)).toEqual(["leap"]);
   });
 });
 

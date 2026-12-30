@@ -1,12 +1,106 @@
 import type { GuildSettings } from "./guild-settings";
 
+type SettingKey = Exclude<keyof GuildSettings, "guildId" | "guildName">;
+
+/** The settings a save can send, in the order it sends them. */
+const PLAIN_FIELDS: readonly SettingKey[] = [
+  "isVerificationSyncEnabled",
+  "isBanSyncEnabled",
+  "welcomeMessage",
+  "isWelcomeEnabled",
+  "dmWelcomeMessage",
+  "isDmWelcomeEnabled",
+  "isLoggingEnabled",
+  "logEvents",
+  "isIntroGateEnabled",
+  "introMinChars",
+  "introMinWords",
+  "introMinSubstantiveWords",
+  "introUniqueWordRatio",
+  "introMaxRepeatedCharPct",
+  "isSuggestionsEnabled",
+  "isAskEnabled",
+  "askSystemPrompt",
+  "offtopicImages",
+  "offtopicMessage",
+  "isXpEnabled",
+  "xpMin",
+  "xpMax",
+  "xpCooldownSeconds",
+  "xpExcludedChannelIds",
+  "xpExcludedRoleIds",
+  "isLeaderboardPublic",
+  "isReportsEnabled",
+  "isDeadlinesEnabled",
+  "deadlineCategories",
+  "isEventsEnabled",
+  "eventsDay",
+  "isBirthdayEnabled",
+  "birthdayMessage",
+  "birthdayTimezone",
+  "isHoneypotEnabled",
+  "honeypotAction",
+  "isRepeatSpamEnabled",
+  "repeatSpamChannelCount",
+  "repeatSpamMatchMode",
+];
+
+/** Role and channel IDs: sent after the others, and only when Discord's lists loaded, so a failed load can't clear them. */
+const DISCORD_ID_FIELDS: readonly SettingKey[] = [
+  "verificationRoleId",
+  "welcomeChannelId",
+  "logChannelId",
+  "introChannelId",
+  "introRoleId",
+  "modNotesChannelId",
+  "xpLevelupChannelId",
+  "birthdayChannelId",
+  "birthdayRoleId",
+  "honeypotChannelId",
+  "reportsChannelId",
+  "deadlinesChannelId",
+  "eventsChannelId",
+];
+
+/** Each on/off switch and the settings it turns on. All of them need the switch's own scope. */
+const FEATURE_FIELDS: Partial<Record<SettingKey, readonly SettingKey[]>> = {
+  isVerificationSyncEnabled: ["verificationRoleId"],
+  isWelcomeEnabled: ["welcomeChannelId", "welcomeMessage"],
+  isDmWelcomeEnabled: ["dmWelcomeMessage"],
+  isLoggingEnabled: ["logChannelId", "logEvents"],
+  isIntroGateEnabled: [
+    "introChannelId",
+    "introRoleId",
+    "introMinChars",
+    "introMinWords",
+    "introMinSubstantiveWords",
+    "introUniqueWordRatio",
+    "introMaxRepeatedCharPct",
+  ],
+  isHoneypotEnabled: ["honeypotChannelId", "honeypotAction"],
+  isRepeatSpamEnabled: ["repeatSpamChannelCount", "repeatSpamMatchMode"],
+  isAskEnabled: ["askSystemPrompt"],
+  isXpEnabled: ["xpMin", "xpMax", "xpCooldownSeconds", "xpLevelupChannelId", "xpExcludedChannelIds", "xpExcludedRoleIds"],
+  isReportsEnabled: ["reportsChannelId"],
+  isDeadlinesEnabled: ["deadlinesChannelId", "deadlineCategories"],
+  isEventsEnabled: ["eventsChannelId", "eventsDay"],
+  isBirthdayEnabled: ["birthdayChannelId", "birthdayRoleId", "birthdayMessage", "birthdayTimezone"],
+};
+
+/** Whether a setting differs from the saved one (lists by value). Everything differs from no saved settings. */
+export function settingChanged(settings: GuildSettings, saved: GuildSettings | null, key: keyof GuildSettings): boolean {
+  return JSON.stringify(settings[key]) !== JSON.stringify(saved?.[key]);
+}
+
 /**
- * The PATCH /api/server/[guildId] body the settings page sends on save.
- * The route checks a scope for every key in the body, so which keys are present matters as
- * much as their values: keep the key set and order unless the route is meant to change too.
+ * The PATCH /api/server/[guildId] body the settings page sends on save: the settings this tab changed.
+ * The route checks a scope for every key in the body, so a manager with one scope can save that scope's
+ * panel, and a tab loaded before another admin's change doesn't put the old values back.
+ * A save that turns a feature on also sends that feature's other settings, changed or not, so what gets
+ * turned on is what this tab shows.
  *
  * @param settings       the settings as edited in this tab
- * @param saved          the settings as last loaded or saved (null before the first load)
+ * @param saved          the settings as last loaded or saved (null before the first load: everything is sent)
  * @param hasDiscordData whether channels or roles loaded from Discord
  */
 export function buildSettingsPatch(
@@ -14,76 +108,14 @@ export function buildSettingsPatch(
   saved: GuildSettings | null,
   hasDiscordData: boolean,
 ): Record<string, unknown> {
-  // Always include non-Discord fields
-  const updateFields: Record<string, unknown> = {
-    isVerificationSyncEnabled: settings.isVerificationSyncEnabled,
-    isBanSyncEnabled: settings.isBanSyncEnabled,
-    welcomeMessage: settings.welcomeMessage,
-    isWelcomeEnabled: settings.isWelcomeEnabled,
-    dmWelcomeMessage: settings.dmWelcomeMessage,
-    isDmWelcomeEnabled: settings.isDmWelcomeEnabled,
-    isLoggingEnabled: settings.isLoggingEnabled,
-    logEvents: settings.logEvents,
-    isIntroGateEnabled: settings.isIntroGateEnabled,
-    introMinChars: settings.introMinChars,
-    introMinWords: settings.introMinWords,
-    introMinSubstantiveWords: settings.introMinSubstantiveWords,
-    introUniqueWordRatio: settings.introUniqueWordRatio,
-    introMaxRepeatedCharPct: settings.introMaxRepeatedCharPct,
-    isSuggestionsEnabled: settings.isSuggestionsEnabled,
-    isAskEnabled: settings.isAskEnabled,
-    askSystemPrompt: settings.askSystemPrompt,
-    offtopicImages: settings.offtopicImages,
-    offtopicMessage: settings.offtopicMessage,
-    isXpEnabled: settings.isXpEnabled,
-    xpMin: settings.xpMin,
-    xpMax: settings.xpMax,
-    xpCooldownSeconds: settings.xpCooldownSeconds,
-    xpExcludedChannelIds: settings.xpExcludedChannelIds,
-    xpExcludedRoleIds: settings.xpExcludedRoleIds,
-    isBirthdayEnabled: settings.isBirthdayEnabled,
-    birthdayMessage: settings.birthdayMessage,
-    birthdayTimezone: settings.birthdayTimezone,
-  };
-
-  // Send the honeypot fields only when this tab changed them, so a tab loaded before another admin's change
-  // can't turn the honeypot back on, or put back an old action or channel, on an unrelated save. A save that
-  // turns the honeypot on sends all three, so what gets armed is what this tab shows. The repeated-message
-  // check works the same way: its three fields go only when changed, and a save that turns it on sends all three.
-  const turnsHoneypotOn = settings.isHoneypotEnabled && !saved?.isHoneypotEnabled;
-  if (settings.isHoneypotEnabled !== saved?.isHoneypotEnabled) {
-    updateFields.isHoneypotEnabled = settings.isHoneypotEnabled;
-  }
-  if (turnsHoneypotOn || settings.honeypotAction !== saved?.honeypotAction) {
-    updateFields.honeypotAction = settings.honeypotAction;
-  }
-  const turnsRepeatSpamOn = settings.isRepeatSpamEnabled && !saved?.isRepeatSpamEnabled;
-  if (settings.isRepeatSpamEnabled !== saved?.isRepeatSpamEnabled) {
-    updateFields.isRepeatSpamEnabled = settings.isRepeatSpamEnabled;
-  }
-  if (turnsRepeatSpamOn || settings.repeatSpamChannelCount !== saved?.repeatSpamChannelCount) {
-    updateFields.repeatSpamChannelCount = settings.repeatSpamChannelCount;
-  }
-  if (turnsRepeatSpamOn || settings.repeatSpamMatchMode !== saved?.repeatSpamMatchMode) {
-    updateFields.repeatSpamMatchMode = settings.repeatSpamMatchMode;
+  const turnedOn = new Set<SettingKey>();
+  for (const [key, fields] of Object.entries(FEATURE_FIELDS) as [SettingKey, readonly SettingKey[]][]) {
+    if (settings[key] && !saved?.[key]) for (const field of fields) turnedOn.add(field);
   }
 
-  // Only include role/channel IDs if we successfully loaded Discord data
-  // (prevents overwriting with null when API was rate-limited)
-  if (hasDiscordData) {
-    updateFields.verificationRoleId = settings.verificationRoleId;
-    updateFields.welcomeChannelId = settings.welcomeChannelId;
-    updateFields.logChannelId = settings.logChannelId;
-    updateFields.introChannelId = settings.introChannelId;
-    updateFields.introRoleId = settings.introRoleId;
-    updateFields.modNotesChannelId = settings.modNotesChannelId;
-    updateFields.xpLevelupChannelId = settings.xpLevelupChannelId;
-    updateFields.birthdayChannelId = settings.birthdayChannelId;
-    updateFields.birthdayRoleId = settings.birthdayRoleId;
-    if (turnsHoneypotOn || settings.honeypotChannelId !== saved?.honeypotChannelId) {
-      updateFields.honeypotChannelId = settings.honeypotChannelId;
-    }
+  const patch: Record<string, unknown> = {};
+  for (const key of hasDiscordData ? [...PLAIN_FIELDS, ...DISCORD_ID_FIELDS] : PLAIN_FIELDS) {
+    if (turnedOn.has(key) || settingChanged(settings, saved, key)) patch[key] = settings[key];
   }
-
-  return updateFields;
+  return patch;
 }

@@ -1,6 +1,18 @@
 import { NextResponse } from "next/server";
-import { requireGuildAccess, FEATURE_ROUTE_BODIES } from "@/lib/route-guard";
+import { z } from "zod";
+import { requireGuildAccess, FEATURE_ROUTE_BODIES, parseJsonBody } from "@/lib/route-guard";
 import { YOUTUBE_CHANNEL_ID_RE } from "@dragonbot/db/contracts";
+
+/** The only hosts this route reads, compared exactly. A redirect to another one isn't followed. */
+const YOUTUBE_HOSTS = new Set(["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be", "www.youtu.be"]);
+const MAX_REDIRECTS = 5;
+/** For a lookup with all its redirects. */
+const TIMEOUT_MS = 10_000;
+/** The most read of a page. What comes after it is ignored. */
+const MAX_PAGE_BYTES = 5 * 1024 * 1024;
+const QUERY_MAX = 500;
+
+const resolveSchema = z.object({ query: z.string().trim().min(1).max(QUERY_MAX) });
 
 /**
  * Resolve a YouTube URL, @handle, or channel name to a channel ID + name.
@@ -13,14 +25,13 @@ export async function POST(
   const access = await requireGuildAccess(request, params, { bodies: FEATURE_ROUTE_BODIES, scope: "youtube" });
   if (!access.ok) return access.response;
 
-  const body = await request.json();
-  const query = (body.query as string)?.trim();
-  if (!query) {
-    return NextResponse.json({ error: "Query is required" }, { status: 400 });
+  const parsed = await parseJsonBody(request, resolveSchema);
+  if (!parsed.success) {
+    return NextResponse.json({ error: `Enter a channel URL, @handle or name of up to ${QUERY_MAX} characters.` }, { status: 400 });
   }
 
   try {
-    const result = await resolveYouTubeChannel(query);
+    const result = await resolveYouTubeChannel(parsed.data.query);
     if (!result) {
       return NextResponse.json({ error: "Could not find a YouTube channel. Try pasting the full channel URL." }, { status: 404 });
     }
@@ -38,50 +49,70 @@ interface ResolvedChannel {
 async function resolveYouTubeChannel(query: string): Promise<ResolvedChannel | null> {
   // Already a channel ID (UC + 22 chars)
   if (YOUTUBE_CHANNEL_ID_RE.test(query)) {
-    const name = await fetchChannelName(`https://www.youtube.com/channel/${query}`);
+    const name = await fetchChannelName(new URL(`https://www.youtube.com/channel/${query}`));
     return { channelId: query, channelName: name ?? query };
   }
 
-  // Full URL: validate it's a YouTube domain to prevent SSRF
-  let url: string | null = null;
-
-  if (query.startsWith("http://") || query.startsWith("https://")) {
-    try {
-      const parsed = new URL(query);
-      const host = parsed.hostname.toLowerCase();
-      if (!host.endsWith("youtube.com") && !host.endsWith("youtu.be") && host !== "youtube.com" && host !== "youtu.be") {
-        return null;
-      }
-      url = query;
-    } catch {
-      return null;
-    }
-  } else if (query.startsWith("youtube.com") || query.startsWith("www.youtube.com")) {
-    url = `https://${query}`;
-  } else if (query.startsWith("@")) {
-    url = `https://www.youtube.com/${encodeURIComponent(query)}`;
-  } else {
-    url = `https://www.youtube.com/@${encodeURIComponent(query)}`;
-  }
-
-  if (!url) return null;
-
-  return await fetchChannelMetadata(url);
+  const url = channelUrl(query);
+  return url && (await fetchChannelMetadata(url));
 }
 
-async function fetchChannelMetadata(url: string): Promise<ResolvedChannel | null> {
-  const res = await fetch(url, {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (compatible; DragonBot/1.0)",
-      "Accept-Language": "en-US,en;q=0.9",
-    },
-    redirect: "follow",
-    signal: AbortSignal.timeout(10_000),
-  });
+/** The page to read for a URL (with or without https://), an @handle or a name. Null for a URL that isn't YouTube's. */
+function channelUrl(query: string): URL | null {
+  if (/^https?:\/\//i.test(query)) return youTubeUrl(query.replace(/^http:/i, "https:"));
+  const isBareUrl = YOUTUBE_HOSTS.has(query.split(/[/?#]/, 1)[0]!.toLowerCase());
+  if (isBareUrl) return youTubeUrl(`https://${query}`);
+  return youTubeUrl(`https://www.youtube.com/${query.startsWith("@") ? "" : "@"}${encodeURIComponent(query)}`);
+}
 
-  if (!res.ok) return null;
+/** The URL if it is plain https on one of YouTube's hosts, with no port or user name; otherwise null. */
+function youTubeUrl(address: string, base?: URL): URL | null {
+  if (!URL.canParse(address, base)) return null;
+  const url = new URL(address, base);
+  const isAllowed = url.protocol === "https:" && YOUTUBE_HOSTS.has(url.hostname) && !url.port && !url.username && !url.password;
+  return isAllowed ? url : null;
+}
 
-  const html = await res.text();
+/** The page's HTML, up to MAX_PAGE_BYTES, or null when there is none. Each redirect is checked like the first address. */
+async function fetchPage(start: URL): Promise<string | null> {
+  const signal = AbortSignal.timeout(TIMEOUT_MS);
+  let url: URL | null = start;
+  for (let redirects = 0; url && redirects <= MAX_REDIRECTS; redirects++) {
+    const res: Response = await fetch(url.href, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; DragonBot/1.0)",
+        "Accept-Language": "en-US,en;q=0.9",
+      },
+      redirect: "manual",
+      signal,
+    });
+    if (res.ok) return readUpTo(res, MAX_PAGE_BYTES);
+
+    await res.body?.cancel();
+    const location = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+    url = location ? youTubeUrl(location, url) : null;
+  }
+  return null;
+}
+
+async function readUpTo(res: Response, maxBytes: number): Promise<string> {
+  if (!res.body) return "";
+  const decoder = new TextDecoder();
+  let text = "";
+  let bytes = 0;
+  // Leaving the loop early cancels the download
+  for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
+    const wanted = chunk.subarray(0, maxBytes - bytes);
+    text += decoder.decode(wanted, { stream: true });
+    bytes += wanted.length;
+    if (bytes >= maxBytes) break;
+  }
+  return text;
+}
+
+async function fetchChannelMetadata(url: URL): Promise<ResolvedChannel | null> {
+  const html = await fetchPage(url);
+  if (html === null) return null;
 
   // Extract channel ID from various meta patterns
   const channelId = extractChannelId(html);
@@ -93,7 +124,7 @@ async function fetchChannelMetadata(url: string): Promise<ResolvedChannel | null
   return { channelId, channelName };
 }
 
-async function fetchChannelName(url: string): Promise<string | null> {
+async function fetchChannelName(url: URL): Promise<string | null> {
   try {
     const result = await fetchChannelMetadata(url);
     return result?.channelName ?? null;

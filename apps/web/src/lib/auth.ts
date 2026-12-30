@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, lte, or } from "drizzle-orm";
 import { users } from "@dragonbot/db/schema";
 import { env } from "./env";
 import { db } from "./db";
@@ -12,11 +12,19 @@ interface JwtPayload {
 
 const COOKIE_NAME = "dragonbot_session";
 const JWT_EXPIRY_SECONDS = 24 * 60 * 60; // 24 hours
-const secret = new TextEncoder().encode(env.JWT_SECRET);
+
+let secret: Uint8Array | undefined;
+
+/** Read on first use and not on import, so `next build` needs no environment variables. */
+function getSecret(): Uint8Array {
+  secret ??= new TextEncoder().encode(env.JWT_SECRET);
+  return secret;
+}
 
 export async function verifyJwt(token: string): Promise<JwtPayload | null> {
+  const key = getSecret(); // outside the try: a missing secret is an error, not an invalid token
   try {
-    const { payload } = await jwtVerify(token, secret, {
+    const { payload } = await jwtVerify(token, key, {
       algorithms: ["HS256"],
     });
     const discordId = payload.discord_id as string | undefined;
@@ -37,7 +45,7 @@ export async function signJwt(discordId: string): Promise<string> {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${JWT_EXPIRY_SECONDS}s`)
-    .sign(secret);
+    .sign(getSecret());
 }
 
 /**
@@ -63,23 +71,20 @@ function readBearer(request: Request): string | null {
   return null;
 }
 
-/** Extract discord_id from the request — checks httpOnly cookie first, then Authorization header.
+/** The session a logout request carries: the httpOnly cookie first, then the Authorization header.
  *  Note: This does NOT check jwtInvalidBefore — call getAuthenticatedUser for protected routes.
- *  Unlike getJwtPayloadFromRequest, an invalid cookie falls through to the Bearer header (used by logout). */
-export async function getDiscordIdFromRequest(request: Request): Promise<string | null> {
+ *  Unlike getJwtPayloadFromRequest, an invalid cookie falls through to the Bearer header. */
+export async function getLogoutSession(request: Request): Promise<JwtPayload | null> {
   // 1. Check httpOnly cookie
   const sessionToken = readCookie(request, COOKIE_NAME);
   if (sessionToken) {
     const payload = await verifyJwt(sessionToken);
-    if (payload) return payload.discord_id;
+    if (payload) return payload;
   }
 
   // 2. Fallback to Authorization header (for backward compat)
   const bearer = readBearer(request);
-  if (bearer !== null) {
-    const payload = await verifyJwt(bearer);
-    return payload?.discord_id ?? null;
-  }
+  if (bearer !== null) return verifyJwt(bearer);
 
   return null;
 }
@@ -121,6 +126,23 @@ export async function getAuthenticatedUser(request: Request): Promise<string | n
   }
 
   return payload.discord_id;
+}
+
+/**
+ * Ends every session issued to this user so far, on all their devices, by moving users.jwt_invalid_before to now.
+ * Does nothing if `session` itself has already been ended, so an old session can't end a newer one.
+ */
+export async function endAllSessions(session: JwtPayload): Promise<void> {
+  const now = new Date();
+  await db
+    .update(users)
+    .set({ jwtInvalidBefore: now, updatedAt: now })
+    .where(
+      and(
+        eq(users.discordId, session.discord_id),
+        or(isNull(users.jwtInvalidBefore), lte(users.jwtInvalidBefore, new Date(session.iat * 1000))),
+      ),
+    );
 }
 
 /** Create Set-Cookie header value for the JWT */

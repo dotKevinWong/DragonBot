@@ -1,12 +1,13 @@
 import {
   SlashCommandBuilder,
   type ChatInputCommandInteraction,
-  PermissionFlagsBits,
 } from "discord.js";
 import type { BotContext } from "../types/context.js";
 import type { BotCommand } from "../types/commands.js";
+import { AppError, ErrorCode } from "../types/errors.js";
 import { successEmbed, errorEmbed } from "../utils/embeds.js";
 import { replyAppErrorOrFail, replyServerOnly } from "../utils/command-helpers.js";
+import { MAX_EMAIL_LENGTH } from "../utils/drexel-email.js";
 import { addVerificationRole } from "../utils/verification-role.js";
 
 const command: BotCommand = {
@@ -19,7 +20,11 @@ const command: BotCommand = {
         .setName("email")
         .setDescription("Start email verification")
         .addStringOption((opt) =>
-          opt.setName("email").setDescription("Your university email address").setRequired(true),
+          opt
+            .setName("email")
+            .setDescription("Your university email address")
+            .setRequired(true)
+            .setMaxLength(MAX_EMAIL_LENGTH),
         ),
     )
     .addSubcommand((sub) =>
@@ -51,13 +56,13 @@ const command: BotCommand = {
           interaction.user.id,
           email,
         );
-        log.info({ email }, "Verification initiated");
+        log.info("Verification initiated");
         await interaction.editReply({
           embeds: [successEmbed("Verification email sent! Check your inbox and use `/verify code` to complete verification.")],
         });
       } else if (sub === "code") {
         const code = interaction.options.getString("code", true);
-        const result = await ctx.services.verification.confirmVerification(
+        await ctx.services.verification.confirmVerification(
           interaction.guildId,
           interaction.user.id,
           code,
@@ -73,7 +78,7 @@ const command: BotCommand = {
           }
         }
 
-        log.info({ email: result.email }, "Verification confirmed");
+        log.info("Verification confirmed");
         await interaction.editReply({
           embeds: [successEmbed("You have been verified!")],
         });
@@ -97,6 +102,9 @@ const command: BotCommand = {
         });
       }
     } catch (err) {
+      if (err instanceof AppError && err.code === ErrorCode.EMAIL_SEND_FAILED) {
+        log.error({ err }, "Verification email failed");
+      }
       await replyAppErrorOrFail(interaction, err, () => log.error({ err }, "Unhandled error in /verify"));
     }
   },

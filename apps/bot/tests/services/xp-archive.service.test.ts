@@ -15,6 +15,7 @@ function setup(opts: { snapshot?: unknown[]; data?: unknown; found?: boolean; no
     flush: vi.fn(async () => {
       if (opts.flushError) throw opts.flushError;
     }),
+    refresh: vi.fn(async () => undefined),
     getGuildSnapshot: vi.fn(() => opts.snapshot ?? []),
     resetAllInMemory: vi.fn(() => 0),
     rehydrateGuild: vi.fn((_g: string, e: unknown[]) => e.length),
@@ -35,6 +36,23 @@ describe("XpArchiveService.resetAll", () => {
     const s = setup({ flushError: new Error("x") });
     expect(await s.service.resetAll("g1", "u1", null, s.log)).toEqual({ kind: "flush-failed" });
     expect(s.xp.getGuildSnapshot).not.toHaveBeenCalled();
+  });
+
+  it("takes in what is stored after its flush and before the snapshot", async () => {
+    const s = setup({ snapshot: [entry] });
+    await s.service.resetAll("g1", "u1", null, s.log);
+    expect(s.xp.refresh).toHaveBeenCalledWith("g1");
+    const order = (fn: { mock: { invocationCallOrder: number[] } }) => fn.mock.invocationCallOrder[0]!;
+    expect(order(s.xp.flush)).toBeLessThan(order(s.xp.refresh));
+    expect(order(s.xp.refresh)).toBeLessThan(order(s.xp.getGuildSnapshot));
+  });
+
+  it("stops without archiving or zeroing when the stored XP can't be read", async () => {
+    const s = setup({ snapshot: [entry] });
+    s.xp.refresh.mockRejectedValueOnce(new Error("db down"));
+    expect(await s.service.resetAll("g1", "u1", null, s.log)).toEqual({ kind: "flush-failed" });
+    expect(s.repo.create).not.toHaveBeenCalled();
+    expect(s.xp.resetAllInMemory).not.toHaveBeenCalled();
   });
 
   it("reports an empty server before checking the archive system", async () => {
@@ -75,9 +93,16 @@ describe("XpArchiveService.restore", () => {
 
   it("returns the restored count and the archive's stored XP total", async () => {
     const s = setup({ data: [entry, { ...entry, discordId: "b", totalXp: Number.NaN }] });
-    expect(await s.service.restore("g1", "u1", ID, s.log)).toEqual({ kind: "ok", restored: 2, archiveTotalXpSum: 777 });
+    expect(await s.service.restore("g1", "u1", ID, s.log)).toEqual({ kind: "ok", restored: 2, archiveTotalXpSum: 777, autoArchiveId: null });
     expect(s.repo.create).not.toHaveBeenCalled(); // empty current snapshot: no auto-archive
     expect(s.repo.markRestored).toHaveBeenCalledWith(ID);
+  });
+
+  it("takes in what is stored before the automatic archive", async () => {
+    const s = setup({ snapshot: [entry] });
+    expect(await s.service.restore("g1", "u1", ID, s.log)).toMatchObject({ kind: "ok", autoArchiveId: "new-archive" });
+    expect(s.xp.refresh).toHaveBeenCalledWith("g1");
+    expect(s.xp.refresh.mock.invocationCallOrder[0]!).toBeLessThan(s.xp.getGuildSnapshot.mock.invocationCallOrder[0]!);
   });
 
   it("lets a failing first flush propagate", async () => {

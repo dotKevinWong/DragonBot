@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { isGuildMember } from "@/lib/discord";
-import { getLeaderboardEntries } from "@/lib/leaderboard";
+import { getLeaderboardRows, withNames } from "@/lib/leaderboard";
 import { DISCORD_SNOWFLAKE_RE, parseLeaderboardPage } from "@/lib/validators";
 
 export async function GET(
@@ -30,7 +30,5 @@ export async function GET(
     return NextResponse.json({ error: "Forbidden", code: "FORBIDDEN" }, { status: 403 });
   }
 
-  const withUsers = await getLeaderboardEntries(guildId, page);
-
-  return NextResponse.json(withUsers);
+  return NextResponse.json(await withNames(await getLeaderboardRows(guildId, page)));
 }

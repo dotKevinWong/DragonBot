@@ -34,9 +34,9 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // Stricter rate limit for auth (10/min)
+  // Stricter limit for signing in: 10 a minute, each of two requests (whose link it is, then the sign-in)
   if (path === "/api/auth" && request.method === "POST") {
-    if (isRateLimited(`auth:${ip}`, 10, 60_000)) {
+    if (isRateLimited(`auth:${ip}`, 20, 60_000)) {
       return NextResponse.json(
         { error: "Too many requests. Try again later.", code: "RATE_LIMITED" },
         { status: 429 },

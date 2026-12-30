@@ -1,5 +1,5 @@
 import { EmbedBuilder, type APIEmbedField, type Message, type PartialMessage } from "discord.js";
-import { messageIdBlockField, userAuthorOrUnknown } from "./log-embeds.js";
+import { idBlockField, messageIdBlockField, userAuthor, userAuthorOrUnknown } from "./log-embeds.js";
 
 /**
  * Content text for a deleted message DragonBot never cached. Discord's delete event carries only IDs, so the content
@@ -47,10 +47,7 @@ export function buildMessageDeletedEmbed(
 export function buildRepeatSpamEmbed(message: Message<true>, channelIds: string[], actionText: string): EmbedBuilder {
   return new EmbedBuilder()
     .setColor(0xff0000)
-    .setAuthor({
-      name: message.author.tag,
-      iconURL: message.author.displayAvatarURL(),
-    })
+    .setAuthor(userAuthor(message.author))
     .setTitle("Repeated Messages (Honeypot)")
     .setDescription(`Posted the same message in ${channelIds.length} channels.`)
     .addFields(
@@ -58,17 +55,8 @@ export function buildRepeatSpamEmbed(message: Message<true>, channelIds: string[
       { name: "Channels", value: channelIds.map((id) => `<#${id}>`).join(", ").slice(0, 1024) },
       { name: "Content", value: message.content.slice(0, 1024) || "*Empty*" },
       { name: "Honeypot Action", value: actionText },
-      {
-        name: "ID",
-        value: [
-          "```js",
-          `User: ${message.author.id}`,
-          `Message: ${message.id}`,
-          `Guild: ${message.guildId}`,
-          "",
-          "```",
-        ].join("\n"),
-      },
+      // The empty last line keeps the blank line before the closing fence
+      idBlockField([`User: ${message.author.id}`, `Message: ${message.id}`, `Guild: ${message.guildId}`, ""]),
     )
     .setTimestamp();
 }

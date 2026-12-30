@@ -1,9 +1,11 @@
-import type { Client } from "discord.js";
+import { escapeMarkdown, type Client } from "discord.js";
 import type { Logger } from "pino";
 import type { YouTubeService } from "../services/youtube.service.js";
+import type { LoggingService } from "../services/logging.service.js";
 import type { YouTubeRepository } from "../repositories/youtube.repository.js";
-import type { GuildService } from "../services/guild.service.js";
+import { CHANNEL_GONE, postFailureReason } from "../utils/discord-errors.js";
 import { fetchGuildTextChannel } from "../utils/guild-channel.js";
+import { templateMentions } from "../utils/mentions.js";
 
 /** Max videos announced per subscription per check, so a long outage can't flood a channel. */
 const MAX_ANNOUNCEMENTS_PER_CHECK = 5;
@@ -21,7 +23,7 @@ export class YouTubeChecker {
     private client: Client,
     private youtubeService: YouTubeService,
     private youtubeRepo: YouTubeRepository,
-    private guildService: GuildService,
+    private loggingService: LoggingService,
     private logger: Logger,
   ) {}
 
@@ -102,7 +104,16 @@ export class YouTubeChecker {
           .reverse();
 
         for (const video of newVideos) {
-          await this.announce(sub.guildId, sub.notifyChannelId, video, sub.customMessage, log);
+          const reason = await this.announce(sub.guildId, sub.notifyChannelId, video, sub.customMessage, log);
+          if (reason === null) continue;
+          await this.loggingService.sendPostFailure(
+            sub.guildId,
+            `youtube:${sub.id}`,
+            `A new video of **${escapeMarkdown(sub.youtubeChannelName ?? video.author)}** was not announced in <#${sub.notifyChannelId}>.`,
+            reason,
+            this.client,
+            log,
+          );
         }
       } catch (err) {
         log.error(
@@ -113,27 +124,34 @@ export class YouTubeChecker {
     }
   }
 
+  /** Posts one video. Returns null once it is posted, or why it wasn't, for the server's staff. Never throws. */
   private async announce(
     guildId: string,
     channelId: string,
     video: Parameters<YouTubeService["buildNotificationMessage"]>[0],
     customMessage: string | null,
     log: Logger,
-  ): Promise<void> {
-    const channel = await fetchGuildTextChannel(this.client, guildId, channelId, log).catch(() => null);
-    if (!channel) {
-      log.warn({ guildId, channelId }, "YouTube notify channel not found or not text-based");
-      return;
+  ): Promise<string | null> {
+    try {
+      const channel = await fetchGuildTextChannel(this.client, guildId, channelId, log);
+      if (!channel) {
+        log.warn({ guildId, channelId }, "YouTube notify channel not found or not text-based");
+        return CHANNEL_GONE;
+      }
+
+      const message = this.youtubeService.buildNotificationMessage(video, customMessage);
+
+      // Send as plain text so Discord auto-embeds the YouTube link preview
+      await channel.send({ content: message, allowedMentions: templateMentions(customMessage) });
+    } catch (err) {
+      log.error({ err, guildId, channelId, videoId: video.id }, "Failed to announce a YouTube video");
+      return postFailureReason(err);
     }
-
-    const message = this.youtubeService.buildNotificationMessage(video, customMessage);
-
-    // Send as plain text so Discord auto-embeds the YouTube link preview
-    await channel.send(message);
 
     log.info(
       { guildId, videoId: video.id, title: video.title },
       "YouTube notification sent",
     );
+    return null;
   }
 }

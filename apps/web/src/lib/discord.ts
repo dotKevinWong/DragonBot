@@ -3,6 +3,7 @@ import { guildAdmins } from "@dragonbot/db/schema";
 import { grantsScope } from "@dragonbot/db/permissions";
 import { env } from "./env";
 import { db } from "./db";
+import { logError } from "./log-error";
 
 const DISCORD_API = "https://discord.com/api/v10";
 
@@ -97,6 +98,16 @@ async function waitForUsersBucket(): Promise<void> {
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
 }
 
+const USER_LOOKUP_LOG_INTERVAL_MS = 60_000;
+let nextUserLookupLogAt = 0;
+
+/** Logs a failed user lookup, at most one a minute per instance: a leaderboard page can make 100 of them. */
+function logUserLookupFailure(err: unknown): void {
+  if (Date.now() < nextUserLookupLogAt) return;
+  nextUserLookupLogAt = Date.now() + USER_LOOKUP_LOG_INTERVAL_MS;
+  logError("Discord user lookup", err);
+}
+
 /**
  * GET /users/{id}, with the outcome kept in three kinds the callers treat differently:
  * a parsed body, a non-ok status, or an error (network failure or unreadable body).
@@ -120,10 +131,15 @@ async function fetchDiscordUserRaw(
           continue;
         }
       }
-      if (!res.ok) return { kind: "status", status: res.status };
+      if (!res.ok) {
+        // 404 is a deleted account
+        if (res.status !== 404) logUserLookupFailure(`status ${res.status}`);
+        return { kind: "status", status: res.status };
+      }
       return { kind: "ok", user: (await res.json()) as DiscordUser };
     }
-  } catch {
+  } catch (err) {
+    logUserLookupFailure(err);
     return { kind: "error" };
   }
 }
@@ -154,17 +170,11 @@ export async function getDiscordUser(userId: string): Promise<{
 /** Fetch a guild's icon URL */
 export async function getGuildIconUrl(guildId: string, memo?: DiscordLookupMemo): Promise<string | null> {
   try {
-    let guild = memo?.guilds.get(guildId);
-    if (!guild) {
-      const res = await fetch(`${DISCORD_API}/guilds/${guildId}`, {
-        headers: { Authorization: `Bot ${env.DISCORD_API_TOKEN}` },
-      });
-      if (!res.ok) return null;
-      guild = (await res.json()) as DiscordGuild;
-    }
-    if (!guild.icon) return null;
+    const guild = await fetchGuild(guildId, memo);
+    if (!guild?.icon) return null;
     return discordCdnUrl("icons", guildId, guild.icon, { size: 128, animated: true });
-  } catch {
+  } catch (err) {
+    logError(`Discord icon lookup ${guildId}`, err);
     return null;
   }
 }
@@ -172,38 +182,137 @@ export async function getGuildIconUrl(guildId: string, memo?: DiscordLookupMemo)
 const ADMINISTRATOR = BigInt(1) << BigInt(3);
 const MANAGE_GUILD = BigInt(1) << BigInt(5);
 
+/** Discord's permission bits that make a role a staff role. */
+const ELEVATED_PERMISSION_BITS = [
+  1, // Kick Members
+  2, // Ban Members
+  3, // Administrator
+  4, // Manage Channels
+  5, // Manage Server
+  7, // View Audit Log
+  13, // Manage Messages
+  17, // Mention Everyone
+  22, // Mute Members
+  23, // Deafen Members
+  24, // Move Members
+  27, // Manage Nicknames
+  28, // Manage Roles
+  29, // Manage Webhooks
+  30, // Manage Expressions
+  33, // Manage Events
+  34, // Manage Threads
+  40, // Timeout Members
+];
+const ELEVATED_PERMISSIONS = ELEVATED_PERMISSION_BITS.reduce((mask, bit) => mask | (BigInt(1) << BigInt(bit)), BigInt(0));
+
+/** The guild, from the memo or Discord. Null on a refused lookup; throws on a network failure or unreadable body. */
+async function fetchGuild(guildId: string, memo?: DiscordLookupMemo): Promise<DiscordGuild | null> {
+  const known = memo?.guilds.get(guildId);
+  if (known) return known;
+  const res = await fetch(`${DISCORD_API}/guilds/${guildId}`, {
+    headers: { Authorization: `Bot ${env.DISCORD_API_TOKEN}` },
+  });
+  if (!res.ok) {
+    // 403 and 404: DragonBot isn't in the server
+    if (res.status !== 403 && res.status !== 404) logError(`Discord guild lookup ${guildId}`, `status ${res.status}`);
+    return null;
+  }
+  const guild = (await res.json()) as DiscordGuild;
+  memo?.guilds.set(guildId, guild);
+  return guild;
+}
+
+async function fetchMember(guildId: string, userId: string): Promise<Response> {
+  const res = await fetch(`${DISCORD_API}/guilds/${guildId}/members/${userId}`, {
+    headers: { Authorization: `Bot ${env.DISCORD_API_TOKEN}` },
+  });
+  // 404 is someone who isn't a member; 403: DragonBot isn't in the server
+  if (!res.ok && res.status !== 403 && res.status !== 404) logError(`Discord member lookup ${guildId}`, `status ${res.status}`);
+  return res;
+}
+
+/**
+ * Whether a manager without full access may choose this role for the bot to hand out.
+ * "elevated": it gives a staff permission that @everyone doesn't already have. "missing": the server has no such role.
+ * "unavailable": Discord didn't answer, so the role can't be judged. Never throws.
+ */
+export async function checkGrantableRole(
+  guildId: string,
+  roleId: string,
+  memo?: DiscordLookupMemo,
+): Promise<"ok" | "elevated" | "missing" | "unavailable"> {
+  try {
+    const guild = await fetchGuild(guildId, memo);
+    if (!guild) return "unavailable";
+    const role = guild.roles.find((r) => r.id === roleId);
+    if (!role) return "missing";
+    const everyone = guild.roles.find((r) => r.id === guildId);
+    const added = BigInt(role.permissions) & ~BigInt(everyone?.permissions ?? "0");
+    return (added & ELEVATED_PERMISSIONS) === BigInt(0) ? "ok" : "elevated";
+  } catch (err) {
+    logError(`Discord role check ${guildId}`, err);
+    return "unavailable";
+  }
+}
+
+/** The member, from the memo or Discord. Null on a refused lookup; throws on a network failure or unreadable body. */
+async function readMember(guildId: string, userId: string, memo?: DiscordLookupMemo): Promise<DiscordGuildMember | null> {
+  const known = memo?.members.get(memberKey(guildId, userId));
+  if (known) return known;
+  const res = await fetchMember(guildId, userId);
+  if (!res.ok) return null;
+  const member = (await res.json()) as DiscordGuildMember;
+  memo?.members.set(memberKey(guildId, userId), member);
+  return member;
+}
+
+/** How a permission check makes its lookups. */
+interface PermissionCheckOptions {
+  /**
+   * Makes each lookup only once the one before calls for it, so a check has at most one call in flight. For a request
+   * that checks many servers at once. By default the lookups go out together, which is faster for one server.
+   */
+  oneByOne?: boolean;
+}
+
+/** The guild, and the member unless the guild is unreadable or theirs. Throws when a lookup that decides the check did. */
+async function readGuildAndMember(
+  guildId: string,
+  userId: string,
+  memo: DiscordLookupMemo,
+  { oneByOne }: PermissionCheckOptions,
+): Promise<{ guild: DiscordGuild | null; member: DiscordGuildMember | null }> {
+  const needsMember = (guild: DiscordGuild | null) => guild !== null && guild.owner_id !== userId;
+  if (oneByOne) {
+    const guild = await fetchGuild(guildId, memo);
+    return { guild, member: needsMember(guild) ? await readMember(guildId, userId, memo) : null };
+  }
+  const [guild, member] = await Promise.allSettled([fetchGuild(guildId, memo), readMember(guildId, userId, memo)]);
+  if (guild.status === "rejected") throw guild.reason;
+  if (!needsMember(guild.value)) return { guild: guild.value, member: null };
+  if (member.status === "rejected") throw member.reason;
+  return { guild: guild.value, member: member.value };
+}
+
 /**
  * Check if a user is the server owner or has Administrator or Manage Server.
  *
  * The member's server-wide permissions are the @everyone role's (its ID is the guild ID) ORed with those of each of
  * their roles; role IDs the guild doesn't list are skipped. A timed-out member keeps only Administrator. Any failed
- * fetch or error refuses access. At most two Discord calls: the guild, then the member (not needed for the owner),
- * and none for a lookup the request's memo already holds. Never throws.
+ * fetch or error refuses access. At most two Discord calls, the guild and the member, and none for a lookup the
+ * request's memo already holds. Never throws.
  */
 async function checkDiscordManageGuild(
   guildId: string,
   userId: string,
-  memo?: DiscordLookupMemo,
+  memo: DiscordLookupMemo,
+  options: PermissionCheckOptions,
 ): Promise<boolean> {
   try {
-    const headers = { Authorization: `Bot ${env.DISCORD_API_TOKEN}` };
-
-    let guild = memo?.guilds.get(guildId);
-    if (!guild) {
-      const guildRes = await fetch(`${DISCORD_API}/guilds/${guildId}`, { headers });
-      if (!guildRes.ok) return false;
-      guild = (await guildRes.json()) as DiscordGuild;
-      memo?.guilds.set(guildId, guild);
-    }
+    const { guild, member } = await readGuildAndMember(guildId, userId, memo, options);
+    if (!guild) return false;
     if (guild.owner_id === userId) return true;
-
-    let member = memo?.members.get(memberKey(guildId, userId));
-    if (!member) {
-      const memberRes = await fetch(`${DISCORD_API}/guilds/${guildId}/members/${userId}`, { headers });
-      if (!memberRes.ok) return false;
-      member = (await memberRes.json()) as DiscordGuildMember;
-      memo?.members.set(memberKey(guildId, userId), member);
-    }
+    if (!member) return false;
 
     const memberRoleIds = new Set(member.roles);
     let permissions = BigInt(0);
@@ -222,8 +331,24 @@ async function checkDiscordManageGuild(
     if (timedOutUntil > Date.now()) return false;
 
     return (permissions & MANAGE_GUILD) === MANAGE_GUILD;
-  } catch {
+  } catch (err) {
+    logError(`Discord permission check ${guildId}`, err);
     return false;
+  }
+}
+
+/** The scopes in the user's guild_admins row, or none. A failed query is logged and gives none. */
+async function readStoredScopes(guildId: string, userId: string): Promise<string[]> {
+  try {
+    const rows = await db
+      .select()
+      .from(guildAdmins)
+      .where(and(eq(guildAdmins.guildId, guildId), eq(guildAdmins.discordId, userId)))
+      .limit(1);
+    return rows[0]?.permissions ?? [];
+  } catch (err) {
+    logError(`guild_admins lookup ${guildId}`, err);
+    return [];
   }
 }
 
@@ -231,7 +356,8 @@ async function checkDiscordManageGuild(
  * Check if a user has permission to manage a guild.
  *
  * 1. The server owner, Administrator or Manage Server always grants full access.
- * 2. Otherwise, check the guild_admins table for custom permissions.
+ * 2. Otherwise, check the guild_admins table for custom permissions, which count only while Discord says the user is
+ *    a member of the guild.
  *
  * @param scope - If provided, checks for a specific permission scope.
  *                If omitted, any guild_admins entry with permissions grants access.
@@ -242,36 +368,31 @@ export async function checkGuildPermission(
   userId: string,
   scope?: string,
   memo?: DiscordLookupMemo,
+  options?: PermissionCheckOptions,
 ): Promise<boolean> {
-  return grantsScope(await getUserGuildPermissions(guildId, userId, memo), scope);
+  return grantsScope(await getUserGuildPermissions(guildId, userId, memo, options), scope);
 }
 
 /**
  * Get the list of permission scopes a user has for a guild.
  * Returns ["*"] for the server owner, Administrator or Manage Server.
- * Returns empty array if no permissions, or if the guild_admins lookup fails.
+ * Returns empty array if no permissions, if the guild_admins lookup fails, or if Discord doesn't confirm that a user
+ * with a guild_admins row is a member.
  */
 export async function getUserGuildPermissions(
   guildId: string,
   userId: string,
-  memo?: DiscordLookupMemo,
+  memo: DiscordLookupMemo = createDiscordLookupMemo(),
+  options: PermissionCheckOptions = {},
 ): Promise<string[]> {
-  // The server owner, Administrator or Manage Server always grants full access
-  const hasManageGuild = await checkDiscordManageGuild(guildId, userId, memo);
-  if (hasManageGuild) return ["*"];
+  const hasFullAccess = checkDiscordManageGuild(guildId, userId, memo, options);
+  if (options.oneByOne && (await hasFullAccess)) return ["*"];
+  const [isFullAccess, storedScopes] = await Promise.all([hasFullAccess, readStoredScopes(guildId, userId)]);
+  if (isFullAccess) return ["*"];
 
-  // Check custom guild_admins table
-  try {
-    const rows = await db
-      .select()
-      .from(guildAdmins)
-      .where(and(eq(guildAdmins.guildId, guildId), eq(guildAdmins.discordId, userId)))
-      .limit(1);
-
-    return rows[0]?.permissions ?? [];
-  } catch {
-    return [];
-  }
+  if (storedScopes.length === 0) return [];
+  // Usually answered by the member the check above fetched
+  return (await isGuildMember(guildId, userId, memo)) ? storedScopes : [];
 }
 
 export type ResolvedDiscordUser = { username: string; displayName: string; avatarUrl: string | null };
@@ -343,42 +464,22 @@ export async function mapWithConcurrency<T, R>(
   return results;
 }
 
-/** Resolve multiple Discord user IDs with concurrency control to avoid rate limits. */
-export async function resolveDiscordUsers(
-  userIds: string[],
-  concurrency = 5,
-): Promise<Map<string, ResolvedDiscordUser>> {
-  const results = new Map<string, ResolvedDiscordUser>();
-
-  // A sliding pool: never more than `concurrency` lookups in flight (the old fixed waves had the same ceiling)
-  const resolved = await mapWithConcurrency(userIds, concurrency, (id) => resolveDiscordUser(id));
-  // Filled in input order, as the waves did
-  userIds.forEach((id, i) => {
-    const data = resolved[i];
-    if (data) results.set(id, data);
-  });
-
-  return results;
-}
-
 /** Check if a user is a member of a guild (regardless of permissions). */
 export async function isGuildMember(guildId: string, userId: string, memo?: DiscordLookupMemo): Promise<boolean> {
   // The memo holds only members Discord returned successfully
   if (memo?.members.has(memberKey(guildId, userId))) return true;
   try {
-    const res = await fetch(
-      `${DISCORD_API}/guilds/${guildId}/members/${userId}`,
-      { headers: { Authorization: `Bot ${env.DISCORD_API_TOKEN}` } },
-    );
-    return res.ok;
-  } catch {
+    return (await fetchMember(guildId, userId)).ok;
+  } catch (err) {
+    logError(`Discord member lookup ${guildId}`, err);
     return false;
   }
 }
 
 /**
- * Like resolveDiscordUsers, but returns after at most `budgetMs` with whatever resolved by then.
- * Lookups still running carry on in the background and fill the in-memory cache. Ids are tried in input order.
+ * Resolves several Discord user IDs, at most `concurrency` lookups at a time, and returns after at most `budgetMs`
+ * with whatever resolved by then, in input order. Lookups still running carry on in the background and fill the
+ * in-memory cache. Ids are tried in input order.
  */
 export async function resolveDiscordUsersWithin(
   userIds: string[],
@@ -401,6 +502,5 @@ export async function resolveDiscordUsersWithin(
   ]);
   clearTimeout(timer);
   stopped = true;
-  // Keep the order of the ids, as resolveDiscordUsers does
   return new Map(userIds.filter((id) => results.has(id)).map((id) => [id, results.get(id)!]));
 }

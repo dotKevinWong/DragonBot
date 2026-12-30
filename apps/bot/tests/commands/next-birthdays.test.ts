@@ -12,21 +12,22 @@ function setup(options: {
   inGuild?: boolean;
   fetchError?: Error;
 } = {}) {
-  const members = new Map([
-    ["u1", { displayName: "Alice" }],
-    ["u2", { displayName: "Bob" }],
-    ["u3", { displayName: "Cara" }],
-  ]);
+  const cache = new Map<string, { displayName: string }>();
   const editReply = vi.fn(async (_reply: { embeds: EmbedBuilder[] }) => undefined);
   const inGuild = options.inGuild ?? true;
   const interaction = {
     guildId: inGuild ? "g1" : null,
     guild: inGuild
       ? {
+          memberCount: 3,
           members: {
+            cache,
             fetch: vi.fn(async () => {
               if (options.fetchError) throw options.fetchError;
-              return members;
+              cache.set("u1", { displayName: "Alice" });
+              cache.set("u2", { displayName: "Bob" });
+              cache.set("u3", { displayName: "Cara" });
+              return cache;
             }),
           },
         }
@@ -85,14 +86,17 @@ describe("/next-birthdays", () => {
     });
   });
 
-  it("labels Feb 29 in a non-leap year with this year", async () => {
+  it("lists Feb 29 under Feb 28 in a non-leap year, with that day's other birthdays", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2027, 1, 28, 12)); // Feb 28, 2027
     const { interaction, ctx, editReply } = setup({
-      upcoming: [{ discordId: "u1", month: 2, day: 29, year: null, daysUntil: 1 }],
+      upcoming: [
+        { discordId: "u1", month: 2, day: 29, year: null, daysUntil: 0 },
+        { discordId: "u2", month: 2, day: 28, year: null, daysUntil: 0 },
+      ],
     });
     await command.execute(interaction, ctx);
-    expect(reply(editReply).description).toBe("**February 29, 2027**\n> <@u1> (Alice)");
+    expect(reply(editReply).description).toBe("**February 28, 2027**\n> <@u1> (Alice)\n> <@u2> (Bob)");
   });
 
   it("labels a Jan 1 birthday on Dec 31 with next year", async () => {

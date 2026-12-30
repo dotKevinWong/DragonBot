@@ -1,8 +1,7 @@
+import { DAYS_IN_MONTH, MONTH_NAMES } from "@dragonbot/db";
 import type { BirthdayRepository, BirthdayRow } from "../repositories/birthday.repository.js";
 import { AppError, ErrorCode } from "../types/errors.js";
-import { MONTH_NAMES, nextBirthdayYear } from "../utils/birthday.js";
-
-const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+import { birthdayInYear, nextBirthdayYear } from "../utils/birthday.js";
 
 function ordinal(n: number): string {
   const s = ["th", "st", "nd", "rd"];
@@ -46,8 +45,11 @@ export class BirthdayService {
     return this.repo.getUserBirthday(discordId);
   }
 
-  async getTodaysBirthdays(month: number, day: number): Promise<BirthdayRow[]> {
-    return this.repo.getBirthdaysByDate(month, day);
+  /** The birthdays celebrated on this date, with those of 29 February on 28 February outside leap years. */
+  async getTodaysBirthdays(month: number, day: number, year: number): Promise<BirthdayRow[]> {
+    const birthdays = await this.repo.getBirthdaysByDate(month, day);
+    const hasNoLeapDay = month === 2 && day === 28 && birthdayInYear(2, 29, year).day === 28;
+    return hasNoLeapDay ? [...birthdays, ...(await this.repo.getBirthdaysByDate(2, 29))] : birthdays;
   }
 
   async getUpcomingBirthdays(memberIds: string[], count: number): Promise<UpcomingBirthday[]> {
@@ -65,7 +67,9 @@ export class BirthdayService {
     const withDays: UpcomingBirthday[] = guildBirthdays.map((b) => {
       const thisYear = now.getFullYear();
       // This year's date, or next year's once it has passed
-      const targetDate = new Date(nextBirthdayYear(b.birthMonth, b.birthDay, now), b.birthMonth - 1, b.birthDay);
+      const targetYear = nextBirthdayYear(b.birthMonth, b.birthDay, now);
+      const target = birthdayInYear(b.birthMonth, b.birthDay, targetYear);
+      const targetDate = new Date(targetYear, target.month - 1, target.day);
       const diffMs = targetDate.getTime() - new Date(thisYear, todayMonth - 1, todayDay).getTime();
       const daysUntil = Math.round(diffMs / (1000 * 60 * 60 * 24));
 

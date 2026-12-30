@@ -11,13 +11,17 @@ export const PERMISSION_SCOPES = [
   "schedules",
   "birthday",
   "youtube",
+  "campus",
   "managers",
   "*",
 ] as const;
 
 export type PermissionScope = (typeof PERMISSION_SCOPES)[number];
 
-/** Maps guild settings field names → required permission scope (for web PATCH validation) */
+/**
+ * Maps guild settings field names → required permission scope (for web PATCH validation).
+ * A field that isn't here needs full access. A web test checks that every field the settings API accepts is listed.
+ */
 export const FIELD_SCOPE_MAP: Record<string, PermissionScope> = {
   // Verification
   verificationRoleId: "verification",
@@ -25,6 +29,8 @@ export const FIELD_SCOPE_MAP: Record<string, PermissionScope> = {
   // Moderation
   isBanSyncEnabled: "moderation",
   modNotesChannelId: "moderation",
+  isReportsEnabled: "moderation",
+  reportsChannelId: "moderation",
   // Honeypot: full access only (Manage Server or the "*" grant), because these decide who gets kicked or banned;
   // the repeated-message fields also decide who gets kicked
   isHoneypotEnabled: "*",
@@ -68,6 +74,7 @@ export const FIELD_SCOPE_MAP: Record<string, PermissionScope> = {
   xpLevelupChannelId: "xp",
   xpExcludedChannelIds: "xp",
   xpExcludedRoleIds: "xp",
+  isLeaderboardPublic: "xp",
   // Birthdays
   isBirthdayEnabled: "birthday",
   birthdayChannelId: "birthday",
@@ -76,6 +83,13 @@ export const FIELD_SCOPE_MAP: Record<string, PermissionScope> = {
   birthdayTimezone: "birthday",
   // YouTube
   isYoutubeEnabled: "youtube",
+  // Campus: academic deadlines and events
+  isDeadlinesEnabled: "campus",
+  deadlinesChannelId: "campus",
+  deadlineCategories: "campus",
+  isEventsEnabled: "campus",
+  eventsChannelId: "campus",
+  eventsDay: "campus",
 };
 
 /**
@@ -93,15 +107,12 @@ export function grantsScope(grants: readonly string[], scope?: string): boolean 
 
 /**
  * The scopes the settings fields need, mapped through FIELD_SCOPE_MAP.
- * Unmapped fields are dropped; each scope appears once, in first-seen order.
+ * An unmapped field needs "*" (full access); each scope appears once, in first-seen order.
  */
 export function requiredScopesForFields(fields: Iterable<string>): string[] {
   const requiredScopes = new Set<string>();
   for (const field of fields) {
-    const scope = FIELD_SCOPE_MAP[field];
-    if (scope) {
-      requiredScopes.add(scope);
-    }
+    requiredScopes.add(Object.hasOwn(FIELD_SCOPE_MAP, field) ? FIELD_SCOPE_MAP[field]! : "*");
   }
   return [...requiredScopes];
 }

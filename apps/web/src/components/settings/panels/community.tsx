@@ -1,11 +1,14 @@
-import { Toggle } from "../toggle";
+import { Toggle } from "@/components/ui/toggle";
 import { Section, Divider } from "../section";
-import { ChannelSelect } from "../channel-select";
-import { RoleSelect } from "../role-select";
-import { MultiPicker } from "../picker";
-import { channelOptions, emptyPickerText, roleOptions } from "../picker-options";
-import { FIELD_HINT_CLASS, FIELD_LABEL_CLASS, SELECT_CLASS, TEXT_INPUT_CLASS, TEXTAREA_CLASS } from "@/lib/form-classes";
-import { TIMEZONES } from "@/lib/timezones";
+import { ChannelSelect } from "@/components/ui/channel-select";
+import { RoleSelect } from "@/components/ui/role-select";
+import { MultiPicker } from "@/components/ui/picker";
+import { channelOptions, emptyPickerText, roleOptions } from "@/components/ui/picker-options";
+import { Field } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
+import { TimezoneSelect } from "@/components/ui/timezone-select";
+import { TEXTAREA_CLASS } from "@/lib/form-classes";
+import { PING_HINT } from "@/lib/text-limits";
 import type { PanelProps } from "./types";
 
 export function XpPanel({ settings, update, channels, roles }: PanelProps) {
@@ -20,51 +23,54 @@ export function XpPanel({ settings, update, channels, roles }: PanelProps) {
         />
         <Divider />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label className={FIELD_LABEL_CLASS}>Min XP per message</label>
-            <input type="number" className={TEXT_INPUT_CLASS} value={settings.xpMin} onChange={(e) => update("xpMin", parseInt(e.target.value) || 1)} min={1} max={1000} />
-          </div>
-          <div>
-            <label className={FIELD_LABEL_CLASS}>Max XP per message</label>
-            <input type="number" className={TEXT_INPUT_CLASS} value={settings.xpMax} onChange={(e) => update("xpMax", parseInt(e.target.value) || 1)} min={1} max={1000} />
-          </div>
-          <div>
-            <label className={FIELD_LABEL_CLASS}>Cooldown (seconds)</label>
-            <input type="number" className={TEXT_INPUT_CLASS} value={settings.xpCooldownSeconds} onChange={(e) => update("xpCooldownSeconds", parseInt(e.target.value) || 0)} min={0} max={3600} />
-          </div>
+          <NumberField label="Min XP per message" value={settings.xpMin} onChange={(v) => update("xpMin", v)} min={1} max={1000} />
+          <NumberField label="Max XP per message" value={settings.xpMax} onChange={(v) => update("xpMax", v)} min={1} max={1000} />
+          <NumberField label="Cooldown (seconds)" value={settings.xpCooldownSeconds} onChange={(v) => update("xpCooldownSeconds", v)} min={0} max={3600} />
         </div>
         <ChannelSelect
           label="Level-up announcement channel"
-          description="Leave empty to skip level-up announcements."
+          description="Leave empty to announce in the channel where the member levels up."
           value={settings.xpLevelupChannelId}
           onChange={(v) => update("xpLevelupChannelId", v)}
           channels={channels}
-          filterType="text"
+        />
+        <Divider />
+        <Toggle
+          label="Public leaderboard page"
+          description="Anyone with the link can see it, without signing in. When off, members can still see it with /leaderboard in Discord and in the dashboard after signing in."
+          checked={settings.isLeaderboardPublic}
+          onChange={(v) => update("isLeaderboardPublic", v)}
         />
       </Section>
       <Section title="Exclusions" description="No XP is earned in these channels or by members with these roles.">
-        <div>
-          <label className={FIELD_LABEL_CLASS}>Excluded channels</label>
-          <MultiPicker
-            values={settings.xpExcludedChannelIds}
-            onChange={(v) => update("xpExcludedChannelIds", v)}
-            options={channelOptions(channels.filter((c) => c.type === "text" || c.type === "announcement"))}
-            unknownKind="channel"
-            emptyText={emptyPickerText(channels.length > 0, "channels")}
-            addLabel="Add channel"
-          />
-        </div>
-        <div>
-          <label className={FIELD_LABEL_CLASS}>Excluded roles</label>
-          <MultiPicker
-            values={settings.xpExcludedRoleIds}
-            onChange={(v) => update("xpExcludedRoleIds", v)}
-            options={roleOptions(roles)}
-            unknownKind="role"
-            emptyText={emptyPickerText(roles.length > 0, "roles")}
-            addLabel="Add role"
-          />
-        </div>
+        <Field custom label="Excluded channels">
+          {(control, labelId) => (
+            <MultiPicker
+              {...control}
+              labelId={labelId}
+              values={settings.xpExcludedChannelIds}
+              onChange={(v) => update("xpExcludedChannelIds", v)}
+              options={channelOptions(channels)}
+              unknownKind="channel"
+              emptyText={emptyPickerText(channels.length > 0, "channels")}
+              addLabel="Add channel"
+            />
+          )}
+        </Field>
+        <Field custom label="Excluded roles">
+          {(control, labelId) => (
+            <MultiPicker
+              {...control}
+              labelId={labelId}
+              values={settings.xpExcludedRoleIds}
+              onChange={(v) => update("xpExcludedRoleIds", v)}
+              options={roleOptions(roles)}
+              unknownKind="role"
+              emptyText={emptyPickerText(roles.length > 0, "roles")}
+              addLabel="Add role"
+            />
+          )}
+        </Field>
       </Section>
     </>
   );
@@ -82,32 +88,29 @@ export function BirthdaysPanel({ settings, update, channels, roles }: PanelProps
         />
         <Divider />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <ChannelSelect label="Announcement channel" value={settings.birthdayChannelId} onChange={(v) => update("birthdayChannelId", v)} channels={channels} filterType="text" />
+          <ChannelSelect label="Announcement channel" value={settings.birthdayChannelId} onChange={(v) => update("birthdayChannelId", v)} channels={channels} />
           <RoleSelect label="Birthday role" description="Given for the day." value={settings.birthdayRoleId} onChange={(v) => update("birthdayRoleId", v)} roles={roles} />
         </div>
-        <div>
-          <label className={FIELD_LABEL_CLASS}>Timezone</label>
-          <select className={SELECT_CLASS} value={settings.birthdayTimezone} onChange={(e) => update("birthdayTimezone", e.target.value)}>
-            {TIMEZONES.map((tz) => (
-              <option key={tz} value={tz}>{tz}</option>
-            ))}
-          </select>
-        </div>
+        <TimezoneSelect value={settings.birthdayTimezone} onChange={(v) => update("birthdayTimezone", v)} />
       </Section>
       <Section title="Message">
-        <div>
-          <label className={FIELD_LABEL_CLASS}>Custom message</label>
-          <textarea
-            className={`${TEXTAREA_CLASS} min-h-16`}
-            value={settings.birthdayMessage ?? ""}
-            onChange={(e) => update("birthdayMessage", e.target.value || null)}
-            placeholder="Happy {age} birthday {user}! 🎂🎉"
-          />
-          <p className={FIELD_HINT_CLASS}>
+        <Field
+          label="Custom message"
+          hint={<>
             Use <code className="px-1 rounded bg-dc-mention text-dc-mention-text">{"{user}"}</code> for the mention and{" "}
-            <code className="px-1 rounded bg-dc-mention text-dc-mention-text">{"{age}"}</code> for the ordinal age (e.g. 27th). Leave blank for the default.
-          </p>
-        </div>
+            <code className="px-1 rounded bg-dc-mention text-dc-mention-text">{"{age}"}</code> for the ordinal age (e.g. 27th). Leave blank for the default. {PING_HINT}
+          </>}
+        >
+          {(control) => (
+            <textarea
+              {...control}
+              className={`${TEXTAREA_CLASS} min-h-16`}
+              value={settings.birthdayMessage ?? ""}
+              onChange={(e) => update("birthdayMessage", e.target.value || null)}
+              placeholder="Happy {age} birthday {user}! 🎂🎉"
+            />
+          )}
+        </Field>
       </Section>
     </>
   );

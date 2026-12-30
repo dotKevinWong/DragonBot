@@ -1,11 +1,19 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { useParams } from "next/navigation";
 import type { GuildSettings, DiscordChannel, DiscordRole } from "@/lib/guild-settings";
-import { buildSettingsPatch } from "@/lib/settings-patch";
-import { redirectIfUnauthorized } from "@/lib/client-fetch";
+import { withNewerEdits } from "@/lib/saved-row";
+import { buildSettingsPatch, settingChanged } from "@/lib/settings-patch";
+import { announce } from "@/lib/announce";
+import { getSameOrigin, redirectIfUnauthorized, sendJson } from "@/lib/client-fetch";
 import { SELECT_CLASS } from "@/lib/form-classes";
+import { useFocusFallback } from "@/lib/use-focus-fallback";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
+import { missingFieldScope, missingScopeNote } from "@/lib/viewer-scopes";
+import { ReadOnlyPanel } from "@/components/ui/read-only";
+import { SaveBar } from "@/components/ui/save-bar";
+import { LoadError, MissingDiscordData, PageSpinner } from "@/components/ui/status";
 import { SETTINGS_GROUPS, SETTINGS_PANELS, type SettingsPanelDef } from "@/components/settings/panels";
 
 const DEFAULT_PANEL = SETTINGS_PANELS[0]!.id;
@@ -16,15 +24,13 @@ function panelFromHash(): string {
   return SETTINGS_PANELS.some((p) => p.id === id) ? id : DEFAULT_PANEL;
 }
 
-function fieldChanged(a: GuildSettings, b: GuildSettings, key: keyof GuildSettings): boolean {
-  return JSON.stringify(a[key]) !== JSON.stringify(b[key]);
-}
-
 export default function ServerSettingsPage() {
   const params = useParams();
   const guildId = params.guildId as string;
   const [settings, setSettings] = useState<GuildSettings | null>(null);
   const [savedSettings, setSavedSettings] = useState<GuildSettings | null>(null);
+  // The caller's scopes; panels they can't change are read-only
+  const [viewerScopes, setViewerScopes] = useState<unknown>(undefined);
   const [channels, setChannels] = useState<DiscordChannel[]>([]);
   const [roles, setRoles] = useState<DiscordRole[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,10 +43,17 @@ export default function ServerSettingsPage() {
   // Bumped by Reset so the open panel remounts and drops its local UI state
   const [resetCount, setResetCount] = useState(0);
 
+  const [attempt, setAttempt] = useState(0); // Try again loads once more
+
   const isDirty = useMemo(() => {
     if (!settings || !savedSettings) return false;
     return JSON.stringify(settings) !== JSON.stringify(savedSettings);
   }, [settings, savedSettings]);
+  useUnsavedChanges(isDirty);
+
+  // Save and Reset take their own bar away; the focus goes to the open panel's heading
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useFocusFallback(() => headingRef.current);
 
   // The open panel follows the URL hash, so a panel can be linked and Back works
   useEffect(() => {
@@ -50,38 +63,43 @@ export default function ServerSettingsPage() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
+  /** Whether the server's channels or roles came with it. */
+  async function readDiscordData(res: Response): Promise<boolean> {
+    if (!res.ok) return false;
+    const discordData = await res.json();
+    setChannels(discordData.channels ?? []);
+    setRoles(discordData.roles ?? []);
+    const hasData = (discordData.channels?.length ?? 0) > 0 || (discordData.roles?.length ?? 0) > 0;
+    setHasDiscordData(hasData);
+    return hasData;
+  }
+
   useEffect(() => {
     Promise.all([
-      fetch(`/api/server/${guildId}`, { credentials: "same-origin" }),
-      fetch(`/api/server/${guildId}/discord`, { credentials: "same-origin" }),
+      getSameOrigin(`/api/server/${guildId}`),
+      getSameOrigin(`/api/server/${guildId}/discord`),
     ])
       .then(async ([settingsRes, discordRes]) => {
         if (redirectIfUnauthorized(settingsRes)) return;
         if (settingsRes.status === 403) { setError("You don't have permission to manage this server."); setLoading(false); return; }
+        if (!settingsRes.ok) { setError("Failed to load settings."); setLoading(false); return; }
 
         const settingsData = await settingsRes.json();
         setSettings(settingsData);
         setSavedSettings(settingsData);
+        setViewerScopes(settingsData.viewerScopes);
 
-        if (discordRes.ok) {
-          const discordData = await discordRes.json();
-          setChannels(discordData.channels ?? []);
-          setRoles(discordData.roles ?? []);
-          if ((discordData.channels?.length ?? 0) > 0 || (discordData.roles?.length ?? 0) > 0) {
-            setHasDiscordData(true);
-          }
-        }
+        await readDiscordData(discordRes);
         setLoading(false);
       })
       .catch(() => { setError("Failed to load settings."); setLoading(false); });
-  }, [guildId]);
+  }, [guildId, attempt]);
 
-  // A success note fades on its own; errors stay until the next action
-  useEffect(() => {
-    if (message?.type !== "success") return;
-    const t = setTimeout(() => setMessage(null), 3000);
-    return () => clearTimeout(t);
-  }, [message]);
+  /** Tries again for the channels and roles only, so edits stay. */
+  async function retryDiscordData() {
+    const hasData = await getSameOrigin(`/api/server/${guildId}/discord`).then(readDiscordData).catch(() => false);
+    if (!hasData) announce("The channels and roles still couldn't be loaded.", "assertive");
+  }
 
   function update<K extends keyof GuildSettings>(key: K, value: GuildSettings[K]) {
     setSettings((s) => (s ? { ...s, [key]: value } : s));
@@ -101,15 +119,10 @@ export default function ServerSettingsPage() {
     const updateFields = buildSettingsPatch(settings, savedSettings, hasDiscordData);
 
     try {
-      const res = await fetch(`/api/server/${guildId}`, {
-        method: "PATCH",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updateFields),
-      });
+      const res = await sendJson(`/api/server/${guildId}`, "PATCH", updateFields);
       const data = await res.json();
       if (res.ok) {
-        setSettings(data);
+        setSettings((current) => current && withNewerEdits(current, settings, data));
         setSavedSettings(data);
         setMessage({ type: "success", text: "Settings saved!" });
       } else {
@@ -121,19 +134,26 @@ export default function ServerSettingsPage() {
     setSaving(false);
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-6 h-6 border-2 border-dc-accent border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
-  if (error) return <p className="text-dc-danger">{error}</p>;
+  if (loading) return <PageSpinner />;
+  if (error) return <LoadError text={error} onRetry={() => { setError(null); setLoading(true); setAttempt((n) => n + 1); }} />;
   if (!settings || !savedSettings) return <p className="text-dc-text-muted">No settings found.</p>;
 
   const active = SETTINGS_PANELS.find((p) => p.id === activeId) ?? SETTINGS_PANELS[0]!;
+  const lacking = missingFieldScope(viewerScopes, active.fields);
   const ActivePanel = active.Component;
-  const isPanelDirty = (p: SettingsPanelDef) => p.fields.some((f) => fieldChanged(settings, savedSettings, f));
+  const isPanelReadOnly = (p: SettingsPanelDef) => missingFieldScope(viewerScopes, p.fields) !== null;
+  const isPanelDirty = (p: SettingsPanelDef) => p.fields.some((f) => settingChanged(settings, savedSettings, f));
+
+  const panel = (
+    <ActivePanel
+      key={`${active.id}:${resetCount}`}
+      settings={settings}
+      update={lacking ? () => {} : update}
+      channels={channels}
+      roles={roles}
+      hasDiscordData={hasDiscordData}
+    />
+  );
 
   const q = search.trim().toLowerCase();
   const visible = q
@@ -151,7 +171,7 @@ export default function ServerSettingsPage() {
               {SETTINGS_GROUPS.map((g) => (
                 <optgroup key={g} label={g}>
                   {SETTINGS_PANELS.filter((p) => p.group === g).map((p) => (
-                    <option key={p.id} value={p.id}>{p.label}{isPanelDirty(p) ? " •" : ""}</option>
+                    <option key={p.id} value={p.id}>{p.label}{isPanelReadOnly(p) ? " (view only)" : ""}{isPanelDirty(p) ? " (unsaved)" : ""}</option>
                   ))}
                 </optgroup>
               ))}
@@ -163,7 +183,8 @@ export default function ServerSettingsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search settings"
-              className="w-full mb-3 px-2.5 py-1.5 bg-dc-input border border-dc-border rounded-md text-sm text-dc-text-primary outline-none placeholder:text-dc-text-muted focus:border-dc-accent"
+              aria-label="Search settings"
+              className="w-full mb-3 px-2.5 py-1.5 bg-dc-input border border-dc-field-border rounded-md text-sm text-dc-text-primary outline-none placeholder:text-dc-text-muted focus:border-dc-accent focus:ring-1 focus:ring-dc-accent"
             />
             {SETTINGS_GROUPS.map((g) => {
               const items = visible.filter((p) => p.group === g);
@@ -185,12 +206,25 @@ export default function ServerSettingsPage() {
                       >
                         <span className="truncate">{p.label}</span>
                         <span className="ml-auto flex items-center gap-1.5">
-                          {isPanelDirty(p) && <span className="w-1.5 h-1.5 rounded-full bg-dc-warning" title="Unsaved changes" />}
+                          {isPanelReadOnly(p) && (
+                            <span role="img" aria-label="View only" title="View only">
+                              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-dc-text-muted" fill="currentColor" aria-hidden>
+                                <path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8c0-1.1.9-2 2-2h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z" />
+                              </svg>
+                            </span>
+                          )}
+                          {isPanelDirty(p) && (
+                            <span title="Unsaved changes">
+                              <span className="block w-2 h-2 rotate-45 bg-dc-warning" aria-hidden />
+                              <span className="sr-only">, unsaved changes</span>
+                            </span>
+                          )}
                           {p.isOn && (
-                            <span
-                              className={`w-2 h-2 rounded-full ${p.isOn(settings) ? "bg-dc-success" : "bg-[#4e5058]"}`}
-                              title={p.isOn(settings) ? "On" : "Off"}
-                            />
+                            // A full dot or an empty ring, so the state doesn't rest on the colour
+                            <span title={p.isOn(settings) ? "On" : "Off"}>
+                              <span className={`block w-2 h-2 rounded-full ${p.isOn(settings) ? "bg-dc-success" : "border-[1.5px] border-dc-off"}`} aria-hidden />
+                              <span className="sr-only">{p.isOn(settings) ? ", on" : ", off"}</span>
+                            </span>
                           )}
                         </span>
                       </button>
@@ -205,70 +239,24 @@ export default function ServerSettingsPage() {
       </nav>
 
       <div className="flex-1 min-w-0 max-w-[760px] pb-28">
-        {!hasDiscordData && (
-          <div className="mb-5 flex gap-3 px-4 py-3 rounded-lg border border-dc-warning/30 bg-dc-warning/10 text-sm">
-            <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0 text-dc-warning" fill="currentColor" aria-hidden>
-              <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 8a1 1 0 0 1 1 1v4a1 1 0 1 1-2 0V9a1 1 0 0 1 1-1Zm0 8.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Z" />
-            </svg>
-            <div className="text-dc-text-secondary">
-              <p className="font-medium text-dc-text-primary">DragonBot can&apos;t see this server&apos;s channels and roles</p>
-              <p className="mt-0.5">
-                Channel and role names can&apos;t be shown or picked, and channel or role changes won&apos;t be saved. Check that DragonBot is
-                still in the server and has the View Channels permission, then reload.
-              </p>
-            </div>
-          </div>
-        )}
+        {!hasDiscordData && <MissingDiscordData what="channels and roles" onRetry={retryDiscordData} />}
 
         <header className="mb-6">
-          <h1 className="text-xl font-semibold text-dc-text-primary">{active.label}</h1>
+          <h1 ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-dc-text-primary">{active.label}</h1>
           <p className="text-sm text-dc-text-muted mt-1">{active.description}</p>
         </header>
 
-        <ActivePanel
-          key={`${active.id}:${resetCount}`}
-          settings={settings}
-          update={update}
-          channels={channels}
-          roles={roles}
-          hasDiscordData={hasDiscordData}
-        />
+        {lacking ? <ReadOnlyPanel note={missingScopeNote(lacking)}>{panel}</ReadOnlyPanel> : panel}
       </div>
 
-      {/* Discord's unsaved-changes bar */}
-      {(isDirty || message) && (
-        <div className="fixed bottom-4 left-4 right-4 md:left-[calc(312px+2rem)] md:right-8 z-40 flex justify-center pointer-events-none">
-          <div
-            role="status"
-            className={`pointer-events-auto w-full max-w-[760px] flex items-center gap-3 rounded-lg px-4 py-2.5 shadow-2xl shadow-black/60 ${
-              message?.type === "error" ? "bg-dc-danger" : isDirty ? "bg-[#111214]" : "bg-dc-success"
-            }`}
-          >
-            <span className="text-sm font-medium text-white flex-1 min-w-0">
-              {message?.type === "error" ? message.text : isDirty ? "Careful — you have unsaved changes!" : message?.text}
-            </span>
-            {isDirty && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => { setSettings(savedSettings); setMessage(null); setResetCount((n) => n + 1); }}
-                  className="text-sm font-medium text-white hover:underline cursor-pointer px-2"
-                >
-                  Reset
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  disabled={saving}
-                  className="px-4 h-8 bg-[#248046] hover:bg-[#1a6334] disabled:opacity-60 text-white text-sm font-medium rounded-md transition-colors cursor-pointer disabled:cursor-not-allowed"
-                >
-                  {saving ? "Saving..." : "Save Changes"}
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      <SaveBar
+        dirty={isDirty}
+        saving={saving}
+        message={message}
+        onSave={handleSave}
+        onReset={() => { setSettings(savedSettings); setMessage(null); setResetCount((n) => n + 1); }}
+        onMessageEnd={() => setMessage(null)}
+      />
     </div>
   );
 }

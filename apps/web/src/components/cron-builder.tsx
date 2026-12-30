@@ -1,16 +1,18 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import { describeCron } from "@/lib/cron-text";
+import { useState, useCallback, useId } from "react";
+import { Field } from "@/components/ui/field";
+import { FIELD_LABEL_CLASS, SELECT_CLASS, TEXT_INPUT_CLASS } from "@/lib/form-classes";
+import { cronDays, describeCron } from "@/lib/cron-text";
 
 const DAYS = [
-  { label: "Mon", value: 1 },
-  { label: "Tue", value: 2 },
-  { label: "Wed", value: 3 },
-  { label: "Thu", value: 4 },
-  { label: "Fri", value: 5 },
-  { label: "Sat", value: 6 },
-  { label: "Sun", value: 0 },
+  { label: "Mon", name: "Monday", value: 1 },
+  { label: "Tue", name: "Tuesday", value: 2 },
+  { label: "Wed", name: "Wednesday", value: 3 },
+  { label: "Thu", name: "Thursday", value: 4 },
+  { label: "Fri", name: "Friday", value: 5 },
+  { label: "Sat", name: "Saturday", value: 6 },
+  { label: "Sun", name: "Sunday", value: 0 },
 ] as const;
 
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -26,12 +28,21 @@ const INTERVALS = [
   { label: "Every 24 hours", minutes: 1440 },
 ] as const;
 
+/** The three time selects share a row, and wrap where there is no room for their text and arrow. */
+const TIME_SELECT_CLASS = `${SELECT_CLASS} flex-1 min-w-20`;
+
 interface CronBuilderProps {
   value: string;
   onChange: (cron: string) => void;
 }
 
 type Mode = "single" | "multiple" | "advanced";
+
+const MODES: { mode: Mode; label: string }[] = [
+  { mode: "single", label: "At a time" },
+  { mode: "multiple", label: "Repeating" },
+  { mode: "advanced", label: "Advanced" },
+];
 
 interface SingleState {
   hour: number;
@@ -55,27 +66,12 @@ function parseCron(cron: string): { mode: Mode; single: SingleState; multiple: M
   const parts = cron.trim().split(/\s+/);
   if (parts.length !== 5) return { mode: "advanced", ...defaults };
 
-  const [minField, hourField, , , dowField] = parts;
+  const [minField, hourField, domField, monthField, dowField] = parts as [string, string, string, string, string];
 
-  // Parse day-of-week
-  const parseDays = (field: string): number[] => {
-    if (field === "*") return [];
-    const dayNums: number[] = [];
-    for (const part of field.split(",")) {
-      if (part.includes("-")) {
-        const [start, end] = part.split("-").map(Number);
-        if (isNaN(start) || isNaN(end)) return [];
-        for (let i = start; i <= end; i++) dayNums.push(i);
-      } else {
-        const n = Number(part);
-        if (isNaN(n)) return [];
-        dayNums.push(n);
-      }
-    }
-    return dayNums;
-  };
-
-  const days = parseDays(dowField);
+  // The pickers can't hold a day of the month, a month, or days they can't read: only Advanced keeps them
+  const pickedDays = cronDays(dowField);
+  if (domField !== "*" || monthField !== "*" || !pickedDays) return { mode: "advanced", ...defaults };
+  const days = dowField === "*" ? [] : pickedDays;
 
   // Try multiple mode: */N * * * [dow] or 0 */N * * [dow]
   if (minField.startsWith("*/") && hourField === "*") {
@@ -141,6 +137,7 @@ function buildCron(mode: Mode, single: SingleState, multiple: MultipleState, adv
 }
 
 export function CronBuilder({ value, onChange }: CronBuilderProps) {
+  const id = useId();
   const parsed = parseCron(value);
   const [mode, setMode] = useState<Mode>(parsed.mode);
   const [single, setSingle] = useState<SingleState>(parsed.single);
@@ -197,72 +194,42 @@ export function CronBuilder({ value, onChange }: CronBuilderProps) {
     <div className="space-y-4">
       {/* Mode toggle */}
       <div className="flex items-center justify-center">
-        <div className="inline-flex rounded-lg bg-dc-bg-tertiary p-1">
-          <button
-            type="button"
-            onClick={() => handleModeChange("single")}
-            className={`px-4 py-1.5 text-sm rounded-md transition-colors cursor-pointer ${
-              mode === "single"
-                ? "bg-dc-bg-secondary text-dc-text-primary shadow-sm"
-                : "text-dc-text-muted hover:text-dc-text-secondary"
-            }`}
-          >
-            Single
-          </button>
-          <button
-            type="button"
-            onClick={() => handleModeChange("multiple")}
-            className={`px-4 py-1.5 text-sm rounded-md transition-colors cursor-pointer ${
-              mode === "multiple"
-                ? "bg-dc-bg-secondary text-dc-text-primary shadow-sm"
-                : "text-dc-text-muted hover:text-dc-text-secondary"
-            }`}
-          >
-            Multiple
-          </button>
-          <button
-            type="button"
-            onClick={() => handleModeChange("advanced")}
-            className={`px-4 py-1.5 text-sm rounded-md transition-colors cursor-pointer ${
-              mode === "advanced"
-                ? "bg-dc-bg-secondary text-dc-text-primary shadow-sm"
-                : "text-dc-text-muted hover:text-dc-text-secondary"
-            }`}
-          >
-            Advanced
-          </button>
+        <div role="group" aria-label="Schedule type" className="inline-flex flex-wrap justify-center rounded-lg bg-dc-bg-tertiary p-1">
+          {MODES.map((m) => (
+            <button
+              key={m.mode}
+              type="button"
+              aria-pressed={mode === m.mode}
+              onClick={() => handleModeChange(m.mode)}
+              className={`px-2.5 sm:px-4 py-1.5 text-sm rounded-md transition-colors cursor-pointer ${
+                mode === m.mode
+                  ? "bg-dc-bg-secondary text-dc-text-primary shadow-sm"
+                  : "text-dc-text-muted hover:text-dc-text-secondary"
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Single mode: time picker */}
       {mode === "single" && (
-        <div>
-          <label className="block text-xs font-semibold text-dc-text-muted uppercase tracking-wide mb-1.5">At</label>
-          <div className="flex items-center gap-2">
-            <select
-              className="px-3 py-2 bg-dc-input border border-dc-border rounded-md text-dc-text-primary text-sm outline-none focus:border-dc-accent cursor-pointer"
-              value={single.hour}
-              onChange={(e) => updateSingle({ hour: Number(e.target.value) })}
-            >
+        <div role="group" aria-labelledby={`${id}-at`}>
+          <span id={`${id}-at`} className={FIELD_LABEL_CLASS}>At</span>
+          <div className="flex flex-wrap items-center gap-2 max-w-72">
+            <select aria-label="Hour" className={TIME_SELECT_CLASS} value={single.hour} onChange={(e) => updateSingle({ hour: Number(e.target.value) })}>
               {HOURS.map((h) => (
                 <option key={h} value={h}>{h}</option>
               ))}
             </select>
-            <span className="text-dc-text-muted">:</span>
-            <select
-              className="px-3 py-2 bg-dc-input border border-dc-border rounded-md text-dc-text-primary text-sm outline-none focus:border-dc-accent cursor-pointer"
-              value={single.minute}
-              onChange={(e) => updateSingle({ minute: Number(e.target.value) })}
-            >
+            <span className="text-dc-text-muted" aria-hidden>:</span>
+            <select aria-label="Minute" className={TIME_SELECT_CLASS} value={single.minute} onChange={(e) => updateSingle({ minute: Number(e.target.value) })}>
               {MINUTES.map((m) => (
                 <option key={m} value={m}>{String(m).padStart(2, "0")}</option>
               ))}
             </select>
-            <select
-              className="px-3 py-2 bg-dc-input border border-dc-border rounded-md text-dc-text-primary text-sm outline-none focus:border-dc-accent cursor-pointer"
-              value={single.period}
-              onChange={(e) => updateSingle({ period: e.target.value as "AM" | "PM" })}
-            >
+            <select aria-label="AM or PM" className={TIME_SELECT_CLASS} value={single.period} onChange={(e) => updateSingle({ period: e.target.value as "AM" | "PM" })}>
               <option value="AM">AM</option>
               <option value="PM">PM</option>
             </select>
@@ -272,43 +239,42 @@ export function CronBuilder({ value, onChange }: CronBuilderProps) {
 
       {/* Multiple mode: interval picker */}
       {mode === "multiple" && (
-        <div>
-          <label className="block text-xs font-semibold text-dc-text-muted uppercase tracking-wide mb-1.5">Every</label>
-          <select
-            className="w-full px-3 py-2 bg-dc-input border border-dc-border rounded-md text-dc-text-primary text-sm outline-none focus:border-dc-accent cursor-pointer"
-            value={multiple.intervalMinutes}
-            onChange={(e) => updateMultiple({ intervalMinutes: Number(e.target.value) })}
-          >
-            {INTERVALS.map((i) => (
-              <option key={i.minutes} value={i.minutes}>{i.label.replace("Every ", "")}</option>
-            ))}
-          </select>
-        </div>
+        <Field label="Every">
+          {(control) => (
+            <select {...control} className={SELECT_CLASS} value={multiple.intervalMinutes} onChange={(e) => updateMultiple({ intervalMinutes: Number(e.target.value) })}>
+              {INTERVALS.map((i) => (
+                <option key={i.minutes} value={i.minutes}>{i.label.replace("Every ", "")}</option>
+              ))}
+            </select>
+          )}
+        </Field>
       )}
 
       {/* Advanced mode: raw cron input */}
       {mode === "advanced" && (
-        <div>
-          <label className="block text-xs font-semibold text-dc-text-muted uppercase tracking-wide mb-1.5">Cron Expression</label>
-          <input
-            className="w-full px-3 py-2 bg-dc-input border border-dc-border rounded-md text-dc-text-primary text-sm font-mono outline-none focus:border-dc-accent"
-            value={advancedValue}
-            onChange={(e) => {
-              setAdvancedValue(e.target.value);
-              emitCron("advanced", single, multiple, e.target.value);
-            }}
-            placeholder="0 20 * * 4"
-          />
-          <p className="text-xs text-dc-text-muted mt-1">
-            Format: minute hour day-of-month month day-of-week (e.g. <code className="text-dc-accent">0 20 * * 4</code> = Thu 8 PM)
-          </p>
-        </div>
+        <Field
+          label="Cron expression"
+          hint={<>Format: minute hour day-of-month month day-of-week (e.g. <code className="text-dc-mention-text">0 20 * * 4</code> = Thu 8 PM)</>}
+        >
+          {(control) => (
+            <input
+              {...control}
+              className={`${TEXT_INPUT_CLASS} font-mono`}
+              value={advancedValue}
+              onChange={(e) => {
+                setAdvancedValue(e.target.value);
+                emitCron("advanced", single, multiple, e.target.value);
+              }}
+              placeholder="0 20 * * 4"
+            />
+          )}
+        </Field>
       )}
 
       {/* Day of week picker (single + multiple modes) */}
       {mode !== "advanced" && (
-        <div>
-          <label className="block text-xs font-semibold text-dc-text-muted uppercase tracking-wide mb-1.5">Day of the week</label>
+        <div role="group" aria-labelledby={`${id}-days`}>
+          <span id={`${id}-days`} className={FIELD_LABEL_CLASS}>Day of the week</span>
           <div className="flex flex-wrap gap-2">
             {DAYS.map((day) => {
               const active = currentDays.includes(day.value);
@@ -316,19 +282,21 @@ export function CronBuilder({ value, onChange }: CronBuilderProps) {
                 <button
                   key={day.value}
                   type="button"
+                  aria-label={day.name}
+                  aria-pressed={active}
                   onClick={() => toggleDay(day.value, mode as "single" | "multiple")}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer border ${
                     active
-                      ? "bg-dc-success/20 border-dc-success text-dc-success"
+                      ? "bg-dc-success/20 border-dc-success text-dc-success-text"
                       : "bg-dc-bg-tertiary border-dc-border text-dc-text-muted hover:text-dc-text-secondary hover:border-dc-text-muted"
                   }`}
                 >
                   {active ? (
-                    <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
                       <path d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z" />
                     </svg>
                   ) : (
-                    <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
                       <circle cx="8" cy="8" r="5.5" />
                       <line x1="5.5" y1="8" x2="10.5" y2="8" />
                     </svg>
@@ -345,9 +313,9 @@ export function CronBuilder({ value, onChange }: CronBuilderProps) {
       )}
 
       {/* Preview */}
-      <div className="flex items-center gap-2 pt-1 border-t border-dc-border">
+      <div className="flex flex-wrap items-center gap-x-2 pt-1 border-t border-dc-border">
         <span className="text-xs text-dc-text-muted">Preview:</span>
-        <span className="text-sm text-dc-text-primary font-medium">{preview}</span>
+        <span className="text-sm text-dc-text-primary font-medium min-w-0 break-words">{preview}</span>
         {mode !== "advanced" && (
           <code className="text-xs text-dc-text-muted ml-auto font-mono">{value}</code>
         )}

@@ -14,7 +14,7 @@
 Please report security vulnerabilities through one of these channels:
 
 1. **Discord** — Submit a report in the [DragonBot Discord Server](https://discord.gg/invite/KCkj4CeMtD) under the `#security-reports` channel. Your message will be automatically hidden.
-2. **GitHub** — Use [GitHub Security Advisories](https://github.com/drexelDiscord/dragonbot/security/advisories/new) to privately report the vulnerability.
+2. **GitHub** — Use [GitHub Security Advisories](https://github.com/dotKevinWong/DragonBot/security/advisories/new) to privately report the vulnerability.
 
 ### What to include
 

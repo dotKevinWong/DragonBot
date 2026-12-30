@@ -6,7 +6,7 @@ export function Section({ title, description, children }: {
 }) {
   return (
     <section className="bg-dc-bg-secondary border border-dc-border rounded-xl p-5 mb-4">
-      {title && <h3 className="text-base font-semibold text-dc-text-primary">{title}</h3>}
+      {title && <h2 className="text-base font-semibold text-dc-text-primary">{title}</h2>}
       {description && <p className="text-sm text-dc-text-muted mt-1">{description}</p>}
       <div className={`space-y-5 ${title || description ? "mt-5" : ""}`}>{children}</div>
     </section>

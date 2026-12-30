@@ -9,6 +9,7 @@ const cronMock = vi.hoisted(() => ({
 vi.mock("node-cron", () => ({ default: cronMock }));
 
 import { SchedulerManager } from "../../src/lib/scheduler.js";
+import type { LoggingService } from "../../src/services/logging.service.js";
 import type { ScheduledMessageService } from "../../src/services/scheduled-message.service.js";
 
 function schedule(id: string, overrides: Record<string, unknown> = {}) {
@@ -41,6 +42,7 @@ function setup() {
   const scheduler = new SchedulerManager(
     {} as Client,
     service as unknown as ScheduledMessageService,
+    {} as LoggingService,
     logger as unknown as Logger,
   );
   return { scheduler, service, logger, tasks };
@@ -79,6 +81,13 @@ describe("SchedulerManager.reload", () => {
     expect(scheduler.activeJobCount).toBe(1);
   });
 
+  it("gives node-cron the days that a stored range ending in 7 stands for", async () => {
+    const { scheduler, service } = setup();
+    service.getAllEnabled.mockResolvedValueOnce([schedule("a", { cronExpression: "0 9 * * 5-7" })]);
+    await scheduler.reload();
+    expect(cronMock.schedule).toHaveBeenCalledWith("0 9 * * 0,5,6", expect.any(Function), { timezone: "UTC" });
+  });
+
   it("warns about and skips an invalid cron expression", async () => {
     const { scheduler, service, logger } = setup();
     service.getAllEnabled.mockResolvedValueOnce([schedule("a", { cronExpression: "bad" })]);
@@ -86,5 +95,21 @@ describe("SchedulerManager.reload", () => {
     expect(logger.warn).toHaveBeenCalledWith({ scheduleId: "a", cron: "bad" }, "Invalid cron expression");
     expect(scheduler.activeJobCount).toBe(0);
     expect(logger.info).toHaveBeenLastCalledWith({ added: 1, updated: 0, total: 0 }, "Schedules synced");
+  });
+
+  it("logs and skips a schedule node-cron rejects, and keeps the rest", async () => {
+    const { scheduler, service, logger } = setup();
+    const keep = cronMock.schedule.getMockImplementation()!;
+    const rejected = new RangeError("Invalid time zone specified: Nope/Zone");
+    cronMock.schedule.mockImplementation((expr: string, fn: unknown, opts: { timezone: string }) => {
+      if (opts.timezone === "Nope/Zone") throw rejected;
+      return keep(expr, fn, opts);
+    });
+    service.getAllEnabled.mockResolvedValue([schedule("bad", { timezone: "Nope/Zone" }), schedule("good")]);
+
+    await scheduler.loadAll();
+
+    expect(scheduler.activeJobCount).toBe(1);
+    expect(logger.error).toHaveBeenCalledWith({ err: rejected, scheduleId: "bad", guildId: "g1" }, "Could not schedule message");
   });
 });

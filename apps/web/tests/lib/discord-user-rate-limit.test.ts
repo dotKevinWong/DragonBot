@@ -11,7 +11,10 @@ const fetchState = { respond: (() => new Response("", { status: 404 })) as Respo
 const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => fetchState.respond(url, ++fetchState.calls));
 vi.stubGlobal("fetch", fetchMock);
 
-import { resolveDiscordUsers } from "@/lib/discord";
+import { resolveDiscordUsersWithin } from "@/lib/discord";
+
+/** A budget no lookup here uses up. */
+const NO_HURRY = 60_000;
 
 const idOf = (url: string) => url.split("/").pop()!;
 const user = (id: string, headers: Record<string, string> = {}) =>
@@ -36,7 +39,7 @@ describe("user lookups and Discord's rate limit", () => {
         ? new Response(JSON.stringify({ retry_after: 0.02, global: false }), { status: 429, headers: { "content-type": "application/json" } })
         : user(idOf(url));
     const started = Date.now();
-    const map = await resolveDiscordUsers([id!]);
+    const map = await resolveDiscordUsersWithin([id!], NO_HURRY);
     expect(map.get(id!)?.username).toBe(`u${id}`);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(Date.now() - started).toBeGreaterThanOrEqual(15);
@@ -45,7 +48,7 @@ describe("user lookups and Discord's rate limit", () => {
   it("gives up after two retries", async () => {
     const [id] = freshIds(1);
     fetchState.respond = () => new Response("", { status: 429, headers: { "retry-after": "0.01" } });
-    const map = await resolveDiscordUsers([id!]);
+    const map = await resolveDiscordUsersWithin([id!], NO_HURRY);
     expect(map.size).toBe(0);
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
@@ -53,7 +56,7 @@ describe("user lookups and Discord's rate limit", () => {
   it("does not wait on a 429 that asks for more than 5 seconds", async () => {
     const [id] = freshIds(1);
     fetchState.respond = () => new Response("", { status: 429, headers: { "retry-after": "60" } });
-    const map = await resolveDiscordUsers([id!]);
+    const map = await resolveDiscordUsersWithin([id!], NO_HURRY);
     expect(map.size).toBe(0);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -65,7 +68,7 @@ describe("user lookups and Discord's rate limit", () => {
       startedAt.push(Date.now());
       return user(idOf(url), { "x-ratelimit-remaining": "0", "x-ratelimit-reset-after": "0.05" });
     };
-    const map = await resolveDiscordUsers(ids, 1);
+    const map = await resolveDiscordUsersWithin(ids, NO_HURRY, 1);
     expect(map.size).toBe(2);
     expect(startedAt[1]! - startedAt[0]!).toBeGreaterThanOrEqual(40);
   });

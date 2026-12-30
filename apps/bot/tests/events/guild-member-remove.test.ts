@@ -42,9 +42,10 @@ function setup(kickEntries: FakeAuditEntry[] = [], enabled: string[] = ["member_
     shouldLog: vi.fn(async (_guildId: string, event: string) => enabled.includes(event)),
     sendLogEmbed: vi.fn(async (_guildId: string, _embed: EmbedBuilder, _client: unknown, _logger: unknown): Promise<void> => {}),
   };
+  const guildAdmin = { removeDeparted: vi.fn(async (_guildId: string, _userId: string, _logger: unknown): Promise<void> => {}) };
   const logger = { child: vi.fn(() => ({})) };
-  const ctx = { logger, services: { honeypot, logging } } as unknown as BotContext;
-  return { member, fetchAuditLogs, honeypot, logging, ctx };
+  const ctx = { logger, services: { honeypot, logging, guildAdmin } } as unknown as BotContext;
+  return { member, fetchAuditLogs, honeypot, logging, guildAdmin, ctx };
 }
 
 type FakeLogging = ReturnType<typeof setup>["logging"];
@@ -177,6 +178,17 @@ describe("guildMemberRemove event", () => {
 
     expect(fetchAuditLogs).toHaveBeenCalledTimes(1);
     expect(logging.sendLogEmbed).not.toHaveBeenCalled();
+  });
+
+  it("removes the manager access to that server of anyone who leaves, whatever the reason and the log settings", async () => {
+    for (const record of [null, kickRecord, banRecord]) {
+      const { member, honeypot, guildAdmin, ctx } = setup([], []);
+      if (record) recordRemoval(honeypot, record);
+
+      await event.execute(member, ctx);
+
+      expect(guildAdmin.removeDeparted.mock.calls).toEqual([["g1", "u1", ctx.logger]]);
+    }
   });
 
   it("reads the honeypot's record before awaiting anything", async () => {

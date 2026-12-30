@@ -4,7 +4,7 @@ import { users } from "@dragonbot/db/schema";
 import { db } from "@/lib/db";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { profileUpdateSchema } from "@/lib/validators";
-import { invalidDataResponse } from "@/lib/route-guard";
+import { invalidDataResponse, parseJsonBody } from "@/lib/route-guard";
 import { toSafeUser } from "@/lib/safe-rows";
 
 export async function GET(request: Request) {
@@ -30,8 +30,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Unauthorized", code: "UNAUTHORIZED" }, { status: 401 });
   }
 
-  const body = await request.json();
-  const parsed = profileUpdateSchema.safeParse(body);
+  const parsed = await parseJsonBody(request, profileUpdateSchema);
   if (!parsed.success) {
     return invalidDataResponse(parsed.error.issues, { withCode: true });
   }

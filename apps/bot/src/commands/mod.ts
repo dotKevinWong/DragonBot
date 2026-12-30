@@ -4,11 +4,18 @@ import {
   MessageFlags,
   EmbedBuilder,
   type ChatInputCommandInteraction,
+  type GuildMember,
+  type GuildTextBasedChannel,
   type TextChannel,
 } from "discord.js";
 import type { BotContext } from "../types/context.js";
 import type { BotCommand } from "../types/commands.js";
 import { successEmbed, errorEmbed } from "../utils/embeds.js";
+
+function canPostIn(channel: GuildTextBasedChannel, member: GuildMember): boolean {
+  const send = channel.isThread() ? PermissionFlagsBits.SendMessagesInThreads : PermissionFlagsBits.SendMessages;
+  return channel.permissionsFor(member)?.has([PermissionFlagsBits.ViewChannel, send]) ?? false;
+}
 
 const command: BotCommand = {
   skipDefer: true,
@@ -40,6 +47,13 @@ const command: BotCommand = {
     ),
 
   async execute(interaction: ChatInputCommandInteraction, ctx: BotContext) {
+    // A server can offer the command to other roles than the default ones, so check here too
+    if (!interaction.memberPermissions?.has(PermissionFlagsBits.KickMembers)) {
+      const reason = interaction.guildId ? "You need the Kick Members permission to use this." : "This command can only be used in a server.";
+      await interaction.reply({ embeds: [errorEmbed(reason)], flags: MessageFlags.Ephemeral });
+      return;
+    }
+
     const sub = interaction.options.getSubcommand();
 
     if (sub === "talk") {
@@ -57,6 +71,10 @@ const command: BotCommand = {
 
       if (!channel?.isTextBased()) {
         await interaction.reply({ embeds: [errorEmbed("That channel is not a text channel.")], flags: MessageFlags.Ephemeral });
+        return;
+      }
+      if (!canPostIn(channel, interaction.member as GuildMember)) {
+        await interaction.reply({ embeds: [errorEmbed("You can't send messages in that channel.")], flags: MessageFlags.Ephemeral });
         return;
       }
       await channel.send({ embeds: [embed] });

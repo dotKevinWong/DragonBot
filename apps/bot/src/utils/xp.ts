@@ -30,6 +30,16 @@ export function levelFromXp(totalXp: number): number {
   return level;
 }
 
+const MAX_INTEGER = 2 ** 31 - 1;
+
+/** The total XP at which each level starts, from level 1 up to what an integer column holds. */
+export const LEVEL_THRESHOLDS: readonly number[] = (() => {
+  const thresholds: number[] = [];
+  let total = 0;
+  for (let level = 1; (total += xpForLevel(level)) <= MAX_INTEGER; level++) thresholds.push(total);
+  return thresholds;
+})();
+
 /** Random XP in the range [min, max] (inclusive). */
 export function randomXp(min: number, max: number): number {
   if (min > max) [min, max] = [max, min];
@@ -44,11 +54,9 @@ export function xpProgress(totalXp: number, level: number): { current: number; r
   return { current, required };
 }
 
-/** Generate a text-based progress bar. */
-export function progressBar(current: number, total: number, length = 10): string {
-  if (total <= 0) return "░".repeat(length);
-  const ratio = Math.max(0, Math.min(1, current / total));
+/** A progress bar of `length` characters, for example ▰▰▰▱▱▱▱▱ for 3 of 8. */
+export function progressBar(current: number, total: number, length: number): string {
+  const ratio = total > 0 ? Math.max(0, Math.min(1, current / total)) : 0;
   const filled = Math.round(ratio * length);
-  const empty = length - filled;
-  return "▓".repeat(filled) + "░".repeat(empty);
+  return "▰".repeat(filled) + "▱".repeat(length - filled);
 }

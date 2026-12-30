@@ -29,10 +29,10 @@ export class ScheduledMessageRepository {
       .where(eq(scheduledMessages.isEnabled, true));
   }
 
-  async updateLastRun(id: string, lastRunAt: Date, nextRunAt: Date | null) {
+  async updateLastRun(id: string, lastRunAt: Date) {
     await this.db
       .update(scheduledMessages)
-      .set({ lastRunAt, nextRunAt, updatedAt: new Date() })
+      .set({ lastRunAt, updatedAt: new Date() })
       .where(eq(scheduledMessages.id, id));
   }
 }

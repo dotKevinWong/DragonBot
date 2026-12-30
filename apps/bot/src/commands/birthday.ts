@@ -3,25 +3,13 @@ import {
   EmbedBuilder,
   type ChatInputCommandInteraction,
 } from "discord.js";
+import { MONTH_NAMES } from "@dragonbot/db";
 import type { BotContext } from "../types/context.js";
 import type { BotCommand } from "../types/commands.js";
 import { successEmbed, errorEmbed } from "../utils/embeds.js";
 import { replyAppErrorOrFail } from "../utils/command-helpers.js";
 
-const MONTH_CHOICES = [
-  { name: "January", value: 1 },
-  { name: "February", value: 2 },
-  { name: "March", value: 3 },
-  { name: "April", value: 4 },
-  { name: "May", value: 5 },
-  { name: "June", value: 6 },
-  { name: "July", value: 7 },
-  { name: "August", value: 8 },
-  { name: "September", value: 9 },
-  { name: "October", value: 10 },
-  { name: "November", value: 11 },
-  { name: "December", value: 12 },
-];
+const MONTH_CHOICES = MONTH_NAMES.map((name, i) => ({ name, value: i + 1 }));
 
 const command: BotCommand = {
   data: new SlashCommandBuilder()
@@ -82,7 +70,7 @@ const command: BotCommand = {
         await ctx.services.birthday.setBirthday(interaction.user.id, month, day, year);
 
         const formatted = ctx.services.birthday.formatBirthday(month, day, year);
-        log.info({ month, day, year }, "Birthday set");
+        log.info("Birthday set");
         await interaction.editReply({
           embeds: [successEmbed(`Your birthday has been set to **${formatted}**.`)],
         });

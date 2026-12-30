@@ -20,4 +20,14 @@ export class SuggestionService {
     }
     return this.suggestionRepo.create(data);
   }
+
+  /** The suggestion as it is stored now, or null when there is none with this ID in this server. */
+  async findInGuild(guildId: string, id: string) {
+    return this.suggestionRepo.findInGuild(guildId, id);
+  }
+
+  /** One member's latest suggestions in one server, newest first. Also while suggestions are turned off. */
+  async listByAuthor(guildId: string, discordId: string, limit: number) {
+    return this.suggestionRepo.findLatestByAuthor(guildId, discordId, limit);
+  }
 }

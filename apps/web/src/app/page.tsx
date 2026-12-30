@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import Image from "next/image";
+
+export const metadata: Metadata = { title: "DragonBot for Discord" };
 
 export default function Home() {
   return (
@@ -17,7 +20,7 @@ export default function Home() {
         </p>
         <div className="bg-dc-bg-secondary border border-dc-border rounded-lg p-6">
           <p className="text-dc-text-muted">
-            Use the <code className="bg-dc-bg-tertiary px-2 py-0.5 rounded text-dc-accent text-sm">/login</code> command in Discord to access the dashboard.
+            Use the <code className="bg-dc-bg-tertiary px-2 py-0.5 rounded text-dc-accent-text text-sm">/login</code> command in Discord to access the dashboard.
           </p>
         </div>
       </div>

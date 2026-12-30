@@ -1,7 +1,9 @@
 import { SlashCommandBuilder, EmbedBuilder, type ChatInputCommandInteraction } from "discord.js";
 import type { BotContext } from "../types/context.js";
 import type { BotCommand } from "../types/commands.js";
-import { replyAppErrorOrFail } from "../utils/command-helpers.js";
+import { AppError, ErrorCode } from "../types/errors.js";
+import { replyAppErrorOrFail, replyServerOnly } from "../utils/command-helpers.js";
+import { EMBED_FIELD_MAX, errorEmbed, truncate } from "../utils/embeds.js";
 
 const command: BotCommand = {
   data: new SlashCommandBuilder()
@@ -12,7 +14,18 @@ const command: BotCommand = {
     ),
 
   async execute(interaction: ChatInputCommandInteraction, ctx: BotContext) {
+    if (!interaction.guildId) {
+      await replyServerOnly(interaction);
+      return;
+    }
+
     const targetUser = interaction.options.getUser("user") ?? interaction.user;
+
+    // Discord sends the picked user's membership with the command. The caller is a member
+    if (targetUser.id !== interaction.user.id && !interaction.options.getMember("user")) {
+      await interaction.editReply({ embeds: [errorEmbed("That user isn't in this server.")] });
+      return;
+    }
 
     try {
       const profile = await ctx.services.user.getProfile(targetUser.id);
@@ -27,8 +40,8 @@ const command: BotCommand = {
       if (profile.coop1) fields.push({ name: "Co-op 1", value: profile.coop1, inline: true });
       if (profile.coop2) fields.push({ name: "Co-op 2", value: profile.coop2, inline: true });
       if (profile.coop3) fields.push({ name: "Co-op 3", value: profile.coop3, inline: true });
-      if (profile.clubs?.length) fields.push({ name: "Clubs", value: profile.clubs.join(", "), inline: false });
-      if (profile.description) fields.push({ name: "About", value: profile.description, inline: false });
+      if (profile.clubs?.length) fields.push({ name: "Clubs", value: truncate(profile.clubs.join(", "), EMBED_FIELD_MAX), inline: false });
+      if (profile.description) fields.push({ name: "About", value: truncate(profile.description, EMBED_FIELD_MAX), inline: false });
 
       const embed = new EmbedBuilder()
         .setColor(0x43b581)
@@ -38,18 +51,12 @@ const command: BotCommand = {
         .setTimestamp();
 
       await interaction.editReply({ embeds: [embed] });
-
-      // Notify target user via DM if it's not themselves
-      if (targetUser.id !== interaction.user.id) {
-        try {
-          await targetUser.send(
-            `${interaction.user.tag} viewed your profile in **${interaction.guild?.name ?? "a server"}**.`,
-          );
-        } catch {
-          // DMs might be disabled — silently ignore
-        }
-      }
     } catch (err) {
+      if (targetUser.id === interaction.user.id && err instanceof AppError && err.code === ErrorCode.PROFILE_DISABLED) {
+        // Everyone in the channel sees this reply, so a hidden profile isn't shown to its owner here either
+        await interaction.editReply({ embeds: [errorEmbed("Your profile is hidden. You can see and change it on the dashboard: use `/login`.")] });
+        return;
+      }
       await replyAppErrorOrFail(interaction, err, () => ctx.logger.error({ err }, "Error in /whois"));
     }
   },

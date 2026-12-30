@@ -16,6 +16,9 @@ import type { BirthdayService } from "../services/birthday.service.js";
 import type { YouTubeService } from "../services/youtube.service.js";
 import type { HoneypotService } from "../services/honeypot.service.js";
 import type { RepeatSpamService } from "../services/repeat-spam.service.js";
+import type { ReportService } from "../services/report.service.js";
+import type { AcademicCalendarService } from "../services/academic-calendar.service.js";
+import type { CampusEventsService } from "../services/campus-events.service.js";
 import type { SchedulerManager } from "../lib/scheduler.js";
 import type { HoneypotWarningSync } from "../lib/honeypot-warning.js";
 
@@ -39,6 +42,9 @@ export interface BotContext {
     youtube: YouTubeService;
     honeypot: HoneypotService;
     repeatSpam: RepeatSpamService;
+    report: ReportService;
+    academicCalendar: AcademicCalendarService;
+    campusEvents: CampusEventsService;
   };
   scheduler?: SchedulerManager;
   honeypotWarning?: HoneypotWarningSync;

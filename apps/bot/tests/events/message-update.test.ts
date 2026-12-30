@@ -68,6 +68,14 @@ describe("messageUpdate event", () => {
     );
   });
 
+  it("logs an edit from or to a message without text, since Discord refuses a blank field", async () => {
+    const { logging, ctx } = setup();
+    await event.execute(fakeMessage({ content: "before" }), fakeMessage({ content: "" }), ctx);
+    await event.execute(fakeMessage({ content: "" }), fakeMessage(), ctx);
+    const contents = fieldsOf(logging).map((fields) => fields!.filter((f) => f.name.endsWith("Content")).map((f) => f.value));
+    expect(contents).toEqual([["before", "*Empty*"], ["*Empty*", "after"]]);
+  });
+
   it("logs nothing when the content didn't change", async () => {
     const { logging, ctx } = setup();
 

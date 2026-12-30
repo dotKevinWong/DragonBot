@@ -16,11 +16,13 @@ const state = vi.hoisted(() => ({
   calls: [] as string[],
   updateResult: [] as unknown[],
   updateSet: undefined as Record<string, unknown> | undefined,
+  roleCheck: "ok" as string,
 }));
 
 const mocks = vi.hoisted(() => ({
   checkGuildPermission: vi.fn(async () => true),
   getUserGuildPermissions: vi.fn(async () => state.perms),
+  checkGrantableRole: vi.fn(async (_guildId: string, _roleId: string, _memo?: unknown) => state.roleCheck),
   notifyBotReload: vi.fn(async () => undefined),
 }));
 
@@ -28,6 +30,8 @@ vi.mock("@/lib/auth", () => ({ getAuthenticatedUser: vi.fn(async () => "11111111
 vi.mock("@/lib/discord", () => ({
   checkGuildPermission: mocks.checkGuildPermission,
   getUserGuildPermissions: mocks.getUserGuildPermissions,
+  checkGrantableRole: mocks.checkGrantableRole,
+  createDiscordLookupMemo: () => ({ guilds: new Map(), members: new Map() }),
 }));
 vi.mock("@/lib/bot-webhook", () => ({ notifyBotReload: mocks.notifyBotReload }));
 vi.mock("@/lib/db", () => {
@@ -62,6 +66,8 @@ vi.mock("@/lib/db", () => {
   return { db };
 });
 
+import type { GuildSettings } from "@/lib/guild-settings";
+import { buildSettingsPatch } from "@/lib/settings-patch";
 import * as guildRoute from "@/app/api/server/[guildId]/route";
 import * as profile from "@/app/api/profile/route";
 
@@ -98,6 +104,7 @@ beforeEach(() => {
   state.calls = [];
   state.updateResult = [];
   state.updateSet = undefined;
+  state.roleCheck = "ok";
   for (const m of Object.values(mocks)) m.mockClear();
 });
 
@@ -169,6 +176,18 @@ describe("PATCH /api/server/[guildId] scopes", () => {
     expect(res.status).toBe(200);
   });
 
+  it("a caller with one scope can save that scope's panel from the settings page", async () => {
+    const loaded = guildRow({ welcomeMessage: "Hello", isLoggingEnabled: true }) as unknown as GuildSettings;
+    for (const [scope, edit] of [["welcome", { welcomeMessage: "Hi" }], ["xp", { isXpEnabled: true }], ["intro_gate", { introMinChars: 30 }]] as const) {
+      state.perms = [scope];
+      state.selectQueue = [[guildRow()]];
+      state.updateResult = [guildRow()];
+      const res = await patch(buildSettingsPatch({ ...loaded, ...edit }, loaded, true));
+      expect(res.status, scope).toBe(200);
+      expect(state.updateSet, scope).toMatchObject(edit);
+    }
+  });
+
   it("no grants: 403 before the body is parsed", async () => {
     state.perms = [];
     const res = await guildRoute.PATCH(
@@ -183,6 +202,115 @@ describe("PATCH /api/server/[guildId] scopes", () => {
     state.perms = ["*"];
     state.updateResult = [guildRow()];
     expect((await patch({ honeypotChannelId: CH1, isLoggingEnabled: true })).status).toBe(200);
+  });
+});
+
+describe("PATCH /api/server/[guildId] intro checks", () => {
+  // The Intro Gate panel says 0 turns a check off
+  it.each(["introMinChars", "introMinWords", "introMinSubstantiveWords", "introUniqueWordRatio", "introMaxRepeatedCharPct"])(
+    "%s can be 0, but not negative",
+    async (field) => {
+      state.updateResult = [guildRow()];
+      expect((await patch({ [field]: 0 })).status).toBe(200);
+      expect(state.updateSet).toMatchObject({ [field]: 0 });
+      expect((await patch({ [field]: -1 })).status).toBe(400);
+    },
+  );
+});
+
+describe("PATCH /api/server/[guildId] roles the bot hands out", () => {
+  const ROLE = "400000000000000001";
+  const FIELDS: [string, string, string][] = [
+    ["verificationRoleId", "verification", "verification"],
+    ["introRoleId", "intro_gate", "intro"],
+    ["birthdayRoleId", "birthday", "birthday"],
+  ];
+  const stored = (values: Record<string, unknown> = {}) => ({
+    verificationRoleId: null,
+    introRoleId: null,
+    birthdayRoleId: null,
+    ...values,
+  });
+
+  it.each(FIELDS)("%s: a caller with only the %s scope can't choose an elevated role", async (field, scope, label) => {
+    state.perms = [scope];
+    state.selectQueue = [[stored()]];
+    state.roleCheck = "elevated";
+    expect(await patch({ [field]: ROLE })).toEqual({
+      status: 403,
+      text: JSON.stringify({
+        error:
+          `The ${label} role can't be one with staff permissions (Administrator, any Manage permission, Kick, Ban, ` +
+          "Timeout, voice moderation, View Audit Log or Mention Everyone). Ask someone with full access to set it.",
+        code: "UNAUTHORIZED",
+      }),
+    });
+    expect(state.calls).not.toContain("update");
+    expect(mocks.checkGrantableRole.mock.calls[0]!.slice(0, 2)).toEqual([GUILD, ROLE]);
+  });
+
+  it.each(FIELDS)("%s: an ordinary role passes with only the %s scope", async (field, scope) => {
+    state.perms = [scope];
+    state.selectQueue = [[stored()]];
+    state.updateResult = [guildRow()];
+    expect((await patch({ [field]: ROLE })).status).toBe(200);
+    expect(mocks.checkGrantableRole).toHaveBeenCalledTimes(1);
+  });
+
+  it("full access may choose any role, with no lookup", async () => {
+    state.roleCheck = "elevated";
+    state.updateResult = [guildRow()];
+    expect((await patch({ verificationRoleId: ROLE, introRoleId: ROLE, birthdayRoleId: ROLE })).status).toBe(200);
+    expect(mocks.checkGrantableRole).not.toHaveBeenCalled();
+    expect(state.calls).toEqual(["update"]);
+  });
+
+  it("a role chosen on the settings page is checked; one already stored is not, though turning the feature on sends it", async () => {
+    const loaded = { ...guildRow(), isIntroGateEnabled: false, introRoleId: ROLE } as unknown as GuildSettings;
+    state.perms = ["intro_gate"];
+    state.roleCheck = "elevated";
+    state.updateResult = [guildRow()];
+
+    state.selectQueue = [[stored({ introRoleId: ROLE })], [guildRow()]];
+    const turnedOn = buildSettingsPatch({ ...loaded, isIntroGateEnabled: true }, loaded, true);
+    expect(turnedOn.introRoleId).toBe(ROLE);
+    expect((await patch(turnedOn)).status).toBe(200);
+    expect(mocks.checkGrantableRole).not.toHaveBeenCalled();
+
+    state.selectQueue = [[stored({ introRoleId: ROLE })]];
+    const other = "400000000000000002";
+    const changed = buildSettingsPatch({ ...loaded, introRoleId: other }, loaded, true);
+    expect(changed).toEqual({ introRoleId: other });
+    expect((await patch(changed)).status).toBe(403);
+    expect(mocks.checkGrantableRole.mock.calls[0]!.slice(0, 2)).toEqual([GUILD, other]);
+  });
+
+  it("sending back the stored role, or clearing it, needs no check", async () => {
+    state.perms = ["verification", "intro_gate"];
+    state.roleCheck = "elevated";
+    state.selectQueue = [[stored({ verificationRoleId: ROLE, introRoleId: ROLE })]];
+    state.updateResult = [guildRow()];
+    expect((await patch({ verificationRoleId: ROLE, introRoleId: null })).status).toBe(200);
+    expect(mocks.checkGrantableRole).not.toHaveBeenCalled();
+  });
+
+  it("refuses a role the server doesn't have", async () => {
+    state.perms = ["birthday"];
+    state.roleCheck = "missing";
+    expect(await patch({ birthdayRoleId: ROLE })).toEqual({
+      status: 400,
+      text: '{"error":"The birthday role isn\'t a role in this server.","code":"VALIDATION_ERROR"}',
+    });
+  });
+
+  it("refuses when Discord can't say what the role allows", async () => {
+    state.perms = ["birthday"];
+    state.roleCheck = "unavailable";
+    expect(await patch({ birthdayRoleId: ROLE })).toEqual({
+      status: 502,
+      text: '{"error":"Couldn\'t check the birthday role with Discord. Please try again.","code":"DISCORD_UNAVAILABLE"}',
+    });
+    expect(state.calls).not.toContain("update");
   });
 });
 
@@ -208,6 +336,19 @@ describe("PATCH /api/server/[guildId] cross-field checks", () => {
     const res = await patch({ xpMax: 40 });
     expect(res.status).toBe(200);
     expect(state.calls).toEqual(["select:xpMin,xpMax", "update"]);
+  });
+
+  it.each([
+    ["reportsChannelId", "reports", "moderation"],
+    ["deadlinesChannelId", "deadlines", "campus"],
+    ["eventsChannelId", "events", "campus"],
+  ])("refuses the honeypot channel as %s", async (field, label, scope) => {
+    state.perms = [scope];
+    // A channel that no other setting of guildRow uses
+    const honeypot = "100000000000000009";
+    state.selectQueue = [[guildRow({ honeypotChannelId: honeypot })]];
+    expect(await patch({ [field]: honeypot })).toEqual({ status: 400, text: hp(label) });
+    expect(state.calls).toEqual(["select:*"]);
   });
 
   it("honeypot only: one full read; a stored conflict gives 400", async () => {

@@ -1,11 +1,11 @@
-// Which dashboard write controls to show (audit B1 follow-up). GET /api/server/[guildId] returns the
+// Which dashboard write controls to show. GET /api/server/[guildId] returns the
 // caller's grants as `viewerScopes`: ["*"] for the owner, Administrator, Manage Server or a "*" grant,
 // otherwise their guild_admins scopes. The write routes check the same grants and answer 403 without
-// the scope; the pages use this to hide the controls instead. No React here: the pure check is unit-tested.
-import { grantsScope } from "@dragonbot/db/permissions";
+// the scope; the pages use this to hide or disable the controls instead. No React here: the pure checks are unit-tested.
+import { grantsScope, requiredScopesForFields, type PermissionScope } from "@dragonbot/db/permissions";
 
-/** The scope each feature page's create, edit and delete controls need. */
-export type WriteScope = "schedules" | "youtube" | "suggestions";
+/** The scope a page's or settings panel's write controls need; "*" is full access. */
+export type WriteScope = PermissionScope;
 
 /**
  * Whether the caller may make changes that need `scope`: a "*" grant or the scope itself.
@@ -17,7 +17,14 @@ export function canWriteScope(viewerScopes: unknown, scope: WriteScope): boolean
   return grantsScope(viewerScopes.filter((s): s is string => typeof s === "string"), scope);
 }
 
-/** The one-line note a page shows in place of its write controls. */
+/** The first scope the caller lacks for changing these settings fields, or null when they may change them all. */
+export function missingFieldScope(viewerScopes: unknown, fields: Iterable<string>): WriteScope | null {
+  const required = requiredScopesForFields(fields) as WriteScope[];
+  return required.find((scope) => !canWriteScope(viewerScopes, scope)) ?? null;
+}
+
+/** The one-line note a page or settings panel shows when its controls are hidden or disabled. */
 export function missingScopeNote(scope: WriteScope): string {
+  if (scope === "*") return "You need Manage Server or full dashboard access to make changes.";
   return `You need the ${scope} permission to make changes.`;
 }

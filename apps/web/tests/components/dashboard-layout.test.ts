@@ -20,6 +20,7 @@ vi.mock("react", async (importOriginal) => {
 });
 
 import DashboardLayout from "@/app/dashboard/layout";
+import { SaveBar } from "@/components/ui/save-bar";
 
 const A = "222222222222222222";
 const B = "333333333333333333";
@@ -85,11 +86,28 @@ describe("dashboard layout", () => {
     expect((open.match(/aria-label="Servers"/g) ?? []).length).toBe((closed.match(/aria-label="Servers"/g) ?? []).length + 1);
   });
 
+  it("opens the drawer over the save bar, and under the header with its Close button", () => {
+    const zIndex = (html: string) => Number(html.match(/z-\[?(\d+)/)![1]);
+    const html = render("/dashboard/profile", [GUILDS, false, USER, true]);
+    const drawer = zIndex(html.match(/class="md:hidden fixed inset-0[^"]*"/)![0]);
+    const header = zIndex(html.match(/class="md:hidden fixed top-0[^"]*"/)![0]);
+    const bar = renderToStaticMarkup(createElement(SaveBar, { dirty: true, saving: false, message: null, onSave: () => {}, onReset: () => {}, onMessageEnd: () => {} }));
+    expect(zIndex(bar)).toBeLessThan(drawer);
+    expect(drawer).toBeLessThan(header);
+  });
+
   it("navigates with next/link without prefetching, and has no plain <a>", () => {
     const src = readFileSync(fileURLToPath(new URL("../../src/app/dashboard/layout.tsx", import.meta.url)), "utf8");
     const links = src.match(/<Link\b/g)?.length ?? 0;
     expect(links).toBeGreaterThan(0);
     expect(src.match(/prefetch=\{false\}/g)).toHaveLength(links);
     expect(src).not.toMatch(/<a[\s>]/);
+  });
+
+  it("asks about unsaved edits before logging out, and only once", () => {
+    const src = readFileSync(fileURLToPath(new URL("../../src/app/dashboard/layout.tsx", import.meta.url)), "utf8").replace(/\s+/g, " ");
+    expect(src).toContain(
+      'if (!confirmLeave()) return; await sendDelete("/api/auth"); setUnsavedChanges(false); window.location.href = "/";',
+    );
   });
 });

@@ -2,6 +2,7 @@ import { type GuildMember, EmbedBuilder } from "discord.js";
 import type { BotEvent } from "../types/commands.js";
 import type { BotContext } from "../types/context.js";
 import { fetchGuildTextChannel } from "../utils/guild-channel.js";
+import { templateMentions } from "../utils/mentions.js";
 import { idBlockField, userAuthor } from "../utils/log-embeds.js";
 
 const event: BotEvent<"guildMemberAdd"> = {
@@ -34,8 +35,8 @@ const event: BotEvent<"guildMemberAdd"> = {
           const message = guild.welcomeMessage
             .replace(/\\n/g, "\n")
             .replace(/{member}/g, `<@${member.id}>`)
-            .replace(/{server}/g, member.guild.name);
-          await channel.send(message);
+            .replace(/{server}/g, () => member.guild.name);
+          await channel.send({ content: message, allowedMentions: templateMentions(guild.welcomeMessage, [member.id]) });
         }
       } catch (err) {
         log.warn({ err }, "Failed to send welcome message");

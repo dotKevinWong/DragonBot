@@ -23,6 +23,15 @@ describe("TTLCache", () => {
     expect(cache.get("b")).toBeUndefined();
   });
 
+  it("keeps at most the given number of entries, dropping the one set longest ago", () => {
+    const cache = new TTLCache<number>(10, 2);
+    cache.set("a", 1);
+    cache.set("b", 2);
+    cache.set("a", 3);
+    cache.set("c", 4);
+    expect([cache.get("a"), cache.get("b"), cache.get("c")]).toEqual([3, undefined, 4]);
+  });
+
   it("values() returns live values in insertion order and drops expired ones", () => {
     vi.useFakeTimers();
     vi.setSystemTime(0);

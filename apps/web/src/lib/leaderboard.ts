@@ -1,6 +1,7 @@
 import { eq, desc, inArray, sql } from "drizzle-orm";
 import { userXp, discordUserCache } from "@dragonbot/db/schema";
 import { db } from "@/lib/db";
+import { logError } from "@/lib/log-error";
 import { resolveDiscordUsersWithin, type ResolvedDiscordUser } from "@/lib/discord";
 import type { LeaderboardPage } from "@/lib/validators";
 
@@ -13,6 +14,14 @@ export interface LeaderboardEntry {
   xpMessageCount: number;
   displayName: string;
   avatarUrl: string | null;
+}
+
+/** A row as the public leaderboard sends it. `avatarUrl` still has the user's ID in it, because Discord's picture addresses do. */
+export type PublicLeaderboardEntry = Omit<LeaderboardEntry, "discordId">;
+
+/** Leaves the Discord ID out of a row, also where it stands in for a name that couldn't be looked up. */
+export function toPublicEntry({ discordId, ...entry }: LeaderboardEntry): PublicLeaderboardEntry {
+  return entry.displayName === discordId ? { ...entry, displayName: "Unknown member" } : entry;
 }
 
 /** A stored name newer than this is used as it is; an older one is looked up again (and still shown if that fails). */
@@ -37,7 +46,8 @@ async function readStoredUsers(ids: string[]): Promise<Map<string, StoredUser>> 
       .from(discordUserCache)
       .where(inArray(discordUserCache.discordId, ids));
     return new Map(rows.map((r) => [r.discordId, { username: r.username, displayName: r.displayName, avatarUrl: r.avatarUrl, updatedAt: r.updatedAt }]));
-  } catch {
+  } catch (err) {
+    logError("stored names lookup", err);
     return new Map();
   }
 }
@@ -59,24 +69,20 @@ async function storeUsers(users: Map<string, ResolvedDiscordUser>): Promise<void
           updatedAt: sql`excluded.updated_at`,
         },
       });
-  } catch {
+  } catch (err) {
     // Not stored this time
+    logError("stored names update", err);
   }
 }
 
-/**
- * One page of the guild's ranking by total XP (by default the top 100), each with the Discord display name and avatar.
- * Names come from discord_user_cache; only missing or day-old ones are looked up, top ranks first, for at most
- * LOOKUP_BUDGET_MS, and what resolves is stored. A user with no name falls back to a stale stored one, then to
- * their Discord ID and a null avatar.
- * Shared by /api/leaderboard/[guildId] (public) and /api/server/[guildId]/leaderboard (members);
- * each route keeps its own checks and response wrapper.
- */
-export async function getLeaderboardEntries(
+type LeaderboardRow = Omit<LeaderboardEntry, "displayName" | "avatarUrl">;
+
+/** One page of the guild's ranking by total XP (by default the top 100), without names. */
+export async function getLeaderboardRows(
   guildId: string,
   page: LeaderboardPage = { offset: 0, limit: 100 },
-): Promise<LeaderboardEntry[]> {
-  const entries = await db
+): Promise<LeaderboardRow[]> {
+  return db
     .select({
       discordId: userXp.discordId,
       totalXp: userXp.totalXp,
@@ -89,8 +95,18 @@ export async function getLeaderboardEntries(
     .orderBy(desc(userXp.totalXp))
     .limit(page.limit)
     .offset(page.offset);
+}
 
-  const ids = entries.map((e) => e.discordId);
+/**
+ * The rows, each with the Discord display name and avatar.
+ * Names come from discord_user_cache; only missing or day-old ones are looked up, top ranks first, for at most
+ * LOOKUP_BUDGET_MS, and what resolves is stored. A user with no name falls back to a stale stored one, then to
+ * their Discord ID and a null avatar.
+ * Shared by /api/leaderboard/[guildId] (public) and /api/server/[guildId]/leaderboard (members);
+ * each route keeps its own checks and response wrapper.
+ */
+export async function withNames(rows: LeaderboardRow[]): Promise<LeaderboardEntry[]> {
+  const ids = rows.map((e) => e.discordId);
   const stored = await readStoredUsers(ids);
   const freshAfter = Date.now() - NAME_FRESH_MS;
   const toLookUp = ids.filter((id) => {
@@ -100,7 +116,7 @@ export async function getLeaderboardEntries(
   const looked = await resolveDiscordUsersWithin(toLookUp, LOOKUP_BUDGET_MS);
   await storeUsers(looked);
 
-  return entries.map((entry) => {
+  return rows.map((entry) => {
     const user = looked.get(entry.discordId) ?? stored.get(entry.discordId);
     return {
       ...entry,

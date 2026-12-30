@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 // main() against fakes. The test pins construction order and arguments, the loader and login sequence, the
 // clientReady startup order, the 4-hour sync timer, shutdown, the crash handlers and the fatal startup catch.
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 const h = vi.hoisted(() => {
   const state = {
     calls: [] as string[],
@@ -20,6 +19,7 @@ const h = vi.hoisted(() => {
     intervalFn: undefined as undefined | (() => Promise<void>),
     deadlineFn: undefined as undefined | (() => void),
     config: {} as Record<string, unknown>,
+    clientHandlers: {} as Record<string, (...args: unknown[]) => unknown>,
     // Records "probe" state (ctx fields set yet?) at selected calls.
     probe: (label: string) => {
       const c = state.ctx;
@@ -64,6 +64,11 @@ const h = vi.hoisted(() => {
       state.ready = fn;
     }),
     login: vi.fn(async (token: string) => void state.calls.push(`client.login:${token}`)),
+    removeAllListeners: vi.fn((ev: string) => void state.calls.push(`client.removeAllListeners:${ev}`)),
+    on: vi.fn((ev: string, fn: (...args: unknown[]) => unknown) => {
+      state.calls.push(`client.on:${ev}`);
+      state.clientHandlers[ev] = fn;
+    }),
     destroy: vi.fn(() => void state.calls.push("client.destroy")),
   };
   return { state, mk, logger, db, client };
@@ -96,9 +101,10 @@ vi.mock("../src/repositories/xp.repository.js", () => ({ XpRepository: h.mk("XpR
 vi.mock("../src/repositories/birthday.repository.js", () => ({ BirthdayRepository: h.mk("BirthdayRepository") }));
 vi.mock("../src/repositories/xp-archive.repository.js", () => ({ XpArchiveRepository: h.mk("XpArchiveRepository") }));
 vi.mock("../src/repositories/youtube.repository.js", () => ({ YouTubeRepository: h.mk("YouTubeRepository") }));
+vi.mock("../src/repositories/report.repository.js", () => ({ ReportRepository: h.mk("ReportRepository") }));
 vi.mock("../src/services/guild.service.js", () => ({ GuildService: h.mk("GuildService", ["hydrateAll"]) }));
 vi.mock("../src/services/user.service.js", () => ({ UserService: h.mk("UserService") }));
-vi.mock("../src/services/verification.service.js", () => ({ VerificationService: h.mk("VerificationService") }));
+vi.mock("../src/services/verification.service.js", () => ({ VerificationService: h.mk("VerificationService", ["deleteExpired"]) }));
 vi.mock("../src/services/auth.service.js", () => ({ AuthService: h.mk("AuthService") }));
 vi.mock("../src/services/suggestion.service.js", () => ({ SuggestionService: h.mk("SuggestionService") }));
 vi.mock("../src/services/moderation.service.js", () => ({ ModerationService: h.mk("ModerationService") }));
@@ -110,15 +116,21 @@ vi.mock("../src/services/scheduled-message.service.js", () => ({
 vi.mock("../src/services/xp.service.js", () => ({ XpService: h.mk("XpService", ["hydrate", "flush"]) }));
 vi.mock("../src/services/xp-archive.service.js", () => ({ XpArchiveService: h.mk("XpArchiveService") }));
 vi.mock("../src/services/birthday.service.js", () => ({ BirthdayService: h.mk("BirthdayService") }));
+vi.mock("../src/repositories/academic-dates.repository.js", () => ({ AcademicDatesRepository: h.mk("AcademicDatesRepository") }));
+vi.mock("../src/services/academic-calendar.service.js", () => ({ AcademicCalendarService: h.mk("AcademicCalendarService", ["load"]) }));
+vi.mock("../src/services/campus-events.service.js", () => ({ CampusEventsService: h.mk("CampusEventsService") }));
 vi.mock("../src/services/youtube.service.js", () => ({ YouTubeService: h.mk("YouTubeService") }));
 vi.mock("../src/services/honeypot.service.js", () => ({ HoneypotService: h.mk("HoneypotService", ["drain"]) }));
 vi.mock("../src/services/repeat-spam.service.js", () => ({ RepeatSpamService: h.mk("RepeatSpamService", []) }));
+vi.mock("../src/services/report.service.js", () => ({ ReportService: h.mk("ReportService", ["deleteExpired"]) }));
 vi.mock("../src/lib/scheduler.js", () => ({ SchedulerManager: h.mk("SchedulerManager", ["loadAll", "reload"]) }));
 vi.mock("../src/lib/birthday-checker.js", () => ({ BirthdayChecker: h.mk("BirthdayChecker", ["check"]) }));
+vi.mock("../src/lib/campus-poster.js", () => ({ CampusPoster: h.mk("CampusPoster", ["check"]) }));
 vi.mock("../src/lib/youtube-checker.js", () => ({ YouTubeChecker: h.mk("YouTubeChecker", ["check"]) }));
 vi.mock("../src/lib/honeypot-warning.js", () => ({
   HoneypotWarningSync: h.mk("HoneypotWarningSync", ["sync", "syncAll"]),
 }));
+vi.mock("../src/lib/suggestion-updates.js", () => ({ SuggestionUpdates: h.mk("SuggestionUpdates", ["handle"]) }));
 vi.mock("../src/lib/webhook-server.js", () => ({
   startWebhookServer: vi.fn((opts: unknown) => {
     h.state.probe("startWebhookServer");
@@ -255,6 +267,11 @@ describe("index.ts wiring (before clientReady)", () => {
       "new RepeatSpamService",
       "new XpArchiveRepository",
       "new XpArchiveService",
+      "new ReportRepository",
+      "new ReportService",
+      "new AcademicDatesRepository",
+      "new AcademicCalendarService",
+      "new CampusEventsService",
       "loadCommands:commands",
       "registerCommands:cid:tok",
       "loadEvents:events",
@@ -265,6 +282,7 @@ describe("index.ts wiring (before clientReady)", () => {
       "process.on:SIGINT",
       "process.on:uncaughtException",
       "process.on:unhandledRejection",
+      "client.on:shardDisconnect",
     ]);
     expect(h.state.ready).toBeTypeOf("function");
   });
@@ -274,7 +292,7 @@ describe("index.ts wiring (before clientReady)", () => {
     const i = h.state.instances;
     const a = h.state.ctorArgs;
     expect(a.EmailService).toEqual(["re_key", "from@x"]);
-    expect(a.AIService).toEqual(["sk", "gpt"]);
+    expect(a.AIService).toEqual(["sk", "gpt", h.logger]);
     for (const repo of [
       "GuildRepository",
       "UserRepository",
@@ -287,19 +305,23 @@ describe("index.ts wiring (before clientReady)", () => {
       "BirthdayRepository",
       "YouTubeRepository",
       "XpArchiveRepository",
+      "ReportRepository",
+      "AcademicDatesRepository",
     ]) {
       expect(a[repo]).toHaveLength(1);
       expect(a[repo][0]).toBe(h.db);
     }
     expect(a.GuildService[0]).toBe(i.GuildRepository);
     expect(a.UserService[0]).toBe(i.UserRepository);
-    expect(a.VerificationService).toHaveLength(4);
+    expect(a.VerificationService).toHaveLength(5);
     expect(a.VerificationService[0]).toBe(i.VerificationRepository);
     expect(a.VerificationService[1]).toBe(i.GuildRepository);
     expect(a.VerificationService[2]).toBe(i.UserRepository);
-    expect(a.VerificationService[3]).toBe(i.EmailService);
-    expect(a.AuthService).toHaveLength(1);
+    expect(a.VerificationService[3]).toBe(i.UserService);
+    expect(a.VerificationService[4]).toBe(i.EmailService);
+    expect(a.AuthService).toHaveLength(2);
     expect(a.AuthService[0]).toBe(i.AuthRepository);
+    expect(a.AuthService[1]).toBe(i.UserRepository);
     expect(a.SuggestionService[0]).toBe(i.SuggestionRepository);
     expect(a.SuggestionService[1]).toBe(i.GuildRepository);
     expect(a.ModerationService[0]).toBe(i.GuildService);
@@ -310,10 +332,14 @@ describe("index.ts wiring (before clientReady)", () => {
     expect(a.XpService[1]).toBe(h.logger);
     expect(a.BirthdayService[0]).toBe(i.BirthdayRepository);
     expect(a.YouTubeService).toEqual([]);
+    expect(a.AcademicCalendarService).toEqual([i.AcademicDatesRepository, h.logger]);
+    expect(a.CampusEventsService).toEqual([]);
     expect(a.HoneypotService).toEqual([]);
     expect(a.RepeatSpamService).toEqual([]);
     expect(a.XpArchiveService[0]).toBe(i.XpService);
     expect(a.XpArchiveService[1]).toBe(i.XpArchiveRepository);
+    expect(a.ReportService[0]).toBe(i.ReportRepository);
+    expect(a.ReportService[1]).toBe(i.GuildService);
   });
 
   it("builds the BotContext handed to events with the same services", async () => {
@@ -340,6 +366,9 @@ describe("index.ts wiring (before clientReady)", () => {
       youtube: i.YouTubeService,
       honeypot: i.HoneypotService,
       repeatSpam: i.RepeatSpamService,
+      report: i.ReportService,
+      academicCalendar: i.AcademicCalendarService,
+      campusEvents: i.CampusEventsService,
     });
     expect(Object.keys(ctx.services)).toEqual([
       "user",
@@ -357,6 +386,9 @@ describe("index.ts wiring (before clientReady)", () => {
       "youtube",
       "honeypot",
       "repeatSpam",
+      "report",
+      "academicCalendar",
+      "campusEvents",
     ]);
   });
 
@@ -379,9 +411,12 @@ describe("clientReady startup sequence", () => {
     "XpService.hydrate",
     "new SchedulerManager",
     "SchedulerManager.loadAll[sched=0,hw=0]",
+    "AcademicCalendarService.load",
     "new BirthdayChecker",
     "new YouTubeChecker",
+    "new CampusPoster",
     "new HoneypotWarningSync",
+    "new SuggestionUpdates",
     "startWebhookServer[sched=1,hw=1]",
     `setInterval:${FOUR_HOURS_MS}`,
     "timer.unref",
@@ -389,6 +424,7 @@ describe("clientReady startup sequence", () => {
     "log.info:Birthday checker initialized",
     "YouTubeChecker.check",
     "log.info:YouTube checker initialized",
+    "CampusPoster.check",
     "HoneypotWarningSync.syncAll[sched=1,hw=1]",
   ];
 
@@ -418,19 +454,23 @@ describe("clientReady startup sequence", () => {
     await result;
     const i = h.state.instances;
     const a = h.state.ctorArgs;
-    expect(a.SchedulerManager).toEqual([h.client, i.ScheduledMessageService, h.logger]);
+    expect(a.SchedulerManager).toEqual([h.client, i.ScheduledMessageService, i.LoggingService, h.logger]);
     expect(a.SchedulerManager[0]).toBe(h.client);
-    expect(a.BirthdayChecker).toHaveLength(4);
+    expect(a.BirthdayChecker).toHaveLength(5);
     expect(a.BirthdayChecker[0]).toBe(h.client);
     expect(a.BirthdayChecker[1]).toBe(i.BirthdayService);
     expect(a.BirthdayChecker[2]).toBe(i.GuildService);
-    expect(a.BirthdayChecker[3]).toBe(h.logger);
+    expect(a.BirthdayChecker[3]).toBe(i.LoggingService);
+    expect(a.BirthdayChecker[4]).toBe(h.logger);
     expect(a.YouTubeChecker).toHaveLength(5);
     expect(a.YouTubeChecker[0]).toBe(h.client);
     expect(a.YouTubeChecker[1]).toBe(i.YouTubeService);
     expect(a.YouTubeChecker[2]).toBe(i.YouTubeRepository);
-    expect(a.YouTubeChecker[3]).toBe(i.GuildService);
+    expect(a.YouTubeChecker[3]).toBe(i.LoggingService);
     expect(a.YouTubeChecker[4]).toBe(h.logger);
+    expect(a.CampusPoster).toEqual([
+      h.client, i.GuildService, i.AcademicCalendarService, i.CampusEventsService, i.LoggingService, h.logger,
+    ]);
     expect(a.HoneypotWarningSync).toHaveLength(5);
     expect(a.HoneypotWarningSync[0]).toBe(h.client);
     expect(a.HoneypotWarningSync[1]).toBe(i.GuildService);
@@ -445,7 +485,7 @@ describe("clientReady startup sequence", () => {
     const { result } = await bootAndReady();
     await result;
     const opts = h.state.webhookOpts;
-    expect(Object.keys(opts)).toEqual(["port", "secret", "guildService", "logger", "getScheduler", "onGuildReload"]);
+    expect(Object.keys(opts)).toEqual(["port", "secret", "guildService", "logger", "getScheduler", "isReady", "onGuildReload", "onSuggestionStatus"]);
     expect(opts.port).toBe(3001);
     expect(opts.secret).toBe("whsecret");
     expect(opts.guildService).toBe(h.state.instances.GuildService);
@@ -456,6 +496,10 @@ describe("clientReady startup sequence", () => {
     expect(opts.getScheduler()).toBe(replacement);
 
     const hw = h.state.instances.HoneypotWarningSync;
+    const i = h.state.instances;
+    expect(h.state.ctorArgs.SuggestionUpdates).toEqual([h.client, i.SuggestionService, i.GuildService, h.logger]);
+    await opts.onSuggestionStatus("g1", "s1");
+    expect(i.SuggestionUpdates.handle).toHaveBeenCalledWith("g1", "s1");
     const p1 = opts.onGuildReload("g1");
     expect(p1).toBeInstanceOf(Promise);
     expect(hw.sync).toHaveBeenCalledWith("g1", { resetBudget: true });
@@ -468,7 +512,7 @@ describe("clientReady startup sequence", () => {
   it("skips the webhook server when BOT_WEBHOOK_SECRET is unset", async () => {
     const { result, startAt } = await bootAndReady({ BOT_WEBHOOK_SECRET: undefined });
     await result;
-    expect(h.state.calls.slice(startAt)).toEqual(STARTUP_ORDER.filter((c) => !c.startsWith("startWebhookServer")));
+    expect(h.state.calls.slice(startAt)).toEqual(STARTUP_ORDER.filter((c) => !c.startsWith("startWebhookServer") && c !== "new SuggestionUpdates"));
   });
 
   it("logs and survives a failed startup honeypot sync", async () => {
@@ -513,14 +557,17 @@ describe("4-hour sync timer", () => {
       "XpService.flush",
       "GuildService.hydrateAll",
       "SchedulerManager.reload",
+      "VerificationService.deleteExpired",
+      "ReportService.deleteExpired",
       "BirthdayChecker.check",
       "YouTubeChecker.check",
-      "log.info:Periodic sync complete (XP flush + guild settings + schedule reload + birthday check + YouTube check)",
+      "CampusPoster.check",
       "HoneypotWarningSync.syncAll[sched=1,hw=1]",
+      "log.info:Periodic sync finished",
     ]);
   });
 
-  it("logs a failed step, skips the rest of the first block and still syncs honeypot warnings", async () => {
+  it("logs a failed step and still runs the rest", async () => {
     const startAt = await armed();
     h.state.fail.add("SchedulerManager.reload");
     await h.state.intervalFn!();
@@ -528,18 +575,24 @@ describe("4-hour sync timer", () => {
       "XpService.flush",
       "GuildService.hydrateAll",
       "SchedulerManager.reload",
-      "log.error:Periodic sync failed",
+      "log.error:Periodic sync step failed",
+      "VerificationService.deleteExpired",
+      "ReportService.deleteExpired",
+      "BirthdayChecker.check",
+      "YouTubeChecker.check",
+      "CampusPoster.check",
       "HoneypotWarningSync.syncAll[sched=1,hw=1]",
+      "log.info:Periodic sync finished",
     ]);
-    expect(Object.keys(h.state.logs[0].args[0] as object)).toEqual(["err"]);
+    expect(h.state.logs[0].args[0]).toEqual({ err: expect.any(Error), step: "schedule reload" });
   });
 
-  it("logs a failed honeypot sync separately", async () => {
+  it("logs a failed honeypot sync", async () => {
     const startAt = await armed();
     h.state.fail.add("HoneypotWarningSync.syncAll");
     await expect(h.state.intervalFn!()).resolves.toBeUndefined();
-    expect(h.state.calls.slice(startAt).at(-1)).toBe("log.error:Periodic honeypot warning sync failed");
-    expect(Object.keys(h.state.logs.at(-1)!.args[0] as object)).toEqual(["err"]);
+    expect(h.state.calls.slice(startAt).slice(-2)).toEqual(["log.error:Periodic sync step failed", "log.info:Periodic sync finished"]);
+    expect(h.state.logs.at(-1)!.args[0]).toEqual({ failed: ["honeypot warning sync"] });
   });
 });
 
@@ -555,6 +608,7 @@ describe("shutdown and crash handlers", () => {
       "log.info:Shutting down...",
       "setTimeout:8000",
       "HoneypotService.drain",
+      "client.removeAllListeners:messageCreate",
       "client.destroy",
       "XpService.flush",
       "log.info:XP data flushed to database",
@@ -582,6 +636,7 @@ describe("shutdown and crash handlers", () => {
       "log.info:Shutting down...",
       "setTimeout:8000",
       "HoneypotService.drain",
+      "client.removeAllListeners:messageCreate",
       "client.destroy",
       "XpService.flush",
       "log.error:Failed to flush XP during shutdown",
@@ -611,7 +666,11 @@ describe("shutdown and crash handlers", () => {
     await ret;
     expect(h.state.calls.slice(startAt)).toEqual([
       "log.fatal:Uncaught exception — flushing XP before exit",
+      "setTimeout:8000",
+      "client.removeAllListeners:messageCreate",
+      "client.destroy",
       "XpService.flush",
+      "clearTimeout:deadline",
       "exit:1",
     ]);
     expect(h.state.logs[0].args).toEqual([{ err }, "Uncaught exception — flushing XP before exit"]);
@@ -624,7 +683,11 @@ describe("shutdown and crash handlers", () => {
     await procHandlers.unhandledRejection(reason);
     expect(h.state.calls.slice(startAt)).toEqual([
       "log.fatal:Unhandled rejection — flushing XP before exit",
+      "setTimeout:8000",
+      "client.removeAllListeners:messageCreate",
+      "client.destroy",
       "XpService.flush",
+      "clearTimeout:deadline",
       "exit:1",
     ]);
     expect(h.state.logs[0].args).toEqual([{ reason }, "Unhandled rejection — flushing XP before exit"]);
@@ -636,8 +699,12 @@ describe("shutdown and crash handlers", () => {
     const startAt = h.state.calls.length;
     await procHandlers[ev](new Error("x"));
     expect(h.state.calls.slice(startAt + 1)).toEqual([
+      "setTimeout:8000",
+      "client.removeAllListeners:messageCreate",
+      "client.destroy",
       "XpService.flush",
       "log.error:Failed to flush XP during crash",
+      "clearTimeout:deadline",
       "exit:1",
     ]);
     const errLog = h.state.logs.at(-1)!;

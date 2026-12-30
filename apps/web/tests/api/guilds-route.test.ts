@@ -41,6 +41,8 @@ const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
   return next();
 });
 vi.stubGlobal("fetch", fetchMock);
+// Failed lookups are logged; tests/lib/discord.test.ts checks the lines
+vi.spyOn(console, "error").mockImplementation(() => {});
 
 import { GET } from "@/app/api/guilds/route";
 
@@ -63,8 +65,9 @@ beforeEach(() => {
   state.allGuilds = [1, 2, 3, 4, 5, 6].map((n) => ({ guildId: G(n), guildName: `g${n}` }));
   state.customAdmin = [{ guildId: G(1) }];
   state.responses = {
-    // G1: custom admin, icon only
+    // G1: custom admin: member check and icon
     [guildUrl(G(1))]: [json(guildBody(G(1), { icon: "a_i1" }))],
+    [memberUrl(G(1))]: [json(memberBody)],
     // G2: owner
     [guildUrl(G(2))]: [json(guildBody(G(2), { owner: true, icon: "i2" }))],
     // G3: plain member
@@ -116,6 +119,12 @@ describe("GET /api/guilds", () => {
     expect(body.find((g) => g.guildId === G(4))).toEqual({ guildId: G(4), guildName: "g4", iconUrl: null, isAdmin: false });
   });
 
+  it("leaves out a server whose custom admin is no longer a member", async () => {
+    state.responses[memberUrl(G(1))] = [status(404)];
+    const res = await GET(new Request("http://localhost/api/guilds"));
+    expect(await res.json()).toEqual(EXPECTED.slice(1));
+  });
+
   it("Discord calls made by one request: each successful guild/member lookup once (P6)", async () => {
     // Before P6 (16 calls): G2 guild; G3 guild, member, member; G4 guild, member, member;
     // G5 guild, member; G6 guild, member; icons G1, G2, G3, G5, G6.
@@ -123,22 +132,24 @@ describe("GET /api/guilds", () => {
     const urls = fetchMock.mock.calls.map((c) => c[0] as string);
     // P1: the checks now run a few guilds at a time, so calls of different guilds interleave.
     // The calls themselves, each guild's own sequence, and icons-after-checks are unchanged.
-    const checks = urls.slice(0, 10);
+    const checks = urls.slice(0, 11);
     const forGuild = (g: string) => checks.filter((u) => u === guildUrl(g) || u === memberUrl(g));
+    expect(forGuild(G(1))).toEqual([memberUrl(G(1))]);
     expect(forGuild(G(2))).toEqual([guildUrl(G(2))]);
     expect(forGuild(G(3))).toEqual([guildUrl(G(3)), memberUrl(G(3))]);
     expect(forGuild(G(4))).toEqual([guildUrl(G(4)), memberUrl(G(4)), memberUrl(G(4))]);
     expect(forGuild(G(5))).toEqual([guildUrl(G(5)), memberUrl(G(5))]);
     expect(forGuild(G(6))).toEqual([guildUrl(G(6)), memberUrl(G(6))]);
-    expect(urls.slice(10)).toEqual([guildUrl(G(1)), guildUrl(G(6))]);
+    expect(urls.slice(11)).toEqual([guildUrl(G(1)), guildUrl(G(6))]);
     expect([...urls].sort()).toEqual([
+      memberUrl(G(1)), // a custom admin must still be a member
       // permission checks (pre-P1 order, which was guild order)
       guildUrl(G(2)),
       guildUrl(G(3)), memberUrl(G(3)), // membership reuses the member lookup
       guildUrl(G(4)), memberUrl(G(4)), memberUrl(G(4)), // a failed member lookup is made again
       guildUrl(G(5)), memberUrl(G(5)),
       guildUrl(G(6)), memberUrl(G(6)),
-      // icons: G1 was never checked, G6's guild lookup failed; G2, G3, G5 reuse the guild
+      // icons: only the member of G1 was looked up, G6's guild lookup failed; G2, G3, G5 reuse the guild
       guildUrl(G(1)), guildUrl(G(6)),
     ].sort());
   });

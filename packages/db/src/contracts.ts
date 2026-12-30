@@ -31,3 +31,30 @@ export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 
 /** A whole YouTube channel ID: "UC" and 22 word or dash characters. */
 export const YOUTUBE_CHANNEL_ID_RE = /^UC[\w-]{22}$/;
+
+/** The months in English, January first. */
+export const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+] as const;
+
+/** The most days each month has, January first. February has 29: a birthday can be on 29 February. */
+export const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
+
+/** The mailbox behind an address: in lowercase and without a `+tag`, which mail systems deliver to the same place. */
+export function mailboxOf(address: string): string {
+  return address.trim().toLowerCase().replace(/\+[^@]*@/, "@");
+}
+
+/** The kinds of dates in Drexel's academic calendar, in the order the dashboard lists them. */
+export const DEADLINE_CATEGORIES = ["registration", "term", "coop", "graduation"] as const;
+
+export type DeadlineCategory = (typeof DEADLINE_CATEGORIES)[number];
+
+/** Every status a report to moderators can have. */
+export const REPORT_STATUSES = ["open", "claimed", "closed"] as const;
+
+export type ReportStatus = (typeof REPORT_STATUSES)[number];
+
+/** Reports are deleted this many days after they were made. */
+export const REPORT_RETENTION_DAYS = 90;

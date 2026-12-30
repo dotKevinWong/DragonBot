@@ -1,0 +1,98 @@
+BEGIN:VCALENDAR
+PRODID:-//github.com/rianjs/ical.net//NONSGML ical.net 4.0//EN
+VERSION:2.0
+BEGIN:VEVENT
+CATEGORIES:Social
+CATEGORIES:Academic
+CATEGORIES:Fundraising
+DESCRIPTION:Stop by our bake sale to treat yourself to fresh\, delicious g
+ oodies. Everything goes toward supporting the Concrete Canoe club’s event
+ s and activities—so snack happy\, support the club.\n\nHosted by: America
+ n Society of Civil Engineers - Drexel University Student Chapter\n\nAddit
+ ional Information can be found at: https://dragonlink.drexel.edu/event/13
+ 028132
+DTEND:20270104T190000Z
+DTSTAMP:20261230T151920Z
+DTSTART:20270104T170000Z
+LOCATION:Korman Quad
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Concrete Canoe Bake Sale
+UID:https://dragonlink.drexel.edu/event/13028132
+URL:https://dragonlink.drexel.edu/event/13028132
+X-HOSTS:American Society of Civil Engineers - Drexel University Student Ch
+ apter
+END:VEVENT
+BEGIN:VEVENT
+CATEGORIES:GroupBusiness
+DESCRIPTION:Weekly meetings for SASE business. \n\nHosted by: Society of A
+ sian Scientists and Engineers: Drexel University Chapter\n\nAdditional In
+ formation can be found at: https://dragonlink.drexel.edu/event/13040346
+DTEND:20270105T010000Z
+DTSTAMP:20261230T151920Z
+DTSTART:20270105T000000Z
+LOCATION:GHALL 121 - Classroom
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:SASE Winter Term Meetings
+UID:https://dragonlink.drexel.edu/event/13040346
+URL:https://dragonlink.drexel.edu/event/13040346
+X-HOSTS:Society of Asian Scientists and Engineers: Drexel University Chapt
+ er
+END:VEVENT
+BEGIN:VEVENT
+CATEGORIES:Athletics
+CATEGORIES:Educational
+DESCRIPTION:Event form associated with participation at World's University
+  Debating Championship at Ottawa 2026-27.\n\nHosted by: Drexel University
+  Debate Union\n\nAdditional Information can be found at: https://dragonli
+ nk.drexel.edu/event/13043703
+DTEND:20270105T010000Z
+DTSTAMP:20261230T151920Z
+DTSTART:20261227T130000Z
+GEO:45.420640;-75.682410
+LOCATION:University of Ottawa
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Ottawa WUDC
+UID:https://dragonlink.drexel.edu/event/13043703
+URL:https://dragonlink.drexel.edu/event/13043703
+X-HOSTS:Drexel University Debate Union
+END:VEVENT
+BEGIN:VEVENT
+CATEGORIES:Spirituality
+CATEGORIES:Social
+CATEGORIES:Religious/Spiritual
+DESCRIPTION:Join us in the St. Katharine Drexel Chapel (Academic 212) for 
+ a Holy Hour and then pizza and games in the Newman office (Academic 211) 
+ afterwards.\n\nHosted by: Drexel Newman Catholic Community\n\nAdditional 
+ Information can be found at: https://dragonlink.drexel.edu/event/12988026
+DTEND:20270105T020000Z
+DTSTAMP:20261230T151920Z
+DTSTART:20270105T000000Z
+GEO:39.957890;-75.188930
+LOCATION:Academic Building (212 - Chapel\, 211 - Office)
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:P2: Pizza & Prayer
+UID:https://dragonlink.drexel.edu/event/12988026
+URL:https://dragonlink.drexel.edu/event/12988026
+X-HOSTS:Drexel Newman Catholic Community
+END:VEVENT
+BEGIN:VEVENT
+CATEGORIES:Cultural
+DESCRIPTION:Prepare with us for our annual Barrio Cultural Show!\n\nHosted
+  by: Filipino Intercultural Society of Drexel University\n\nAdditional In
+ formation can be found at: https://dragonlink.drexel.edu/event/13037947
+DTEND:20270106T030000Z
+DTSTAMP:20261230T151920Z
+DTSTART:20270106T010000Z
+LOCATION:Rec Center - Group Exercise Studio - Room 216
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY: Barrio Dance Practice: Maglalatik\, Boys Mod\, and Coed Mod
+UID:https://dragonlink.drexel.edu/event/13037947
+URL:https://dragonlink.drexel.edu/event/13037947
+X-HOSTS:Filipino Intercultural Society of Drexel University
+END:VEVENT
+END:VCALENDAR

@@ -6,7 +6,11 @@ export class TTLCache<T> {
   private cache = new Map<string, { value: T; expiresAt: number }>();
   private readonly ttlMs: number;
 
-  constructor(ttlSeconds: number) {
+  /** With `maxEntries`, a full cache drops the entry that was set longest ago. */
+  constructor(
+    ttlSeconds: number,
+    private readonly maxEntries = Infinity,
+  ) {
     this.ttlMs = ttlSeconds * 1000;
     // Clean up expired entries every minute. Nothing stops it: caches live as long as the process.
     const cleanupTimer = setInterval(() => this.cleanup(), 60_000);
@@ -27,6 +31,12 @@ export class TTLCache<T> {
   }
 
   set(key: string, value: T): void {
+    if (this.maxEntries !== Infinity) {
+      // Setting a key again moves it to the end of the map's order
+      this.cache.delete(key);
+      const oldest = this.cache.size >= this.maxEntries ? this.cache.keys().next().value : undefined;
+      if (oldest !== undefined) this.cache.delete(oldest);
+    }
     this.cache.set(key, {
       value,
       expiresAt: Date.now() + this.ttlMs,

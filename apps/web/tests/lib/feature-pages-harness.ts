@@ -1,6 +1,6 @@
-// Test harness for the dashboard page data helpers (audit D14). It records, in one ordered log,
+// Test harness for the dashboard page data helpers . It records, in one ordered log,
 // every fetch (URL and init), every response.json() read, every redirect and every state setter
-// call, so a test can compare the HEAD copy of a handler with the shared helper event by event.
+// call, so a test can compare the whole log with a snapshot.
 import { vi } from "vitest";
 
 export type Event = unknown[];

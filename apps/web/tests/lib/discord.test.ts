@@ -41,15 +41,21 @@ const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => fetchState.r
 vi.stubGlobal("fetch", fetchMock);
 
 import {
+  checkGrantableRole,
   checkGuildPermission,
   getUserGuildPermissions,
   getDiscordUser,
   resolveDiscordUser,
-  resolveDiscordUsers,
+  resolveDiscordUsersWithin,
   getGuildIconUrl,
   isGuildMember,
   createDiscordLookupMemo,
 } from "@/lib/discord";
+
+/** A budget no lookup here uses up. */
+const NO_HURRY = 60_000;
+
+const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -58,6 +64,8 @@ interface DiscordScenario {
   name: string;
   expected: boolean;
   fetches: number;
+  /** Discord answers the member lookup with a member. */
+  isMember: boolean;
   respond: Responder;
 }
 
@@ -79,6 +87,7 @@ function scenario(
     name,
     expected,
     fetches,
+    isMember: !opts.memberStatus && !opts.throws,
     respond: (url) => {
       if (opts.throws) throw new Error("network");
       if (url.endsWith(`/members/${USER}`)) {
@@ -128,10 +137,10 @@ const dbScenarios: DbScenario[] = [
 
 const scopes: (string | undefined)[] = [undefined, "", "schedules", "youtube", "*"];
 
-/** The rules as documented in AGENTS.md and the audit: the oracle for the matrix. */
+/** The rules as documented in docs/permissions-and-auth.md and the audit: the oracle for the matrix. */
 function expectedCheck(d: DiscordScenario, db: DbScenario, scope: string | undefined): boolean {
   if (d.expected) return true;
-  if (db.throws) return false;
+  if (db.throws || !d.isMember) return false;
   const grants = db.rows[0]?.permissions ?? [];
   if (grants.length === 0) return false;
   if (grants.includes("*")) return true;
@@ -141,8 +150,19 @@ function expectedCheck(d: DiscordScenario, db: DbScenario, scope: string | undef
 
 function expectedPerms(d: DiscordScenario, db: DbScenario): string[] {
   if (d.expected) return ["*"];
-  if (db.throws) return [];
+  if (db.throws || !d.isMember) return [];
   return db.rows[0]?.permissions ?? [];
+}
+
+/**
+ * Grants count only for a member. The member is looked up once more when the first check didn't get one.
+ * Together, the guild and the member are always both looked up; one by one, `d.fetches` says how many it takes.
+ */
+function expectedFetches(d: DiscordScenario, db: DbScenario, oneByOne: boolean): number {
+  const fetches = oneByOne ? d.fetches : 2;
+  const hasGrants = !d.expected && !db.throws && (db.rows[0]?.permissions.length ?? 0) > 0;
+  const memberKnown = d.isMember && fetches === 2;
+  return fetches + (hasGrants && !memberKnown ? 1 : 0);
 }
 
 beforeEach(() => {
@@ -150,13 +170,19 @@ beforeEach(() => {
   state.dbThrows = false;
   state.dbSelects = 0;
   fetchMock.mockClear();
+  errorLog.mockClear();
 });
 
 afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("checkGuildPermission / getUserGuildPermissions matrix", () => {
+describe.each([
+  { how: "together", options: undefined },
+  { how: "one by one", options: { oneByOne: true } },
+])("checkGuildPermission / getUserGuildPermissions matrix, looked up $how", ({ options }) => {
+  const oneByOne = options !== undefined;
+
   for (const d of discordScenarios) {
     for (const dbs of dbScenarios) {
       for (const scope of scopes) {
@@ -164,11 +190,10 @@ describe("checkGuildPermission / getUserGuildPermissions matrix", () => {
           fetchState.respond = d.respond;
           state.adminRows = dbs.rows;
           state.dbThrows = !!dbs.throws;
-          const result = scope === undefined ? await checkGuildPermission(GUILD, USER) : await checkGuildPermission(GUILD, USER, scope);
-          expect(result).toBe(expectedCheck(d, dbs, scope));
-          // Discord first; the guild_admins query only when Discord says no
-          expect(fetchMock).toHaveBeenCalledTimes(d.fetches);
-          expect(state.dbSelects).toBe(d.expected ? 0 : 1);
+          expect(await checkGuildPermission(GUILD, USER, scope, undefined, options)).toBe(expectedCheck(d, dbs, scope));
+          expect(fetchMock).toHaveBeenCalledTimes(expectedFetches(d, dbs, oneByOne));
+          // One by one, guild_admins is queried only when Discord says no
+          expect(state.dbSelects).toBe(oneByOne && d.expected ? 0 : 1);
         });
       }
 
@@ -176,12 +201,33 @@ describe("checkGuildPermission / getUserGuildPermissions matrix", () => {
         fetchState.respond = d.respond;
         state.adminRows = dbs.rows;
         state.dbThrows = !!dbs.throws;
-        expect(await getUserGuildPermissions(GUILD, USER)).toEqual(expectedPerms(d, dbs));
-        expect(fetchMock).toHaveBeenCalledTimes(d.fetches);
-        expect(state.dbSelects).toBe(d.expected ? 0 : 1);
+        expect(await getUserGuildPermissions(GUILD, USER, undefined, options)).toEqual(expectedPerms(d, dbs));
+        expect(fetchMock).toHaveBeenCalledTimes(expectedFetches(d, dbs, oneByOne));
+        expect(state.dbSelects).toBe(oneByOne && d.expected ? 0 : 1);
       });
     }
   }
+});
+
+describe("checkGuildPermission / getUserGuildPermissions", () => {
+  it("starts all three lookups before any has answered, or with oneByOne only the first", async () => {
+    const { respond } = scenario("manage", true, { role: MANAGE_GUILD });
+    let answer = () => {};
+    const started = async (options?: { oneByOne: boolean }) => {
+      fetchMock.mockClear();
+      state.dbSelects = 0;
+      const gate = new Promise<void>((resolve) => { answer = resolve; });
+      fetchState.respond = async (url) => { await gate; return respond(url); };
+      const check = checkGuildPermission(GUILD, USER, undefined, undefined, options);
+      await new Promise((resolve) => setTimeout(resolve));
+      const counts = [fetchMock.mock.calls.length, state.dbSelects];
+      answer();
+      expect(await check).toBe(true);
+      return counts;
+    };
+    expect(await started()).toEqual([2, 1]);
+    expect(await started({ oneByOne: true })).toEqual([1, 0]);
+  });
 
   it("returns the raw grants array from the row", async () => {
     fetchState.respond = scenario("none", false, {}).respond;
@@ -349,7 +395,7 @@ describe("resolveDiscordUser", () => {
   });
 });
 
-describe("resolveDiscordUsers", () => {
+describe("resolveDiscordUsersWithin", () => {
   it("omits failures, keeps input order in the map, and batches by concurrency", async () => {
     const ids = ["8100000000000001", "8100000000000002", "8100000000000003", "8100000000000004"];
     let inFlight = 0;
@@ -363,7 +409,7 @@ describe("resolveDiscordUsers", () => {
       if (id === ids[1]) return new Response("", { status: 404 });
       return json({ id, username: `u${id}`, global_name: null, avatar: null });
     };
-    const map = await resolveDiscordUsers(ids, 2);
+    const map = await resolveDiscordUsersWithin(ids, NO_HURRY, 2);
     expect([...map.keys()]).toEqual([ids[0], ids[2], ids[3]]);
     expect(maxInFlight).toBe(2);
   });
@@ -384,8 +430,8 @@ describe("request-scoped lookup memo (P6)", () => {
       fetchMock.mockClear();
       fetchState.respond = d.respond;
       const memo = createDiscordLookupMemo();
-      const first = await checkGuildPermission(GUILD, USER, undefined, memo);
-      const second = await getUserGuildPermissions(GUILD, USER, memo);
+      const first = await checkGuildPermission(GUILD, USER, undefined, memo, { oneByOne: true });
+      const second = await getUserGuildPermissions(GUILD, USER, memo, { oneByOne: true });
       expect(first).toBe(d.expected);
       expect(second).toEqual(d.expected ? ["*"] : []);
       // successful lookups are not repeated; failed ones are
@@ -411,7 +457,7 @@ describe("request-scoped lookup memo (P6)", () => {
       const memo = createDiscordLookupMemo();
       fetchMock.mockClear();
       fetchState.respond = () => json({ message: "Unknown Guild", code: 10004 }, status);
-      expect(await checkGuildPermission(GUILD, USER, undefined, memo)).toBe(false);
+      expect(await checkGuildPermission(GUILD, USER, undefined, memo, { oneByOne: true })).toBe(false);
       expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(memo.guilds.size).toBe(0);
       expect(memo.members.size).toBe(0);
@@ -466,5 +512,119 @@ describe("request-scoped lookup memo (P6)", () => {
     expect(await checkGuildPermission(GUILD, USER, undefined, memo)).toBe(false);
     expect(await checkGuildPermission(GUILD, USER, undefined, memo)).toBe(false);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("checkGrantableRole", () => {
+  const bit = (n: number) => (BigInt(1) << BigInt(n)).toString();
+  const guild = (role: string, everyone = "0") => () =>
+    json(guildWith([{ id: GUILD, permissions: everyone }, { id: ROLE, permissions: role }]));
+
+  it.each([
+    ["Administrator", 3], ["Manage Channels", 4], ["Manage Server", 5], ["Kick Members", 1], ["Ban Members", 2],
+    ["Manage Messages", 13], ["Mention Everyone", 17], ["Manage Nicknames", 27], ["Manage Roles", 28],
+    ["Manage Webhooks", 29], ["Manage Expressions", 30], ["Manage Events", 33], ["Manage Threads", 34],
+    ["Timeout Members", 40], ["View Audit Log", 7], ["Mute Members", 22], ["Deafen Members", 23], ["Move Members", 24],
+  ])("a role with %s is elevated", async (_name, n) => {
+    fetchState.respond = guild(bit(n));
+    expect(await checkGrantableRole(GUILD, ROLE)).toBe("elevated");
+  });
+
+  it("a role with only ordinary permissions is fine", async () => {
+    // View Channels, Send Messages, Embed Links, Attach Files, Connect, Speak, Change Nickname
+    const ordinary = [10, 11, 14, 15, 20, 21, 26].reduce((sum, n) => sum | (BigInt(1) << BigInt(n)), BigInt(0));
+    fetchState.respond = guild(ordinary.toString());
+    expect(await checkGrantableRole(GUILD, ROLE)).toBe("ok");
+  });
+
+  it("ignores a permission every member already has through @everyone", async () => {
+    fetchState.respond = guild(bit(17), bit(17));
+    expect(await checkGrantableRole(GUILD, ROLE)).toBe("ok");
+    fetchState.respond = guild(bit(13), bit(17));
+    expect(await checkGrantableRole(GUILD, ROLE)).toBe("elevated");
+  });
+
+  it("says when the server has no such role, and when Discord can't tell", async () => {
+    fetchState.respond = guild("0");
+    expect(await checkGrantableRole(GUILD, "999999999999999998")).toBe("missing");
+    fetchState.respond = () => new Response("", { status: 429 });
+    expect(await checkGrantableRole(GUILD, ROLE)).toBe("unavailable");
+    fetchState.respond = () => {
+      throw new Error("network");
+    };
+    expect(await checkGrantableRole(GUILD, ROLE)).toBe("unavailable");
+    fetchState.respond = () => json({});
+    expect(await checkGrantableRole(GUILD, ROLE)).toBe("unavailable");
+  });
+
+  it("uses the guild the permission check already fetched", async () => {
+    const memo = createDiscordLookupMemo();
+    fetchState.respond = scenario("none", false, { role: 8 }).respond;
+    await getUserGuildPermissions(GUILD, USER, memo);
+    fetchMock.mockClear();
+    expect(await checkGrantableRole(GUILD, ROLE, memo)).toBe("elevated");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("failure logs", () => {
+  const lines = () => errorLog.mock.calls.map((c) => c[0]);
+  const G = `Discord guild lookup ${GUILD}`;
+  const M = `Discord member lookup ${GUILD}`;
+
+  it("says why a guild or member lookup failed, once per lookup", async () => {
+    fetchState.respond = () => new Response("", { status: 401 });
+    expect(await checkGuildPermission(GUILD, USER)).toBe(false);
+    expect(await getGuildIconUrl(GUILD)).toBeNull();
+    expect(await isGuildMember(GUILD, USER)).toBe(false);
+    expect(lines()).toEqual([`[${G}] status 401`, `[${M}] status 401`, `[${G}] status 401`, `[${M}] status 401`]);
+
+    errorLog.mockClear();
+    fetchState.respond = scenario("member 500", false, { memberStatus: 500 }).respond;
+    expect(await checkGuildPermission(GUILD, USER)).toBe(false);
+    expect(lines()).toEqual([`[${M}] status 500`]);
+
+    errorLog.mockClear();
+    fetchState.respond = () => {
+      throw new Error("network");
+    };
+    expect(await checkGuildPermission(GUILD, USER)).toBe(false);
+    expect(await isGuildMember(GUILD, USER)).toBe(false);
+    expect(lines()).toEqual([`[Discord permission check ${GUILD}] Error: network`, `[${M}] Error: network`]);
+  });
+
+  it("is silent for ordinary answers: DragonBot isn't in the server, or the user isn't a member", async () => {
+    for (const status of [403, 404]) {
+      fetchState.respond = () => new Response("", { status });
+      await checkGuildPermission(GUILD, USER);
+    }
+    fetchState.respond = scenario("member 404", false, { memberStatus: 404 }).respond;
+    await checkGuildPermission(GUILD, USER);
+    await isGuildMember(GUILD, USER);
+    expect(lines()).toEqual([]);
+  });
+
+  it("logs a failed guild_admins lookup", async () => {
+    fetchState.respond = scenario("none", false, {}).respond;
+    state.dbThrows = true;
+    await getUserGuildPermissions(GUILD, USER);
+    expect(lines()).toEqual([`[guild_admins lookup ${GUILD}] Error: db down`]);
+  });
+
+  it("logs failed user lookups at most once a minute, since one page can make 100", async () => {
+    vi.useFakeTimers({ now: Date.now() + 10 * 60_000 });
+    fetchState.respond = () => new Response("", { status: 401 });
+    await getDiscordUser("1");
+    await getDiscordUser("2");
+    expect(lines()).toEqual(["[Discord user lookup] status 401"]);
+    vi.advanceTimersByTime(60_000);
+    fetchState.respond = () => new Response("", { status: 404 });
+    await getDiscordUser("3");
+    expect(lines()).toHaveLength(1);
+    fetchState.respond = () => {
+      throw new Error("network");
+    };
+    await getDiscordUser("4");
+    expect(lines()[1]).toBe("[Discord user lookup] Error: network");
   });
 });

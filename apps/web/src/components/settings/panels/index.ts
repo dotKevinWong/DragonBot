@@ -2,8 +2,9 @@ import type { ComponentType } from "react";
 import type { GuildSettings } from "@/lib/guild-settings";
 import type { PanelProps } from "./types";
 import { VerificationPanel, WelcomePanel, IntroGatePanel } from "./members";
-import { ModerationPanel, LoggingPanel, HoneypotPanel } from "./moderation";
+import { ModerationPanel, ReportsPanel, LoggingPanel, HoneypotPanel } from "./moderation";
 import { XpPanel, BirthdaysPanel, SuggestionsPanel } from "./community";
+import { DeadlinesPanel, EventsPanel } from "./campus";
 import { AskPanel, OffTopicPanel } from "./commands";
 
 /**
@@ -55,6 +56,14 @@ export const SETTINGS_PANELS: SettingsPanelDef[] = [
     Component: ModerationPanel,
   },
   {
+    id: "reports", label: "Reports", group: "Moderation",
+    description: "Let members report a message to staff privately.",
+    fields: ["isReportsEnabled", "reportsChannelId"],
+    isOn: (s) => s.isReportsEnabled,
+    keywords: "report moderators message flag",
+    Component: ReportsPanel,
+  },
+  {
     id: "honeypot", label: "Honeypot", group: "Moderation",
     description: "Catch spam accounts with a trap channel and a repeated-message check.",
     fields: ["isHoneypotEnabled", "honeypotChannelId", "honeypotAction", "isRepeatSpamEnabled", "repeatSpamChannelCount", "repeatSpamMatchMode"],
@@ -73,7 +82,7 @@ export const SETTINGS_PANELS: SettingsPanelDef[] = [
   {
     id: "xp", label: "XP & Levels", group: "Community",
     description: "Reward chatting with XP, levels and a leaderboard.",
-    fields: ["isXpEnabled", "xpMin", "xpMax", "xpCooldownSeconds", "xpLevelupChannelId", "xpExcludedChannelIds", "xpExcludedRoleIds"],
+    fields: ["isXpEnabled", "xpMin", "xpMax", "xpCooldownSeconds", "xpLevelupChannelId", "xpExcludedChannelIds", "xpExcludedRoleIds", "isLeaderboardPublic"],
     isOn: (s) => s.isXpEnabled,
     keywords: "leveling leaderboard rank",
     Component: XpPanel,
@@ -91,6 +100,22 @@ export const SETTINGS_PANELS: SettingsPanelDef[] = [
     fields: ["isSuggestionsEnabled"],
     isOn: (s) => s.isSuggestionsEnabled,
     Component: SuggestionsPanel,
+  },
+  {
+    id: "deadlines", label: "Deadlines", group: "Community",
+    description: "Remind members of Drexel's academic dates.",
+    fields: ["isDeadlinesEnabled", "deadlinesChannelId", "deadlineCategories"],
+    isOn: (s) => s.isDeadlinesEnabled,
+    keywords: "academic calendar term add drop co-op coop graduation",
+    Component: DeadlinesPanel,
+  },
+  {
+    id: "events", label: "Campus Events", group: "Community",
+    description: "Post DragonLink's events once a week.",
+    fields: ["isEventsEnabled", "eventsChannelId", "eventsDay"],
+    isOn: (s) => s.isEventsEnabled,
+    keywords: "dragonlink clubs calendar",
+    Component: EventsPanel,
   },
   {
     id: "ask", label: "AI Ask", group: "Commands",

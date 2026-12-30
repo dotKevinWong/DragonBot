@@ -2,9 +2,9 @@ import { describe, it, expect, vi } from "vitest";
 import type { Client } from "discord.js";
 import type { Logger } from "pino";
 import { YouTubeChecker } from "../../src/lib/youtube-checker.js";
+import type { LoggingService } from "../../src/services/logging.service.js";
 import { YouTubeService, type YouTubeVideo } from "../../src/services/youtube.service.js";
 import type { YouTubeRepository, YouTubeSubscriptionRow } from "../../src/repositories/youtube.repository.js";
-import type { GuildService } from "../../src/services/guild.service.js";
 
 function video(id: string, hoursAgo: number): YouTubeVideo {
   return {
@@ -42,14 +42,15 @@ function setup(lastVideoId: string | null, videos: YouTubeVideo[]) {
   } as unknown as Client;
   const child = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
   const logger = { child: () => child } as unknown as Logger;
+  const logging = { sendPostFailure: vi.fn(async () => undefined) };
   const checker = new YouTubeChecker(
     client,
     service,
     repo as unknown as YouTubeRepository,
-    {} as GuildService,
+    logging as unknown as LoggingService,
     logger,
   );
-  return { checker, repo, send };
+  return { checker, repo, send, logging, client, child };
 }
 
 describe("YouTubeChecker", () => {
@@ -57,7 +58,7 @@ describe("YouTubeChecker", () => {
     const { checker, repo, send } = setup("old", [video("c", 1), video("b", 2), video("old", 30)]);
     await checker.check();
     expect(repo.updateLastVideoId).toHaveBeenCalledWith("sub-1", "c");
-    expect(send.mock.calls.map((c) => c[0])).toEqual([
+    expect(send.mock.calls.map((c) => c[0].content)).toEqual([
       expect.stringContaining("watch?v=b"),
       expect.stringContaining("watch?v=c"),
     ]);
@@ -87,7 +88,7 @@ describe("YouTubeChecker", () => {
     const { checker, send } = setup("old", [video("fresh", 1), video("stale", 24 * 10), video("old", 24 * 11)]);
     await checker.check();
     expect(send).toHaveBeenCalledTimes(1);
-    expect(send.mock.calls[0][0]).toContain("watch?v=fresh");
+    expect(send.mock.calls[0][0].content).toContain("watch?v=fresh");
   });
 
   it("does nothing when the latest video is already seen", async () => {
@@ -95,6 +96,27 @@ describe("YouTubeChecker", () => {
     await checker.check();
     expect(repo.updateLastVideoId).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
+  });
+});
+
+describe("YouTubeChecker, when a post fails", () => {
+  const notice = (reason: string) => ["guild-1", "youtube:sub-1", "A new video of **Drexel University** was not announced in <#chan-1>.", reason, expect.anything(), expect.anything()];
+
+  it("still announces the subscription's other videos, and tells the server's log channel", async () => {
+    const { checker, send, logging, child } = setup("old", [video("c", 1), video("b", 2), video("old", 30)]);
+    send.mockRejectedValueOnce(new Error("socket hang up"));
+    await checker.check();
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(child.error).toHaveBeenCalledTimes(1);
+    expect(logging.sendPostFailure.mock.calls).toEqual([notice("Discord couldn't be reached, or refused the message.")]);
+  });
+
+  it("tells the log channel when the channel is gone", async () => {
+    const { checker, send, logging, client } = setup("old", [video("c", 1), video("old", 30)]);
+    vi.mocked(client.channels.fetch).mockResolvedValue(null);
+    await checker.check();
+    expect(send).not.toHaveBeenCalled();
+    expect(logging.sendPostFailure.mock.calls).toEqual([notice("The channel doesn't exist any more, or isn't a text channel of this server.")]);
   });
 });
 
@@ -125,7 +147,7 @@ function setupAnnounce(channelGuildId: string) {
     client,
     youtubeService as unknown as YouTubeService,
     {} as YouTubeRepository,
-    {} as GuildService,
+    {} as LoggingService,
     logger,
   );
   return { checker, send, log, logger };
@@ -149,6 +171,14 @@ describe("YouTubeChecker.announce", () => {
 
     await checker["announce"]("g1", "c1", announcedVideo, null, logger);
 
-    expect(send).toHaveBeenCalledWith("New video: Week 1 recap");
+    expect(send).toHaveBeenCalledWith({ content: "New video: Week 1 recap", allowedMentions: { parse: [], roles: [], users: [] } });
+  });
+
+  it("lets only the roles and users in the server's own template ping", async () => {
+    const { checker, send, logger } = setupAnnounce("g1");
+
+    await checker["announce"]("g1", "c1", announcedVideo, "@here <@&55> {title}", logger);
+
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ allowedMentions: { parse: [], roles: ["55"], users: [] } }));
   });
 });

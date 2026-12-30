@@ -1,11 +1,28 @@
+import { DISCORD_SNOWFLAKE_RE } from "@dragonbot/db/contracts";
 import { z } from "zod";
+
+/** An optional variable, where blank (`NAME=`) means unset. */
+function optional<T extends z.ZodTypeAny>(schema: T) {
+  return z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
+}
+
+/** The bot's owners: Discord IDs separated by commas. A malformed list counts as unset, so it gives nobody access and breaks nothing else. */
+const ownerIds = optional(
+  z.string()
+    .transform((list) => list.split(",").map((id) => id.trim()).filter(Boolean))
+    .pipe(z.array(z.string().regex(DISCORD_SNOWFLAKE_RE))),
+).catch(() => {
+  console.error("BOT_OWNER_IDS is ignored: it must be Discord IDs separated by commas");
+  return undefined;
+});
 
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   JWT_SECRET: z.string().min(32),
   DISCORD_API_TOKEN: z.string().min(1),
-  BOT_WEBHOOK_URL: z.string().url().optional(),
-  BOT_WEBHOOK_SECRET: z.string().min(16).optional(),
+  BOT_WEBHOOK_URL: optional(z.string().url()),
+  BOT_WEBHOOK_SECRET: optional(z.string().min(16)),
+  BOT_OWNER_IDS: ownerIds,
 });
 
 type Env = z.infer<typeof envSchema>;

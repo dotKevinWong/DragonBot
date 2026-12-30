@@ -69,9 +69,10 @@ function setup(
   const moderation = {
     syncBan: vi.fn(async (_userId: string, _guildId: string, _client: unknown, _logger: unknown) => 1),
   };
+  const guildAdmin = { removeDeparted: vi.fn(async (_guildId: string, _userId: string, _logger: unknown): Promise<void> => {}) };
   const logger = { child: vi.fn(() => ({ info: vi.fn(), error: vi.fn() })) };
-  const ctx = { logger, services: { honeypot, user, logging, moderation } } as unknown as BotContext;
-  return { ban, fetchBan, fetchAuditLogs, honeypot, user, logging, moderation, ctx };
+  const ctx = { logger, services: { honeypot, user, logging, moderation, guildAdmin } } as unknown as BotContext;
+  return { ban, fetchBan, fetchAuditLogs, honeypot, user, logging, moderation, guildAdmin, ctx };
 }
 
 function deferred() {
@@ -191,6 +192,26 @@ describe("guildBanAdd event", () => {
     );
     expect(moderation.syncBan).toHaveBeenCalledTimes(1);
     expect(moderation.syncBan).toHaveBeenCalledWith("u1", "g1", ban.client, ctx.logger);
+  });
+
+  it("removes a banned person's manager access to that server", async () => {
+    // A ban by ID can reach someone who isn't a member, and then no member-remove event follows.
+    const { ban, guildAdmin, user, ctx } = setup({ fetchedReason: "spam" });
+    user.markBanned.mockRejectedValueOnce(new Error("database down"));
+
+    await expect(event.execute(ban, ctx)).rejects.toThrow("database down");
+
+    expect(guildAdmin.removeDeparted.mock.calls).toEqual([["g1", "u1", ctx.logger]]);
+  });
+
+  it("logs a ban made by ban sync but doesn't copy it on", async () => {
+    const { ban, user, logging, moderation, ctx } = setup({ fetchedReason: "Ban sync from guild 222222222222222222" });
+
+    await event.execute(ban, ctx);
+
+    expect(user.markBanned).toHaveBeenCalledWith("u1", "g1");
+    expect(logging.sendLogEmbed).toHaveBeenCalledTimes(1);
+    expect(moderation.syncBan).not.toHaveBeenCalled();
   });
 
   it("reads the record before any await", async () => {
