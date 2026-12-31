@@ -135,7 +135,7 @@ export function HoneypotPanel({ settings, update, channels, hasDiscordData }: Pa
       </Section>
       <Section
         title="Repeated messages"
-        description={<>Kicks an account that posts the same message in several different channels within a minute, and cleans up its messages from the last hour. Short messages like &quot;gm&quot; never count. Verified members and staff are never affected.</>}
+        description={<>Kicks an account that posts the same message in several different channels within a minute, or edits its messages to match, and cleans up its messages from the last hour. Short messages like &quot;gm&quot; never count, unless they contain a Discord invite. Verified members and staff are never affected.</>}
       >
         <Toggle label="Enable repeated-message check" checked={settings.isRepeatSpamEnabled} onChange={(v) => update("isRepeatSpamEnabled", v)} />
         <Divider />

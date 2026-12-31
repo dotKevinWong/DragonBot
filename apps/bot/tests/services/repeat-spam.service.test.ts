@@ -94,6 +94,26 @@ describe("compareKey and isSameMessage", () => {
     expect(same("Free nitro for everyone today 1️⃣", "Free nitro for everyone today 2️⃣", "similar")).toBe(true);
   });
 
+  it("counts a short post holding a Discord invite, compared by its invite codes", () => {
+    for (const mode of REPEAT_SPAM_MATCH_MODES) {
+      for (const copy of [
+        "https://discord.gg/spamclub",
+        "discord.gg/spamclub",
+        "DISCORD.GG/spamclub",
+        "https://www.discord.com/invite/spamclub?event=1",
+        "join <https://discordapp.com/invite/spamclub> 🎁",
+        "[hi](https://discord.gg/spamclub)",
+      ]) {
+        expect(same("discordapp.com/invite/spamclub", copy, mode)).toBe(true);
+      }
+      expect(same("discord.gg/spamclub", "discord.gg/other", mode)).toBe(false);
+      expect(same("discord.gg/one discord.gg/two", "discord.gg/two discord.gg/one", mode)).toBe(true);
+      for (const other of ["discord.com/channels/123/456", "notdiscord.gg/spamclub", "discord.gg/", "https://a.example/one"]) {
+        expect(compareKey(other, mode)).toBeNull();
+      }
+    }
+  });
+
   it("keeps a hash, not the text, for word-for-word levels", () => {
     const key = compareKey(SENTENCE, "ignore_case")!;
     expect(key.mode).toBe("ignore_case");
@@ -149,6 +169,17 @@ describe("RepeatSpamService", () => {
       { channelId: "c", messageId: "m4" },
     ]);
     expect(trigger?.channelIds).toEqual(["a", "b", "c"]);
+  });
+
+  it("counts a message once when an edit leaves it the same, and keeps its earlier text when it doesn't", () => {
+    const service = new RepeatSpamService();
+    post(service, "a", "m1", T0);
+    post(service, "a", "m1", T0 + 1);
+    expect(service.trackedCount("g1", "u1")).toBe(1);
+    // Editing a copy into something else doesn't undo having posted it.
+    service.track("g1", "u1", { channelId: "a", messageId: "m1" }, OTHER_KEY, 3, T0 + 2);
+    post(service, "b", "m2", T0 + 3);
+    expect(post(service, "c", "m3", T0 + 4)?.channelIds).toEqual(["a", "b", "c"]);
   });
 
   it("counts copies up to 60 seconds after the first", () => {

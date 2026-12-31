@@ -190,7 +190,8 @@ describe("log-channel embeds", () => {
 
   it("Message Edited", async () => {
     const logging = fakeLogging();
-    const ctx = { logger: {}, services: { logging } } as unknown as BotContext;
+    const guild = { getSettings: vi.fn(async () => null) };
+    const ctx = { logger: {}, services: { logging, guild } } as unknown as BotContext;
     await messageUpdate.execute(fakeMessage({ content: "before" }), fakeMessage(), ctx);
     // Uncached old message; new message with no nonce and long content.
     await messageUpdate.execute(
