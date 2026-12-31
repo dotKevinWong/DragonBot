@@ -24,6 +24,8 @@ export type CompareKey =
 export interface TrackedCopy {
   channelId: string;
   messageId: string;
+  /** When the message was posted, which for an edited message can be long before it became a copy. */
+  postedAt: number;
 }
 
 /** Every tracked copy that matches, the new message included, oldest first, and their distinct channels in first-seen order. */
@@ -37,14 +39,18 @@ const LINK = /https?:\/\/\S+/g;
 /** A keycap emoji (1️⃣, #️⃣, *️⃣). It goes whole: its digit would otherwise survive the punctuation strip. */
 const KEYCAP = /[0-9#*]\uFE0F?\u20E3/gu;
 const LINK_PLACEHOLDER = "__link__";
+/** A Discord invite, with or without https://, since Discord links both. Group 1 is the code, which is case-sensitive. */
+const INVITE =
+  /(?<![\p{L}\p{N}_.-])(?:(?:www|ptb|canary)\.)?(?:discord\.gg|discord(?:app)?\.com\/invite)\/([\p{L}\p{N}_-]+)/giu;
 
 /**
  * The key a message is compared by at the given matching level, or null when the message is below the length floor.
- * Every level first trims the text and collapses runs of whitespace.
+ * Every level first trims the text and collapses runs of whitespace. A message below the floor that holds a Discord
+ * invite is still compared, by its invite codes alone: a bare invite is the whole of many spam posts.
  */
 export function compareKey(content: string, mode: RepeatSpamMatchMode): CompareKey | null {
   const base = content.trim().replace(/\s+/gu, " ");
-  if (!passesFloor(base)) return null;
+  if (!passesFloor(base)) return inviteKey(base, mode);
   switch (mode) {
     case "exact":
       return { mode, hash: sha256(base) };
@@ -62,6 +68,13 @@ export function compareKey(content: string, mode: RepeatSpamMatchMode): CompareK
       return { mode, words: new Set(similar.split(" ")) };
     }
   }
+}
+
+/** The key for a short message's invites, whatever their order, or null when it has none. */
+function inviteKey(base: string, mode: RepeatSpamMatchMode): CompareKey | null {
+  const codes = [...new Set([...base.matchAll(INVITE)].map((match) => `invite:${match[1]}`))].sort();
+  if (codes.length === 0) return null;
+  return mode === "similar" ? { mode, words: new Set(codes) } : { mode, hash: sha256(codes.join(" ")) };
 }
 
 /** Whether two keys are copies of each other. Keys from different levels never match. */
@@ -127,6 +140,8 @@ export class RepeatSpamService {
   /**
    * Tracks a qualifying message and returns a trigger when its copies from the window span channelCount distinct
    * channels. It never clears entries itself: the caller forgets the account once its case starts.
+   * An edited message is tracked again under its new text. Its earlier text still counts as posted, so editing a copy
+   * away doesn't hide it.
    */
   track(
     guildId: string,
@@ -137,7 +152,9 @@ export class RepeatSpamService {
     now: number,
   ): RepeatTrigger | null {
     const account = accountKey(guildId, userId);
-    const recent = (this.entries.get(account) ?? []).filter((entry) => !isExpired(entry, now));
+    const recent = (this.entries.get(account) ?? []).filter(
+      (entry) => !isExpired(entry, now) && !(entry.copy.messageId === copy.messageId && isSameMessage(entry.key, key)),
+    );
     this.sweep(now);
 
     recent.push({ copy, key, at: now });

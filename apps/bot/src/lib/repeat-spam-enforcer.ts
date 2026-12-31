@@ -1,6 +1,6 @@
 import { RESTJSONErrorCodes, type Guild, type Message } from "discord.js";
 import { isRepeatSpamArmed, type GuildRow } from "@dragonbot/db";
-import { decideHoneypot, isRealPost, repeatRemovalReason } from "../services/honeypot.service.js";
+import { CLEANUP_SECONDS, decideHoneypot, isRealPost, repeatRemovalReason } from "../services/honeypot.service.js";
 import { compareKey, type CompareKey, type RepeatTrigger, type TrackedCopy } from "../services/repeat-spam.service.js";
 import type { BotContext } from "../types/context.js";
 import { describeError, hasErrorCode } from "../utils/discord-errors.js";
@@ -22,7 +22,8 @@ import {
 const SHUTDOWN_TEXT = "DragonBot was shutting down, so nobody was removed.";
 
 /**
- * The repeated-message check, after the channel trap and before the intro gate and XP. An ordinary account that posts
+ * The repeated-message check, after the channel trap and before the intro gate and XP, and again when a message is
+ * edited. An ordinary account that posts
  * the same message in enough different channels within the window is kicked through the trap's kick path, in a case
  * shared with the trap. Staff, verified members and authors DragonBot can't look up are left alone. Below the
  * threshold it makes no Discord or database call. "handled" means the message belongs to a case, so it gets no further
@@ -55,7 +56,7 @@ export async function handleRepeatSpamMessage(
     await deleteQuietly(message, ctx);
     return "handled";
   }
-  const copy: TrackedCopy = { channelId: message.channelId, messageId: message.id };
+  const copy: TrackedCopy = { channelId: message.channelId, messageId: message.id, postedAt: message.createdTimestamp };
   const trigger = repeatSpam.track(guildId, userId, copy, key, settings.repeatSpamChannelCount, Date.now());
   if (trigger === null) return "not_caught";
 
@@ -110,7 +111,8 @@ async function handleTriggered(
   }
 
   const honeypot = ctx.services.honeypot;
-  const started = honeypot.beginCase(guildId, userId, message.createdTimestamp);
+  // An edit happened when it was made, not when the message was first posted.
+  const started = honeypot.beginCase(guildId, userId, message.editedTimestamp ?? message.createdTimestamp);
   if (started.kind === "same_case") {
     // The account's case is already being handled, by this check or the channel trap: only the message goes. Its
     // copies are forgotten too, so further copies must reach the count again before the next lookup and re-read.
@@ -162,9 +164,11 @@ async function runRepeatCase(
     ctx.services.repeatSpam.closeCase(guildId, userId, caseId);
   }
 
-  // A confirmed ban already cleaned up the last hour of messages, copies included.
+  // A confirmed ban already cleaned up the last hour of messages. An edited copy can be older than that.
   const cleanedUp = outcome.kind === "removed" || outcome.kind === "still_banned";
-  const failures = cleanedUp ? [] : await deleteCopies(guild, trigger.copies, ctx);
+  const cleanedSince = Date.now() - CLEANUP_SECONDS * 1000;
+  const leftovers = cleanedUp ? trigger.copies.filter((copy) => copy.postedAt <= cleanedSince) : trigger.copies;
+  const failures = await deleteCopies(guild, leftovers, ctx);
 
   // At warn when a moderator has to act: with no log channel, it's the only trace of a kicked account left banned.
   const fields = { guildId, userId, channelCount, outcome };
@@ -183,7 +187,7 @@ async function runRepeatCase(
   }
 }
 
-/** Deletes every tracked copy, one at a time. Returns why each failed delete failed, in order. Never throws. */
+/** Deletes the given copies, one at a time. Returns why each failed delete failed, in order. Never throws. */
 async function deleteCopies(guild: Guild, copies: TrackedCopy[], ctx: BotContext): Promise<string[]> {
   const failures: string[] = [];
   for (const copy of copies) {

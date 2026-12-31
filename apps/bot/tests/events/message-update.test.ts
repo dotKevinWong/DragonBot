@@ -43,7 +43,9 @@ function setup(shouldLog = true) {
     shouldLog: vi.fn(async (_guildId: string, _type: string) => shouldLog),
     sendLogEmbed: vi.fn(async (_guildId: string, _embed: EmbedBuilder, _client: unknown, _logger: unknown): Promise<void> => {}),
   };
-  const ctx = { logger: {}, services: { logging } } as unknown as BotContext;
+  // No settings row, so the honeypot is off; message-update.honeypot.test.ts covers it.
+  const guild = { getSettings: vi.fn(async () => null) };
+  const ctx = { logger: {}, services: { logging, guild } } as unknown as BotContext;
   return { logging, ctx };
 }
 
